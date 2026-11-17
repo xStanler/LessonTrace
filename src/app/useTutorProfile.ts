@@ -12,7 +12,7 @@ export type Loaded<T> =
 const loading = { status: 'loading' } as const
 
 /** Settles a DataSource answer into a Loaded value. */
-function settle<T>(promise: Promise<T>, done: (result: Loaded<T>) => void) {
+export function settle<T>(promise: Promise<T>, done: (result: Loaded<T>) => void) {
   promise.then(
     (value) => {
       done({ status: 'loaded', value })

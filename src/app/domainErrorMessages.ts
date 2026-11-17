@@ -1,16 +1,16 @@
 import type { DomainErrorCode } from '@/domain/errors'
 
-/**
- * The one place DomainError codes become Polish messages. Components show
- * these; the DataSource decides when they apply.
- */
-export const errorMessages: Record<DomainErrorCode, string> = {
-  'not-found': 'Nie znaleziono.',
+/** The Polish text shown when a DataSource operation refuses a request. */
+export const domainErrorMessages: Record<DomainErrorCode, string> = {
+  'not-found': 'Nie znaleźliśmy tego, czego szukasz. Odśwież stronę i spróbuj ponownie.',
   'not-logged-in': 'Zaloguj się, aby to zrobić.',
-  'not-allowed-for-role': 'Ta czynność nie jest dostępna dla Twojej roli.',
-  'slot-unavailable': 'Ten termin jest niedostępny.',
-  'outside-booking-window': 'Ten termin jest poza oknem rezerwacji.',
-  'not-eligible-to-review': 'Nie możesz jeszcze wystawić opinii temu korepetytorowi.',
+  'not-allowed-for-role': 'Ta czynność nie jest dostępna dla Twojego konta.',
+  'slot-unavailable': 'Ten termin nie jest już dostępny. Wybierz inny.',
+  'outside-booking-window':
+    'Prośbę o lekcję można wysłać najwcześniej 3 dni i najpóźniej 8 tygodni przed lekcją.',
+  'invalid-lesson-request':
+    'Ta oferta nie obejmuje wybranego poziomu lub długości lekcji. Sprawdź wybór i spróbuj ponownie.',
+  'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
   'name-required': 'Podaj imię i nazwisko.',
   'file-too-large': 'Plik jest za duży. Wybierz mniejszy (do ok. 700 KB).',
   'not-in-catalogue': 'Wybierz przedmiot i poziomy z listy.',
@@ -24,8 +24,4 @@ export const errorMessages: Record<DomainErrorCode, string> = {
   'invalid-availability-window':
     'Podaj poprawne godziny: okno musi kończyć się później, niż się zaczyna.',
   'availability-windows-overlap': 'To okno nachodzi na inne okno dostępności w tym dniu.',
-}
-
-export function errorMessage(code: DomainErrorCode): string {
-  return errorMessages[code]
 }

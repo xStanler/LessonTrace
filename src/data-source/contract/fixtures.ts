@@ -2,6 +2,7 @@ import type { Seed, SeedCertificate, SeedTutorProfile } from '@/data-source/seed
 import type { Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
+import type { LessonRequest } from '@/domain/requests'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /**
@@ -146,6 +147,7 @@ export function seedWith({
   certificates = [],
   reviews = [],
   lessons = [],
+  lessonRequests = [],
   notifications = [],
   demoUserIds,
 }: {
@@ -154,6 +156,7 @@ export function seedWith({
   certificates?: SeedCertificate[]
   reviews?: Review[]
   lessons?: Lesson[]
+  lessonRequests?: LessonRequest[]
   notifications?: Notification[]
   demoUserIds?: string[]
 }): Seed {
@@ -163,6 +166,7 @@ export function seedWith({
     certificates,
     reviews,
     lessons,
+    lessonRequests,
     notifications,
     demoUserIds,
   }

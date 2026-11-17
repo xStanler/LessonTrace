@@ -79,3 +79,35 @@ export function formatDate(iso: string): string {
     year: 'numeric',
   }).format(new Date(iso))
 }
+
+/** "17:00" */
+export function formatTime(iso: string): string {
+  return timeFormat.format(new Date(iso))
+}
+
+/** "poniedziałek, 9 marca, 17:00–18:30" for a lesson of `length` minutes. */
+export function formatLessonTime(startIso: string, length: number): string {
+  const end = new Date(new Date(startIso).getTime() + length * 60_000).toISOString()
+  return `${dayFormat.format(new Date(startIso))}, ${formatTimeRange(startIso, end)}`
+}
+
+const dateTimeFormat = new Intl.DateTimeFormat('pl-PL', {
+  timeZone: TIME_ZONE,
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+/** "4 marca, 10:00" */
+export function formatDateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso))
+}
+
+/** "180 zł", "67,50 zł" */
+export function formatPrice(pln: number): string {
+  return `${pln.toLocaleString('pl-PL', {
+    minimumFractionDigits: Number.isInteger(pln) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })} zł`
+}

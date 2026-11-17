@@ -1,6 +1,7 @@
 import type { Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Certificate, Review } from '@/domain/profiles'
+import type { LessonRequest } from '@/domain/requests'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /** A tutor's own data, keyed by the tutor's user id. */
@@ -30,6 +31,7 @@ export interface Seed {
   certificates?: SeedCertificate[]
   reviews?: Review[]
   lessons?: Lesson[]
+  lessonRequests?: LessonRequest[]
   notifications?: Notification[]
   /**
    * The demo personas the "log in as…" picker offers, in this order. Leave

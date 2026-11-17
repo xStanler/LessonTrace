@@ -6,6 +6,7 @@ import { CATALOGUE } from './catalogue'
 import { listNotifications, markNotificationRead } from './notifications'
 import { getTutorProfile } from './profile'
 import { getProfileCompleteness } from './profileCompleteness'
+import { createLessonRequest, getRequestableStarts, listLessonRequests } from './requests'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
@@ -88,6 +89,12 @@ export const createMockDataSource: DataSourceFactory = ({
     deleteAvailabilityWindow: (windowId) => run(() => {
       deleteAvailabilityWindow(store, windowId)
     }),
+
+    getRequestableStarts: (query) =>
+      run(() => getRequestableStarts(store.read(), clock.now(), query)),
+    createLessonRequest: (input) =>
+      run(() => createLessonRequest(store, clock.now(), input)),
+    listLessonRequests: () => run(() => listLessonRequests(store.read())),
   }
   return dataSource
 }

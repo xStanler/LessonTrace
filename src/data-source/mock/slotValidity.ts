@@ -1,0 +1,56 @@
+import { addMinutes, localDateOf, localTimeOf, localToInstant, weekdayOf } from '@/data-source/localTime'
+import type { DomainErrorCode } from '@/domain/errors'
+import type { LessonLength } from '@/domain/tutors'
+import { bookingHorizonEnd } from './bookingWindow'
+import { occupiesTime } from './calendar'
+import type { MockState } from './store'
+
+/** Lesson Requests must be sent at least this long before the lesson. */
+const MINIMUM_NOTICE_MINUTES = 3 * 24 * 60
+
+/**
+ * Why a lesson of `length` minutes can't be requested at `start` (an ISO
+ * timestamp) with this tutor, seen at `now`, or null when it can. A valid
+ * slot sits on the 15-minute grid in Warsaw time, fits wholly inside one
+ * Availability window and overlaps none of the tutor's scheduled lessons.
+ * Pending requests never block it. It must also be at least 3 days and at
+ * most 8 weeks ahead.
+ */
+export function slotProblem(
+  state: MockState,
+  now: string,
+  tutorId: string,
+  start: string,
+  length: LessonLength,
+): DomainErrorCode | null {
+  const profile = state.tutorProfiles.find((each) => each.tutorId === tutorId)
+  if (profile === undefined) return 'not-found'
+
+  if (start < addMinutes(now, MINIMUM_NOTICE_MINUTES) || start > bookingHorizonEnd(now)) {
+    return 'outside-booking-window'
+  }
+
+  const date = localDateOf(start)
+  const time = localTimeOf(start)
+  const onGrid = Number(time.slice(3)) % 15 === 0 && localToInstant(date, time) === start
+  if (!onGrid) return 'slot-unavailable'
+
+  const end = addMinutes(start, length)
+  const weekday = weekdayOf(date)
+  const insideWindow = profile.availability.some(
+    (window) =>
+      window.weekday === weekday &&
+      localToInstant(date, window.start) <= start &&
+      end <= localToInstant(date, window.end),
+  )
+  if (!insideWindow) return 'slot-unavailable'
+
+  const overlapsLesson = state.lessons.some(
+    (lesson) =>
+      lesson.tutorId === tutorId &&
+      occupiesTime(lesson) &&
+      addMinutes(lesson.start, 0) < end &&
+      start < addMinutes(lesson.start, lesson.length),
+  )
+  return overlapsLesson ? 'slot-unavailable' : null
+}

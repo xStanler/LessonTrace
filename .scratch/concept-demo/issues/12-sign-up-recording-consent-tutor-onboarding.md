@@ -23,7 +23,7 @@ Spec: `.scratch/concept-demo/spec.md`. Vocabulary: `GLOSSARY.md`. Architecture: 
   - **Validation codes:** `name-required`, `not-in-catalogue`, `offering-needs-level`, `offering-needs-length`, `invalid-lesson-length`, `hourly-rate-not-positive`, `certificate-needs-name`, `certificate-needs-issuer`, `invalid-certificate-year`, `invalid-availability-window`, `availability-windows-overlap` and `file-too-large`.
     - Availability windows that touch are allowed.
     - Uploads are kept as data URIs, capped at 1M characters.
-  - **Polish messages** for every DomainError code are in `src/app/errorMessages.ts`.
+  - **Polish messages** for the new codes were added to `src/app/domainErrorMessages.ts` (from ticket 05).
   - **Sign-up:** adds the user to `demoUserIds`, logs them in and sends a welcome Notification. New tutors get an empty, unapproved profile.
   - **State:** the state shape didn't change, so the version stays the same.
   - **UI:**

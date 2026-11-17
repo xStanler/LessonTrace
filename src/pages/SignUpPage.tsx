@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { paths } from '@/app/paths'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { parseLogInReturn, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
@@ -27,6 +27,8 @@ const roleChoices: { role: Role; label: string; description: string }[] = [
 export function SignUpPage() {
   const session = useSession()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const returnTo = parseLogInReturn(searchParams)
   const { error, pending, run } = useDomainAction()
   const [name, setName] = useState('')
   const [role, setRole] = useState<Role>('student')
@@ -34,8 +36,13 @@ export function SignUpPage() {
 
   async function submit() {
     const done = await run(() => session.signUp({ name, role, recordingConsent }))
-    // A new tutor continues straight into filling in the profile.
-    if (done) await navigate(role === 'tutor' ? paths.tutorProfileEditor : paths.studentDashboard)
+    // A new tutor continues straight into filling in the profile; a student
+    // goes back to the page that asked them to log in, if any.
+    if (done) {
+      await navigate(
+        role === 'tutor' ? paths.tutorProfileEditor : (returnTo ?? paths.studentDashboard),
+      )
+    }
   }
 
   return (
