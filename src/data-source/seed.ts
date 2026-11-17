@@ -1,3 +1,4 @@
+import type { LessonNotes, QuizAnswers, QuizQuestionWithAnswer } from '@/domain/lessonNotes'
 import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Certificate, Review } from '@/domain/profiles'
@@ -19,6 +20,26 @@ export interface SeedCertificate extends Certificate {
   tutorId: string
 }
 
+/** The Lesson Notes of one past recorded lesson. */
+export interface SeedLessonNotes {
+  lessonId: string
+  notes: LessonNotes
+}
+
+/** The Quiz of one past recorded lesson, with the correct answers. */
+export interface SeedQuiz {
+  lessonId: string
+  questions: QuizQuestionWithAnswer[]
+}
+
+/** A student's submitted answers to a lesson's Quiz; grading is worked out on read. */
+export interface SeedQuizResult {
+  lessonId: string
+  /** ISO timestamp. */
+  submittedAt: string
+  answers: QuizAnswers
+}
+
 /**
  * The starting data a DataSource is created with, in implementation-neutral
  * terms. The app passes the demo seed; tests pass small explicit fixtures.
@@ -34,6 +55,12 @@ export interface Seed {
   bookings?: Booking[]
   lessonRequests?: LessonRequest[]
   notifications?: Notification[]
+  /** Static mock Lesson Notes for past recorded lessons. */
+  lessonNotes?: SeedLessonNotes[]
+  /** Static mock Quizzes for past recorded lessons. */
+  quizzes?: SeedQuiz[]
+  /** Quizzes the student has already taken. */
+  quizResults?: SeedQuizResult[]
   /**
    * The demo personas the "log in as…" picker offers, in this order. Leave
    * out to offer every user. Other users (e.g. the authors of seeded

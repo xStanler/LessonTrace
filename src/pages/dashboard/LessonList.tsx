@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Video } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatLessonTime, formatPrice } from '@/app/format'
@@ -35,10 +36,13 @@ export function LessonList({
   lessons,
   side,
   empty,
+  actions,
 }: {
   lessons: LessonView[] | null
   side: 'student' | 'tutor'
   empty: string
+  /** Extra links or buttons shown under each lesson. */
+  actions?: (lesson: LessonView) => ReactNode
 }) {
   if (lessons === null) return <p>Wczytujemy…</p>
   if (lessons.length === 0) return <p>{empty}</p>
@@ -69,6 +73,7 @@ export function LessonList({
           <p className="text-sm text-muted-foreground">
             {`${String(lesson.length)} min · ${formatPrice(lesson.price)}`}
           </p>
+          {actions?.(lesson)}
           {lesson.status === 'scheduled' && <BeforeTheLesson lesson={lesson} />}
         </li>
       ))}

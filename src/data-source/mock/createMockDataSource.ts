@@ -3,6 +3,7 @@ import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { signUp, updateRecordingConsent } from './accounts'
 import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
+import { getLessonNotes, getQuiz, getQuizResult, submitQuizAnswers } from './lessonNotes'
 import { enterLessonRoom } from './lessonRoom'
 import { listLessonSeries, topUpLessonSeries } from './lessonSeries'
 import { listLessons } from './lessons'
@@ -123,6 +124,12 @@ export const createMockDataSource: DataSourceFactory = ({
 
     listLessons: () => run(() => listLessons(store.read(), clock.now())),
     listLessonSeries: () => run(() => listLessonSeries(store.read(), clock.now())),
+
+    getLessonNotes: (lessonId) => run(() => getLessonNotes(store.read(), clock.now(), lessonId)),
+    getQuiz: (lessonId) => run(() => getQuiz(store.read(), clock.now(), lessonId)),
+    submitQuizAnswers: (lessonId, answers) =>
+      run(() => submitQuizAnswers(store, clock.now(), lessonId, answers)),
+    getQuizResult: (lessonId) => run(() => getQuizResult(store.read(), lessonId)),
     enterLessonRoom: (lessonId) =>
       run(() => enterLessonRoom(store.read(), clock.now(), lessonId)),
 

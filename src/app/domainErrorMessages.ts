@@ -30,4 +30,6 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'invalid-availability-window':
     'Podaj poprawne godziny: okno musi kończyć się później, niż się zaczyna.',
   'availability-windows-overlap': 'To okno nachodzi na inne okno dostępności w tym dniu.',
+  'quiz-answers-incomplete': 'Odpowiedz na wszystkie pytania, zanim wyślesz quiz.',
+  'quiz-already-taken': 'Ten quiz został już rozwiązany. Odśwież stronę, aby zobaczyć wynik.',
 }

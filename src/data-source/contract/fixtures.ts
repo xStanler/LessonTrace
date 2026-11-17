@@ -1,4 +1,11 @@
-import type { Seed, SeedCertificate, SeedTutorProfile } from '@/data-source/seed'
+import type {
+  Seed,
+  SeedCertificate,
+  SeedLessonNotes,
+  SeedQuiz,
+  SeedQuizResult,
+  SeedTutorProfile,
+} from '@/data-source/seed'
 import type { Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
@@ -162,6 +169,50 @@ export function notification(overrides: NotificationFixture): Notification {
   }
 }
 
+/** Short Lesson Notes on the quadratic function unless the overrides say otherwise. */
+export function lessonNotes(
+  overrides: Partial<SeedLessonNotes> & Pick<SeedLessonNotes, 'lessonId'>,
+): SeedLessonNotes {
+  return {
+    notes: {
+      summary: 'Powtórzyliśmy funkcję kwadratową.',
+      sections: [{ heading: 'Najważniejsze wzory', points: ['Δ = b² − 4ac'] }],
+    },
+    ...overrides,
+  }
+}
+
+/**
+ * A two-question Quiz unless the overrides say otherwise. The right answers
+ * are `delta-b` and `vertex-a`.
+ */
+export function quiz(overrides: Partial<SeedQuiz> & Pick<SeedQuiz, 'lessonId'>): SeedQuiz {
+  return {
+    questions: [
+      {
+        id: 'delta',
+        prompt: 'Ile wynosi Δ dla x² − 4x + 4?',
+        options: [
+          { id: 'delta-a', text: '4' },
+          { id: 'delta-b', text: '0' },
+          { id: 'delta-c', text: '−4' },
+        ],
+        correctOptionId: 'delta-b',
+      },
+      {
+        id: 'vertex',
+        prompt: 'Gdzie leży wierzchołek paraboli y = (x − 2)²?',
+        options: [
+          { id: 'vertex-a', text: '(2, 0)' },
+          { id: 'vertex-b', text: '(−2, 0)' },
+        ],
+        correctOptionId: 'vertex-a',
+      },
+    ],
+    ...overrides,
+  }
+}
+
 /** Combines fixture parts into a Seed. */
 export function seedWith({
   tutors = [],
@@ -171,6 +222,9 @@ export function seedWith({
   lessons = [],
   lessonRequests = [],
   notifications = [],
+  lessonNotes = [],
+  quizzes = [],
+  quizResults = [],
   demoUserIds,
 }: {
   tutors?: ReturnType<typeof tutor>[]
@@ -180,6 +234,9 @@ export function seedWith({
   lessons?: Lesson[]
   lessonRequests?: LessonRequest[]
   notifications?: Notification[]
+  lessonNotes?: SeedLessonNotes[]
+  quizzes?: SeedQuiz[]
+  quizResults?: SeedQuizResult[]
   demoUserIds?: string[]
 }): Seed {
   return {
@@ -190,6 +247,9 @@ export function seedWith({
     lessons,
     lessonRequests,
     notifications,
+    lessonNotes,
+    quizzes,
+    quizResults,
     demoUserIds,
   }
 }
