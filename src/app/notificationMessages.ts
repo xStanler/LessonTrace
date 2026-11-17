@@ -6,4 +6,8 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Witaj w LessonTrace! To wersja demonstracyjna: możesz przełączać się między użytkownikami i w każdej chwili przywrócić dane demonstracyjne.',
   'lesson-request-received':
     'Masz nową prośbę o lekcję. Znajdziesz ją w panelu korepetytora.',
+  'lesson-request-approved':
+    'Korepetytor zaakceptował Twoją prośbę o lekcję. Lekcja jest w Twoim grafiku.',
+  'lesson-request-declined':
+    'Korepetytor odrzucił Twoją prośbę o lekcję. Szczegóły znajdziesz w panelu ucznia.',
 }

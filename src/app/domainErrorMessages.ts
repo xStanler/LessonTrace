@@ -10,5 +10,7 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
     'Prośbę o lekcję można wysłać najwcześniej 3 dni i najpóźniej 8 tygodni przed lekcją.',
   'invalid-lesson-request':
     'Ta oferta nie obejmuje wybranego poziomu lub długości lekcji. Sprawdź wybór i spróbuj ponownie.',
+  'lesson-request-not-pending':
+    'Ta prośba o lekcję ma już odpowiedź. Odśwież stronę, aby zobaczyć jej status.',
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
 }

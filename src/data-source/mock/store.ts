@@ -7,13 +7,13 @@ import {
   type SeedSource,
   type SeedTutorProfile,
 } from '@/data-source/seed'
-import type { Lesson } from '@/domain/lessons'
+import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
 import type { LessonRequest } from '@/domain/requests'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 5
+const STATE_VERSION = 6
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
@@ -23,6 +23,7 @@ export interface MockState {
   certificates: SeedCertificate[]
   reviews: Review[]
   lessons: Lesson[]
+  bookings: Booking[]
   lessonRequests: LessonRequest[]
   notifications: Notification[]
   /** The "log in as…" personas, or null to offer every user. */
@@ -40,6 +41,7 @@ function stateFromSeed(seed: Seed): MockState {
     certificates: copy.certificates ?? [],
     reviews: copy.reviews ?? [],
     lessons: copy.lessons ?? [],
+    bookings: copy.bookings ?? [],
     lessonRequests: copy.lessonRequests ?? [],
     notifications: copy.notifications ?? [],
     demoUserIds: copy.demoUserIds ?? null,

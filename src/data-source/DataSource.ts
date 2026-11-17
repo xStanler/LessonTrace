@@ -1,10 +1,12 @@
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
+import type { LessonView } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { ProfileCompleteness } from '@/domain/profileCompleteness'
 import type { TutorProfile } from '@/domain/profiles'
 import type {
   CreateLessonRequestInput,
+  LessonRequestApproval,
   LessonRequestView,
   RequestableStartsQuery,
   RequestableStartsWeek,
@@ -105,4 +107,24 @@ export interface DataSource {
    * student and those they received as a tutor.
    */
   listLessonRequests(): Promise<LessonRequestView[]>
+
+  /**
+   * Approves a pending Lesson Request the session tutor received: it becomes
+   * `approved`, and a single-lesson Booking with a `scheduled` Lesson (priced
+   * like the request) is created.
+   */
+  approveLessonRequest(requestId: string): Promise<LessonRequestApproval>
+
+  /**
+   * Declines a pending Lesson Request the session tutor received, attaching
+   * their optional message, and notifies the student.
+   */
+  declineLessonRequest(requestId: string, message?: string): Promise<LessonRequestView>
+
+  // Lessons
+
+  /**
+   * The session user's lessons, as the tutor or the student, in time order.
+   */
+  listLessons(): Promise<LessonView[]>
 }

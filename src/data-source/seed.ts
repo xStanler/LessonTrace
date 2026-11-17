@@ -1,4 +1,4 @@
-import type { Lesson } from '@/domain/lessons'
+import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Certificate, Review } from '@/domain/profiles'
 import type { LessonRequest } from '@/domain/requests'
@@ -31,6 +31,7 @@ export interface Seed {
   certificates?: SeedCertificate[]
   reviews?: Review[]
   lessons?: Lesson[]
+  bookings?: Booking[]
   lessonRequests?: LessonRequest[]
   notifications?: Notification[]
   /**

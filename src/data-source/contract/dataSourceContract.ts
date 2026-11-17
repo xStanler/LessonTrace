@@ -3,9 +3,11 @@ import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { describeCalendarContract } from './calendar.contract'
 import { describeCatalogueContract } from './catalogue.contract'
 import { createSetUp } from './harness'
+import { describeLessonsContract } from './lessons.contract'
 import { describeNotificationsContract } from './notifications.contract'
 import { describeProfileCompletenessContract } from './profileCompleteness.contract'
 import { describeProfileContract } from './profile.contract'
+import { describeRequestAnswersContract } from './requestAnswers.contract'
 import { describeRequestsContract } from './requests.contract'
 import { describeSearchContract } from './search.contract'
 import { describeSessionContract } from './session.contract'
@@ -30,5 +32,7 @@ export function describeDataSourceContract(
     describeProfileContract(setUp)
     describeCalendarContract(setUp)
     describeRequestsContract(setUp)
+    describeRequestAnswersContract(setUp)
+    describeLessonsContract(setUp)
   })
 }

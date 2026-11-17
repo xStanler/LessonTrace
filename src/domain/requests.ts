@@ -1,4 +1,5 @@
 import type { Level, Subject } from './catalogue'
+import type { Booking, LessonView } from './lessons'
 import type { LessonLength, Weekday } from './tutors'
 
 /**
@@ -15,6 +16,17 @@ export type LessonRequestStatus =
   | 'withdrawn'
   | 'expired'
 
+/**
+ * A message attached to a Lesson Request after it was sent, e.g. the tutor's
+ * note when declining. There is no general chat.
+ */
+export interface LessonRequestMessage {
+  from: 'student' | 'tutor'
+  text: string
+  /** ISO timestamp. */
+  sentAt: string
+}
+
 /** A student's proposal for a lesson time with a tutor. */
 export interface LessonRequest {
   id: string
@@ -29,6 +41,8 @@ export interface LessonRequest {
   price: number
   /** The student's optional message to the tutor. */
   message: string | null
+  /** Messages attached later, oldest first. */
+  messages: LessonRequestMessage[]
   status: LessonRequestStatus
   /** ISO timestamps. */
   createdAt: string
@@ -53,6 +67,14 @@ export interface LessonRequestView extends LessonRequest {
   studentName: string
   subject: Subject
   level: Level
+}
+
+/** What approving a Lesson Request created. */
+export interface LessonRequestApproval {
+  request: LessonRequestView
+  booking: Booking
+  /** The Booking's scheduled lessons, in time order. */
+  lessons: LessonView[]
 }
 
 export interface RequestableStartsQuery {

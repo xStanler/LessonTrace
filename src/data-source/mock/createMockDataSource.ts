@@ -2,10 +2,17 @@ import type { DataSource } from '@/data-source/DataSource'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
+import { listLessons } from './lessons'
 import { listNotifications, markNotificationRead } from './notifications'
 import { getTutorProfile } from './profile'
 import { getProfileCompleteness } from './profileCompleteness'
-import { createLessonRequest, getRequestableStarts, listLessonRequests } from './requests'
+import {
+  approveLessonRequest,
+  createLessonRequest,
+  declineLessonRequest,
+  getRequestableStarts,
+  listLessonRequests,
+} from './requests'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
@@ -59,6 +66,12 @@ export const createMockDataSource: DataSourceFactory = ({
     createLessonRequest: (input) =>
       run(() => createLessonRequest(store, clock.now(), input)),
     listLessonRequests: () => run(() => listLessonRequests(store.read())),
+    approveLessonRequest: (requestId) =>
+      run(() => approveLessonRequest(store, clock.now(), requestId)),
+    declineLessonRequest: (requestId, message) =>
+      run(() => declineLessonRequest(store, clock.now(), requestId, message)),
+
+    listLessons: () => run(() => listLessons(store.read(), clock.now())),
   }
   return dataSource
 }

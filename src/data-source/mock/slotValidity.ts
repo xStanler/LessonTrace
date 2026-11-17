@@ -45,12 +45,25 @@ export function slotProblem(
   )
   if (!insideWindow) return 'slot-unavailable'
 
-  const overlapsLesson = state.lessons.some(
+  return overlapsScheduledLesson(state, tutorId, start, length) ? 'slot-unavailable' : null
+}
+
+/**
+ * Whether a lesson of `length` minutes at `start` would overlap one of the
+ * tutor's lessons that still occupy their time.
+ */
+export function overlapsScheduledLesson(
+  state: MockState,
+  tutorId: string,
+  start: string,
+  length: LessonLength,
+): boolean {
+  const end = addMinutes(start, length)
+  return state.lessons.some(
     (lesson) =>
       lesson.tutorId === tutorId &&
       occupiesTime(lesson) &&
       addMinutes(lesson.start, 0) < end &&
       start < addMinutes(lesson.start, lesson.length),
   )
-  return overlapsLesson ? 'slot-unavailable' : null
 }

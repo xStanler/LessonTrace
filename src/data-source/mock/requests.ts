@@ -1,18 +1,21 @@
 import { addDays, addMinutes, localToInstant, weekdayOf } from '@/data-source/localTime'
 import { DomainError } from '@/domain/errors'
+import type { Booking, Lesson } from '@/domain/lessons'
 import {
   lessonPrice,
   type CreateLessonRequestInput,
   type LessonRequest,
+  type LessonRequestApproval,
   type LessonRequestView,
   type RequestableStartsQuery,
   type RequestableStartsWeek,
 } from '@/domain/requests'
 import { requireRole, requireSessionUser } from './actor'
 import { bookingWeek } from './bookingWindow'
-import { CATALOGUE } from './catalogue'
+import { lessonViewOf } from './lessons'
+import { namesOf } from './names'
 import { withNotification } from './notifications'
-import { slotProblem } from './slotValidity'
+import { overlapsScheduledLesson, slotProblem } from './slotValidity'
 import type { MockState, MockStore } from './store'
 
 const HOUR = 60
@@ -32,25 +35,7 @@ function nextRequestId(state: MockState): string {
 }
 
 function viewOf(state: MockState, request: LessonRequest): LessonRequestView {
-  const nameOf = (userId: string) =>
-    state.users.find((each) => each.id === userId)?.name ?? userId
-  const subjectId =
-    state.tutorProfiles
-      .find((each) => each.tutorId === request.tutorId)
-      ?.offerings.find((each) => each.id === request.offeringId)?.subjectId ?? ''
-  return {
-    ...request,
-    tutorName: nameOf(request.tutorId),
-    studentName: nameOf(request.studentId),
-    subject: CATALOGUE.subjects.find((each) => each.id === subjectId) ?? {
-      id: subjectId,
-      name: subjectId,
-    },
-    level: CATALOGUE.levels.find((each) => each.id === request.levelId) ?? {
-      id: request.levelId,
-      name: request.levelId,
-    },
-  }
+  return { ...request, ...namesOf(state, request) }
 }
 
 /**
@@ -128,6 +113,7 @@ export function createLessonRequest(
     start,
     price: lessonPrice(offering.hourlyRate, input.length),
     message: message === '' ? null : message,
+    messages: [],
     status: 'pending',
     createdAt: now,
     expiresAt: expiryOf(now, start),
@@ -159,4 +145,129 @@ export function listLessonRequests(state: MockState): LessonRequestView[] {
     .reverse()
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((each) => viewOf(state, each))
+}
+
+function nextId(prefix: string, taken: { id: string }[]): string {
+  const ids = new Set(taken.map((each) => each.id))
+  let number = taken.length + 1
+  while (ids.has(`${prefix}-${String(number)}`)) number += 1
+  return `${prefix}-${String(number)}`
+}
+
+/**
+ * The session tutor's pending Lesson Request `requestId`. Other tutors'
+ * requests are reported as not found.
+ */
+function requestToAnswer(state: MockState, requestId: string): LessonRequest {
+  const tutor = requireRole(state, 'tutor')
+  const request = state.lessonRequests.find(
+    (each) => each.id === requestId && each.tutorId === tutor.id,
+  )
+  if (request === undefined) throw new DomainError('not-found', `No Lesson Request ${requestId}`)
+  if (request.status !== 'pending') {
+    throw new DomainError('lesson-request-not-pending', `Lesson Request ${requestId} is ${request.status}`)
+  }
+  return request
+}
+
+/**
+ * Approves one of the session tutor's Lesson Requests: it becomes `approved`
+ * and a single-lesson Booking with its scheduled Lesson is created.
+ */
+export function approveLessonRequest(
+  store: MockStore,
+  now: string,
+  requestId: string,
+): LessonRequestApproval {
+  const state = store.read()
+  const request = requestToAnswer(state, requestId)
+  if (overlapsScheduledLesson(state, request.tutorId, request.start, request.length)) {
+    throw new DomainError('slot-unavailable', `The tutor already has a lesson at ${request.start}`)
+  }
+
+  const booking: Booking = {
+    id: nextId('booking', state.bookings),
+    kind: 'single',
+    tutorId: request.tutorId,
+    studentId: request.studentId,
+    lessonRequestId: request.id,
+    createdAt: now,
+  }
+  const lesson: Lesson = {
+    id: nextId('lesson', state.lessons),
+    bookingId: booking.id,
+    tutorId: request.tutorId,
+    studentId: request.studentId,
+    offeringId: request.offeringId,
+    levelId: request.levelId,
+    start: request.start,
+    length: request.length,
+    price: request.price,
+    status: 'scheduled',
+  }
+  const approved: LessonRequest = { ...request, status: 'approved' }
+  const updated = store.update((current) =>
+    withNotification(
+      {
+        ...current,
+        lessonRequests: current.lessonRequests.map((each) =>
+          each.id === request.id ? approved : each,
+        ),
+        bookings: [...current.bookings, booking],
+        lessons: [...current.lessons, lesson],
+      },
+      {
+        recipientId: request.studentId,
+        type: 'lesson-request-approved',
+        createdAt: now,
+        lessonRequestId: request.id,
+      },
+    ),
+  )
+  return {
+    request: viewOf(updated, approved),
+    booking,
+    lessons: [lessonViewOf(updated, now, lesson)],
+  }
+}
+
+/**
+ * Declines one of the session tutor's Lesson Requests, attaching the tutor's
+ * optional message.
+ */
+export function declineLessonRequest(
+  store: MockStore,
+  now: string,
+  requestId: string,
+  message?: string,
+): LessonRequestView {
+  const state = store.read()
+  const request = requestToAnswer(state, requestId)
+
+  const text = message?.trim() ?? ''
+  const declined: LessonRequest = {
+    ...request,
+    status: 'declined',
+    messages:
+      text === ''
+        ? request.messages
+        : [...request.messages, { from: 'tutor', text, sentAt: now }],
+  }
+  const updated = store.update((current) =>
+    withNotification(
+      {
+        ...current,
+        lessonRequests: current.lessonRequests.map((each) =>
+          each.id === request.id ? declined : each,
+        ),
+      },
+      {
+        recipientId: request.studentId,
+        type: 'lesson-request-declined',
+        createdAt: now,
+        lessonRequestId: request.id,
+      },
+    ),
+  )
+  return viewOf(updated, declined)
 }
