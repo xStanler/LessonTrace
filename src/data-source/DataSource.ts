@@ -3,6 +3,12 @@ import type { Catalogue } from '@/domain/catalogue'
 import type { Notification } from '@/domain/notifications'
 import type { ProfileCompleteness } from '@/domain/profileCompleteness'
 import type { TutorProfile } from '@/domain/profiles'
+import type {
+  CreateLessonRequestInput,
+  LessonRequestView,
+  RequestableStartsQuery,
+  RequestableStartsWeek,
+} from '@/domain/requests'
 import type { TutorSearchQuery, TutorSearchResult, User } from '@/domain/tutors'
 
 /**
@@ -74,4 +80,29 @@ export interface DataSource {
 
   /** Which items the session tutor's profile still misses. Tutors only. */
   getProfileCompleteness(): Promise<ProfileCompleteness>
+
+  // Requests
+
+  /**
+   * The start times a one-time Lesson Request of `length` minutes could be
+   * sent for in one week: on the 15-minute grid, inside an Availability
+   * window, clear of scheduled lessons, at least 3 days and at most 8 weeks
+   * ahead. Pending requests never block a start. Weeks page like
+   * getTutorCalendarWeek.
+   */
+  getRequestableStarts(query: RequestableStartsQuery): Promise<RequestableStartsWeek>
+
+  /**
+   * Sends a one-time Lesson Request as the session student. It starts
+   * `pending`, priced from the Offering, with its expiry stored, and notifies
+   * the tutor. Rejects with 'slot-unavailable', 'outside-booking-window' or
+   * 'invalid-lesson-request'. Students only.
+   */
+  createLessonRequest(input: CreateLessonRequestInput): Promise<LessonRequestView>
+
+  /**
+   * The session user's Lesson Requests, newest first: those they sent as a
+   * student and those they received as a tutor.
+   */
+  listLessonRequests(): Promise<LessonRequestView[]>
 }

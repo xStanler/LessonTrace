@@ -6,6 +6,7 @@ import { createSetUp } from './harness'
 import { describeNotificationsContract } from './notifications.contract'
 import { describeProfileCompletenessContract } from './profileCompleteness.contract'
 import { describeProfileContract } from './profile.contract'
+import { describeRequestsContract } from './requests.contract'
 import { describeSearchContract } from './search.contract'
 import { describeSessionContract } from './session.contract'
 
@@ -28,5 +29,6 @@ export function describeDataSourceContract(
     describeProfileCompletenessContract(setUp)
     describeProfileContract(setUp)
     describeCalendarContract(setUp)
+    describeRequestsContract(setUp)
   })
 }

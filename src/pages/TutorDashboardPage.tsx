@@ -5,6 +5,7 @@ import { tutorProfileUrl } from '@/app/paths'
 import { RequireRole } from '@/app/RequireRole'
 import { firstName } from '@/app/session'
 import { DashboardSection } from '@/components/DashboardSection'
+import { PendingLessonRequests } from './dashboard/PendingLessonRequests'
 import type { ProfileCompleteness, ProfileItem } from '@/domain/profileCompleteness'
 import type { User } from '@/domain/tutors'
 
@@ -15,7 +16,7 @@ const profileItemLabels: Record<ProfileItem, string> = {
   availability: 'co najmniej jedno okno dostępności',
 }
 
-/** The Tutor Dashboard. Editors, requests and schedule arrive in later slices. */
+/** The Tutor Dashboard. Editors, answering requests and schedule arrive in later slices. */
 export function TutorDashboardPage() {
   return (
     <RequireRole role="tutor" title="Panel korepetytora">
@@ -25,7 +26,11 @@ export function TutorDashboardPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <ProfileStatus tutor={user} />
             <DashboardSection title="Prośby o lekcje">
-              <p>Nie masz jeszcze żadnych próśb o lekcje.</p>
+              <PendingLessonRequests
+                user={user}
+                side="tutor"
+                empty="Nie masz jeszcze żadnych próśb o lekcje."
+              />
             </DashboardSection>
             <DashboardSection title="Twój grafik">
               <p>Nie masz jeszcze zaplanowanych lekcji.</p>

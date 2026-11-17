@@ -9,6 +9,7 @@ import { buttonVariants } from '@/components/ui/button'
 import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
 import { AvailabilityCalendar } from './tutorProfile/AvailabilityCalendar'
 import { CertificateItem } from './tutorProfile/CertificateItem'
+import { LessonRequestForm } from './tutorProfile/LessonRequestForm'
 
 export function TutorProfilePage() {
   const { tutorId = '' } = useParams()
@@ -70,6 +71,10 @@ function Profile({ profile }: { profile: TutorProfile }) {
 
           <Section title="Dostępność">
             <AvailabilityCalendar tutorId={profile.tutorId} />
+          </Section>
+
+          <Section title="Zarezerwuj lekcję">
+            <LessonRequestForm profile={profile} />
           </Section>
 
           <Section title="Opinie">

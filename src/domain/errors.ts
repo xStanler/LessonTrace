@@ -8,6 +8,7 @@ export type DomainErrorCode =
   | 'not-allowed-for-role'
   | 'slot-unavailable'
   | 'outside-booking-window'
+  | 'invalid-lesson-request'
   | 'not-eligible-to-review'
 
 export class DomainError extends Error {
