@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
 - [x] `npm run dev`, `npm run build`, `npm run lint` and the test command all work
 - [x] A contract-test harness runs `DataSource` behaviour tests against a factory taking persistence + clock, so a future backend implementation can run the same suite
