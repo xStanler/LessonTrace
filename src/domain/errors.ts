@@ -13,6 +13,7 @@ export type DomainErrorCode =
   | 'lesson-request-not-pending'
   | 'lesson-request-not-countered'
   | 'not-eligible-to-review'
+  | 'invalid-review-stars'
   | 'lesson-not-scheduled'
   // Cancellation
   | 'lesson-not-cancellable'

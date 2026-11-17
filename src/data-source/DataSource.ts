@@ -17,8 +17,13 @@ import type {
   RescheduleProposalView,
   RescheduleStartsQuery,
 } from '@/domain/reschedule'
-import type { TutorProfile } from '@/domain/profiles'
-import type { Certificate } from '@/domain/profiles'
+import type {
+  Certificate,
+  Review,
+  ReviewEligibility,
+  ReviewInput,
+  TutorProfile,
+} from '@/domain/profiles'
 import type {
   CounterProposalInput,
   CreateLessonRequestInput,
@@ -433,4 +438,23 @@ export interface DataSource {
    * with 'not-found' for an unknown tutor.
    */
   wouldLessonsBeRecorded(tutorId: string): Promise<boolean>
+
+  // Reviews
+
+  /**
+   * Whether the session student may review `tutorId`, and their Review of
+   * that tutor if they wrote one. Students only; rejects with 'not-found'
+   * for an unknown tutor.
+   */
+  getReviewEligibility(tutorId: string): Promise<ReviewEligibility>
+
+  /**
+   * Writes the session student's Review of `tutorId`, or edits it: there is
+   * one Review per student and tutor. The tutor's Rating, the average stars,
+   * follows at once on the Tutor Profile and in search. Rejects with
+   * 'not-eligible-to-review' before the student has a completed Booking with
+   * the tutor and 'invalid-review-stars' unless the stars are a whole number
+   * from 1 to 5. Students only. Tutors can't reply.
+   */
+  saveReview(tutorId: string, input: ReviewInput): Promise<Review>
 }

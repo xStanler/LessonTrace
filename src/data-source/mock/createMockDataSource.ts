@@ -39,6 +39,7 @@ import {
   listRescheduleProposals,
   proposeReschedule,
 } from './reschedule'
+import { getReviewEligibility, saveReview } from './reviews'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
@@ -186,6 +187,10 @@ export const createMockDataSource: DataSourceFactory = ({
       run(() => enterLessonRoom(store.read(), clock.now(), lessonId)),
 
     wouldLessonsBeRecorded: (tutorId) => run(() => wouldLessonsBeRecorded(store.read(), tutorId)),
+
+    getReviewEligibility: (tutorId) =>
+      run(() => getReviewEligibility(store.read(), clock.now(), tutorId)),
+    saveReview: (tutorId, input) => run(() => saveReview(store, clock.now(), tutorId, input)),
   }
   return dataSource
 }

@@ -17,6 +17,7 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'lesson-request-not-countered':
     'Ta propozycja terminu nie czeka już na odpowiedź. Odśwież stronę, aby zobaczyć status prośby.',
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
+  'invalid-review-stars': 'Wybierz ocenę od 1 do 5 gwiazdek.',
   'lesson-not-scheduled':
     'Ta lekcja się już odbyła albo została odwołana, więc jej pokój jest zamknięty.',
   'lesson-not-cancellable':
