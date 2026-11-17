@@ -4,6 +4,7 @@ import { describeAccountsContract } from './accounts.contract'
 import { describeCalendarContract } from './calendar.contract'
 import { describeCatalogueContract } from './catalogue.contract'
 import { createSetUp } from './harness'
+import { describeLessonNotesContract } from './lessonNotes.contract'
 import { describeLessonsContract } from './lessons.contract'
 import { describeNotificationsContract } from './notifications.contract'
 import { describeProfileCompletenessContract } from './profileCompleteness.contract'
@@ -39,6 +40,7 @@ export function describeDataSourceContract(
     describeRequestsContract(setUp)
     describeRequestAnswersContract(setUp)
     describeLessonsContract(setUp)
+    describeLessonNotesContract(setUp)
     describeRecordingContract(setUp)
   })
 }

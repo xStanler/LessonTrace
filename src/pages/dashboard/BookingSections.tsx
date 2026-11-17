@@ -7,6 +7,7 @@ import { DashboardSection } from '@/components/DashboardSection'
 import type { LessonView } from '@/domain/lessons'
 import type { User } from '@/domain/tutors'
 import { LessonList } from './LessonList'
+import { LessonNotesLinks } from './LessonNotesLinks'
 import { LessonRequestList } from './LessonRequestList'
 
 function upcoming(lessons: LessonView[] | null): LessonView[] | null {
@@ -54,7 +55,12 @@ export function TutorBookingSections({ user }: { user: User }) {
         />
       </DashboardSection>
       <DashboardSection title="Minione lekcje">
-        <LessonList lessons={past(lessons)} side="tutor" empty="Nie masz jeszcze minionych lekcji." />
+        <LessonList
+          lessons={past(lessons)}
+          side="tutor"
+          empty="Nie masz jeszcze minionych lekcji."
+          actions={(lesson) => <LessonNotesLinks lesson={lesson} side="tutor" />}
+        />
       </DashboardSection>
     </>
   )
@@ -96,6 +102,7 @@ export function StudentBookingSections({ user }: { user: User }) {
           lessons={past(lessons)}
           side="student"
           empty="Tu pojawią się Twoje minione lekcje z notatkami i quizami."
+          actions={(lesson) => <LessonNotesLinks lesson={lesson} side="student" />}
         />
       </DashboardSection>
     </>

@@ -1,8 +1,11 @@
 import type { RouteObject } from 'react-router'
 import { FindTutorPage } from '@/pages/FindTutorPage'
 import { LandingPage } from '@/pages/LandingPage'
+import { LessonNotesPage } from '@/pages/LessonNotesPage'
 import { LessonRoomPage } from '@/pages/LessonRoomPage'
 import { LogInAsPage } from '@/pages/LogInAsPage'
+import { QuizPage } from '@/pages/QuizPage'
+import { QuizResultPage } from '@/pages/QuizResultPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SignUpPage } from '@/pages/SignUpPage'
 import { TutorProfileEditorPage } from '@/pages/TutorProfileEditorPage'
@@ -25,6 +28,9 @@ export const routes: RouteObject[] = [
       { path: paths.signUp, element: <SignUpPage /> },
       { path: paths.settings, element: <SettingsPage /> },
       { path: paths.tutorProfileEditor, element: <TutorProfileEditorPage /> },
+      { path: paths.lessonNotes, element: <LessonNotesPage /> },
+      { path: paths.quiz, element: <QuizPage /> },
+      { path: paths.quizResult, element: <QuizResultPage /> },
       { path: paths.lessonRoom, element: <LessonRoomPage /> },
     ],
   },

@@ -1,4 +1,5 @@
 import type { AvailabilityWindow, LessonLength, Offering, User, Weekday } from '@/domain/tutors'
+import { demoLessonNotes } from './demoLessonNotes'
 import { DEMO_STUDENTS, demoWelcomeNotifications } from './demoStudents'
 import { demoSeedProfiles } from './demoSeedProfiles'
 import { initialsAvatar } from './initialsAvatar'
@@ -213,13 +214,17 @@ export function createDemoSeed(nowIso: string): Seed {
   const tutors = DEMO_TUTORS.map(demoTutor)
   const tutorProfiles = tutors.map((each) => each.profile)
   const extras = demoSeedProfiles(nowIso, tutorProfiles)
+  const afterLessons = demoLessonNotes(nowIso, tutorProfiles)
   const personas = [...tutors.map((each) => each.user), ...DEMO_STUDENTS]
   return {
     users: [...personas, ...extras.users],
     tutorProfiles,
     certificates: extras.certificates,
     reviews: extras.reviews,
-    lessons: extras.lessons,
+    lessons: [...extras.lessons, ...afterLessons.lessons],
+    lessonNotes: afterLessons.lessonNotes,
+    quizzes: afterLessons.quizzes,
+    quizResults: afterLessons.quizResults,
     notifications: demoWelcomeNotifications(personas, nowIso),
     demoUserIds: personas.map((each) => each.id),
   }
