@@ -127,6 +127,28 @@ export function lesson(
   }
 }
 
+/**
+ * A pending one-time 60-minute request for 100 zł, sent at the contract's
+ * default now, unless the overrides say otherwise.
+ */
+export function lessonRequest(
+  overrides: Partial<LessonRequest> &
+    Pick<LessonRequest, 'id' | 'tutorId' | 'studentId' | 'start'>,
+): LessonRequest {
+  return {
+    offeringId: `${overrides.tutorId}-offering-1`,
+    levelId: 'liceum',
+    length: 60,
+    price: 100,
+    message: null,
+    messages: [],
+    status: 'pending',
+    createdAt: '2026-03-02T09:00:00.000Z',
+    expiresAt: '2026-03-04T09:00:00.000Z',
+    ...overrides,
+  }
+}
+
 export type NotificationFixture = Pick<Notification, 'id' | 'recipientId'> &
   Partial<Notification>
 

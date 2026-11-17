@@ -9,6 +9,7 @@ export type DomainErrorCode =
   | 'slot-unavailable'
   | 'outside-booking-window'
   | 'invalid-lesson-request'
+  | 'lesson-request-not-pending'
   | 'not-eligible-to-review'
   // Accounts
   | 'name-required'

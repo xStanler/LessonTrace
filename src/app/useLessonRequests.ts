@@ -32,8 +32,11 @@ export function useRequestableStarts(
   return state?.key === key ? state.result : loading
 }
 
-/** The session user's Lesson Requests (null while loading), per `userId`. */
-export function useLessonRequests(userId: string): LessonRequestView[] | null {
+/**
+ * The session user's Lesson Requests (null while loading), per `userId`,
+ * read again whenever `version` changes.
+ */
+export function useLessonRequests(userId: string, version = 0): LessonRequestView[] | null {
   const dataSource = useDataSource()
   const [state, setState] = useState<{ userId: string; requests: LessonRequestView[] } | null>(
     null,
@@ -47,7 +50,8 @@ export function useLessonRequests(userId: string): LessonRequestView[] | null {
     return () => {
       current = false
     }
-  }, [dataSource, userId])
+  }, [dataSource, userId, version])
 
+  // The last list stays on screen while it is read again.
   return state?.userId === userId ? state.requests : null
 }
