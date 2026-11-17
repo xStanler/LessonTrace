@@ -40,7 +40,11 @@ export function LateCancellationRequestList({
   return (
     <ul className="mt-1 grid gap-3">
       {requests.map((request) => (
-        <li key={request.id} className="rounded-lg border bg-background p-3 text-foreground">
+        <li
+          key={request.id}
+          aria-label={`${side === 'student' ? request.lesson.tutorName : request.lesson.studentName}, ${request.lesson.subject.name}, ${formatLessonTime(request.lesson.start, request.lesson.length)}`}
+          className="rounded-lg border bg-background p-3 text-foreground"
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="font-medium">
               {side === 'student' ? request.lesson.tutorName : request.lesson.studentName}

@@ -52,7 +52,7 @@ export function Card({ children }: { children: ReactNode }) {
 }
 
 /** Which lesson the page is about: Subject, Level, time and the other side. */
-export function LessonSummary({ lesson, user }: { lesson: LessonView; user: User }) {
+export function LessonHeader({ lesson, user }: { lesson: LessonView; user: User }) {
   const other =
     user.id === lesson.studentId
       ? `Korepetytor: ${lesson.tutorName}`

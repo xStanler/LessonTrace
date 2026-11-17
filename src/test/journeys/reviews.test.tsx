@@ -39,9 +39,8 @@ describe('Reviews', () => {
     await user.click(within(form).getByRole('button', { name: 'Wystaw opinię' }))
 
     const reviews = screen.getByRole('region', { name: 'Opinie' })
-    const written = (await within(reviews).findByText('Wszystko jasno wytłumaczone.')).closest('li')
-    if (written === null) throw new Error('The Review is not listed')
-    expect(within(written).getByText('Julia Zielińska')).toBeInTheDocument()
+    const written = await within(reviews).findByRole('listitem', { name: 'Opinia: Julia Zielińska' })
+    expect(within(written).getByText('Wszystko jasno wytłumaczone.')).toBeInTheDocument()
     expect(within(written).getByRole('img', { name: '4 na 5 gwiazdek' })).toBeInTheDocument()
     expect(screen.getByText('Ocena 3,0 (2 opinie)')).toBeInTheDocument()
     expect(within(form).getByText('Dziękujemy! Twoja opinia jest widoczna na profilu.')).toBeInTheDocument()

@@ -114,7 +114,11 @@ function Profile({
             ) : (
               <ul className="grid gap-3">
                 {profile.reviews.map((review) => (
-                  <li key={review.id} className="rounded-lg border bg-card p-4 text-card-foreground">
+                  <li
+                    key={review.id}
+                    aria-label={`Opinia: ${review.authorName}`}
+                    className="rounded-lg border bg-card p-4 text-card-foreground"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium">{review.authorName}</p>
                       <Stars stars={review.stars} />

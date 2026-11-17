@@ -7,7 +7,7 @@ import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import type { QuizAnswers, QuizQuestion, QuizResult, QuizView } from '@/domain/lessonNotes'
 import type { User } from '@/domain/tutors'
-import { Card, LessonPage, LessonSummary, Refusal } from './lessonNotes/LessonPage'
+import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { QuizResultDetails } from './lessonNotes/QuizResultDetails'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
@@ -43,7 +43,7 @@ function QuizBody({ view, user }: { view: QuizView; user: User }) {
 
   return (
     <>
-      <LessonSummary lesson={view.lesson} user={user} />
+      <LessonHeader lesson={view.lesson} user={user} />
       <Link
         to={lessonNotesUrl(view.lesson.id)}
         className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline"

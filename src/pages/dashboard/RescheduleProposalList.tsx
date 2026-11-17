@@ -63,7 +63,10 @@ function ProposalItem({
         : 'Obecny termin'
 
   return (
-    <li className="rounded-lg border bg-background p-3 text-foreground">
+    <li
+      aria-label={`${otherName}, ${proposal.subject.name}, ${formatLessonTime(proposal.start, proposal.length)}`}
+      className="rounded-lg border bg-background p-3 text-foreground"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="font-medium">{otherName}</p>
         <StatusPill look={statusLooks[proposal.status]} />

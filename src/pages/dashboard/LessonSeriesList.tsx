@@ -47,7 +47,11 @@ export function LessonSeriesList({
         const active = each.status === 'active'
         const statusLook = statusLooks[each.status]
         return (
-          <li key={each.id} className="rounded-lg border bg-background p-3 text-foreground">
+          <li
+            key={each.id}
+            aria-label={`${side === 'student' ? each.tutorName : each.studentName}, ${each.subject.name}, ${formatSeriesPattern(each.series.firstDate, each.series.time, each.length)}`}
+            className="rounded-lg border bg-background p-3 text-foreground"
+          >
             {side === 'student' ? (
               <Link
                 to={tutorProfileUrl(each.tutorId)}

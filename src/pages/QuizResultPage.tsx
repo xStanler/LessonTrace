@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { lessonNotesUrl } from '@/app/paths'
 import type { User } from '@/domain/tutors'
-import { Card, LessonPage, LessonSummary, Refusal } from './lessonNotes/LessonPage'
+import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { QuizResultDetails } from './lessonNotes/QuizResultDetails'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
@@ -32,7 +32,7 @@ function QuizResultContent({ lessonId, user }: { lessonId: string; user: User })
   const isStudent = user.id === notes.value.lesson.studentId
   return (
     <>
-      <LessonSummary lesson={notes.value.lesson} user={user} />
+      <LessonHeader lesson={notes.value.lesson} user={user} />
       <Link
         to={lessonNotesUrl(lessonId)}
         className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline"

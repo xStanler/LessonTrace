@@ -18,11 +18,14 @@ async function switchUserTo(user: User, current: string, next: string) {
   await logInAs(user, next)
 }
 
-/** The list item in `region` that mentions `text`. */
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** The list item in `region` whose accessible name mentions `text`. */
 async function itemWith(region: HTMLElement, text: string | RegExp) {
-  const item = (await within(region).findByText(text)).closest('li')
-  if (item === null) throw new Error(`No list item with ${String(text)}`)
-  return item
+  const name = typeof text === 'string' ? new RegExp(escapeRegExp(text)) : text
+  return within(region).findByRole('listitem', { name })
 }
 
 describe('demo walkthrough', () => {

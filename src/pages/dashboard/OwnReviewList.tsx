@@ -23,7 +23,7 @@ export function OwnReviewList({ user }: { user: User }) {
   return (
     <ul className="mt-1 grid gap-3">
       {reviews.map((review) => (
-        <li key={review.id} className="rounded-lg border bg-background p-3 text-foreground">
+        <li key={review.id} aria-label={`Opinia o: ${review.tutorName}`} className="rounded-lg border bg-background p-3 text-foreground">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               to={tutorProfileUrl(review.tutorId)}

@@ -52,7 +52,11 @@ export function LessonList({
   return (
     <ul className="mt-1 grid gap-3">
       {lessons.map((lesson) => (
-        <li key={lesson.id} className="rounded-lg border bg-background p-3 text-foreground">
+        <li
+          key={lesson.id}
+          aria-label={`${side === 'student' ? lesson.tutorName : lesson.studentName}, ${lesson.subject.name}, ${formatLessonTime(lesson.start, lesson.length)}`}
+          className="rounded-lg border bg-background p-3 text-foreground"
+        >
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             {side === 'student' ? (
               <Link

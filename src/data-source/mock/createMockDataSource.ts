@@ -98,9 +98,8 @@ export const createMockDataSource: DataSourceFactory = ({
   }
 
   const dataSource: DataSource = {
-    getCatalogue: () => Promise.resolve(structuredClone(CATALOGUE)),
-    searchTutors: (query) =>
-      Promise.resolve(structuredClone(searchTutors(store.read(), query))),
+    getCatalogue: () => run(() => CATALOGUE),
+    searchTutors: (query) => run(() => searchTutors(store.read(), query)),
     getTutorProfile: (tutorId) => run(() => getTutorProfile(store.read(), tutorId)),
     getTutorCalendarWeek: (query) =>
       run(() => getTutorCalendarWeek(store.read(), clock.now(), query)),

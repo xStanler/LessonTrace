@@ -34,12 +34,13 @@ async function switchUserTo(user: User, current: string, next: string) {
   await user.click(await screen.findByRole('button', { name: next }))
 }
 
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 async function lessonItem(sectionName: string, time: string) {
   const section = await screen.findByRole('region', { name: sectionName })
-  const text = await within(section).findByText(time)
-  const item = text.closest('li')
-  if (item === null) throw new Error(`No lesson at ${time}`)
-  return item
+  return within(section).findByRole('listitem', { name: new RegExp(escapeRegExp(time)) })
 }
 
 describe('Cancellation', () => {

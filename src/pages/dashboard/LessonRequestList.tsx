@@ -72,7 +72,10 @@ function RequestItem({
     actions.withdraw || actions.acceptCounterProposal || actions.declineCounterProposal
 
   return (
-    <li className="rounded-lg border bg-background p-3 text-foreground">
+    <li
+      aria-label={`${side === 'student' ? request.tutorName : request.studentName}, ${request.subject.name}, ${formatLessonTime(request.start, request.length)}`}
+      className="rounded-lg border bg-background p-3 text-foreground"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         {side === 'student' ? (
           <Link

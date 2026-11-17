@@ -3,7 +3,7 @@ import { quizResultUrl, quizUrl } from '@/app/paths'
 import { buttonVariants } from '@/components/ui/button'
 import type { LessonNotesView, NoLessonNotesReason, QuizStatus } from '@/domain/lessonNotes'
 import type { User } from '@/domain/tutors'
-import { Card, LessonPage, LessonSummary, Refusal } from './lessonNotes/LessonPage'
+import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 const noNotesExplanations: Record<NoLessonNotesReason, string> = {
@@ -36,7 +36,7 @@ function LessonNotesContent({ lessonId, user }: { lessonId: string; user: User }
   const view = loaded.value
   return (
     <>
-      <LessonSummary lesson={view.lesson} user={user} />
+      <LessonHeader lesson={view.lesson} user={user} />
       <NotesBody view={view} />
       {view.quiz !== null && (
         <QuizBox lessonId={lessonId} quiz={view.quiz} isStudent={user.id === view.lesson.studentId} />
