@@ -67,6 +67,12 @@ export interface LessonRequestView extends LessonRequest {
   studentName: string
   subject: Subject
   level: Level
+  /**
+   * Whether its lesson would be recorded as things stand: only when both
+   * sides have Recording Consent. Otherwise there will be no Lesson Notes or
+   * Quiz, at the same price.
+   */
+  recorded: boolean
 }
 
 /** What approving a Lesson Request created. */
