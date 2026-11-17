@@ -1,5 +1,6 @@
 import { describe } from 'vitest'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
+import { describeAccountsContract } from './accounts.contract'
 import { describeCalendarContract } from './calendar.contract'
 import { describeCatalogueContract } from './catalogue.contract'
 import { createSetUp } from './harness'
@@ -9,6 +10,7 @@ import { describeProfileContract } from './profile.contract'
 import { describeRequestsContract } from './requests.contract'
 import { describeSearchContract } from './search.contract'
 import { describeSessionContract } from './session.contract'
+import { describeTutorProfileManagementContract } from './tutorProfileManagement.contract'
 
 /**
  * The behaviour every DataSource implementation must have. The local mock runs
@@ -25,8 +27,10 @@ export function describeDataSourceContract(
     describeCatalogueContract(setUp)
     describeSearchContract(setUp)
     describeSessionContract(setUp)
+    describeAccountsContract(setUp)
     describeNotificationsContract(setUp)
     describeProfileCompletenessContract(setUp)
+    describeTutorProfileManagementContract(setUp)
     describeProfileContract(setUp)
     describeCalendarContract(setUp)
     describeRequestsContract(setUp)

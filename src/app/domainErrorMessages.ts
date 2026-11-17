@@ -11,4 +11,17 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'invalid-lesson-request':
     'Ta oferta nie obejmuje wybranego poziomu lub długości lekcji. Sprawdź wybór i spróbuj ponownie.',
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
+  'name-required': 'Podaj imię i nazwisko.',
+  'file-too-large': 'Plik jest za duży. Wybierz mniejszy (do ok. 700 KB).',
+  'not-in-catalogue': 'Wybierz przedmiot i poziomy z listy.',
+  'offering-needs-level': 'Wybierz co najmniej jeden poziom.',
+  'offering-needs-length': 'Wybierz co najmniej jedną długość lekcji.',
+  'invalid-lesson-length': 'Lekcja może trwać 45, 60, 90 lub 120 minut.',
+  'hourly-rate-not-positive': 'Podaj stawkę godzinową większą od zera.',
+  'certificate-needs-name': 'Podaj nazwę certyfikatu.',
+  'certificate-needs-issuer': 'Podaj, kto wydał certyfikat.',
+  'invalid-certificate-year': 'Podaj rok uzyskania, nie późniejszy niż bieżący.',
+  'invalid-availability-window':
+    'Podaj poprawne godziny: okno musi kończyć się później, niż się zaczyna.',
+  'availability-windows-overlap': 'To okno nachodzi na inne okno dostępności w tym dniu.',
 }
