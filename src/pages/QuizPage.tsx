@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react'
+import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
 import { lessonNotesUrl, quizResultUrl } from '@/app/paths'
@@ -82,15 +82,20 @@ function QuizForm({
   const { error, pending, run } = useDomainAction()
   const [answers, setAnswers] = useState<QuizAnswers>({})
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
+  async function submit() {
     await run(async () => {
       onSubmitted(await dataSource.submitQuizAnswers(lessonId, answers))
     })
   }
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="mt-6 grid gap-4">
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        void submit()
+      }}
+      className="mt-6 grid gap-4"
+    >
       {questions.map((question, index) => (
         <QuestionField
           key={question.id}

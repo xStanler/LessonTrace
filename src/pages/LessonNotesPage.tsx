@@ -11,6 +11,8 @@ const noNotesExplanations: Record<NoLessonNotesReason, string> = {
     'Ta lekcja nie była nagrywana, bo korepetytor lub uczeń nie wyraził zgody na nagrywanie. Bez nagrania nie powstają notatki ani quiz (cena lekcji jest taka sama).',
   'lesson-not-finished': 'Notatki i quiz pojawią się po zakończeniu lekcji.',
   'lesson-not-held': 'Ta lekcja się nie odbyła, więc nie ma do niej notatek ani quizu.',
+  'notes-not-available':
+    'Ta lekcja była nagrywana, ale w wersji demonstracyjnej notatki i quizy mają tylko wybrane minione lekcje.',
 }
 
 /** Lesson Notes for a past lesson, the same for its tutor and student. */

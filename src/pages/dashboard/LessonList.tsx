@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
+import { Video } from 'lucide-react'
 import { Link } from 'react-router'
 import { formatLessonTime, formatPrice } from '@/app/format'
-import { tutorProfileUrl } from '@/app/paths'
+import { lessonRoomUrl, tutorProfileUrl } from '@/app/paths'
+import { RecordingWarning } from '@/components/RecordingWarning'
+import { buttonVariants } from '@/components/ui/button'
 import type { LessonStatus, LessonView } from '@/domain/lessons'
 
 const statusLabels: Record<LessonStatus, string> = {
@@ -10,6 +13,22 @@ const statusLabels: Record<LessonStatus, string> = {
   cancelled: 'Odwołana',
   'late-cancelled': 'Odwołana w ostatniej chwili',
   'no-show': 'Nieobecność ucznia',
+}
+
+/** An upcoming lesson's Recording Consent warning and its "Join lesson" link. */
+function BeforeTheLesson({ lesson }: { lesson: LessonView }) {
+  return (
+    <>
+      {!lesson.recorded && <RecordingWarning className="mt-2" />}
+      <Link
+        to={lessonRoomUrl(lesson.id)}
+        className={buttonVariants({ size: 'sm', className: 'mt-3' })}
+      >
+        <Video aria-hidden />
+        Dołącz do lekcji
+      </Link>
+    </>
+  )
 }
 
 /** Lessons in time order, each with the other side, Offering, time and price. */
@@ -55,6 +74,7 @@ export function LessonList({
             {`${String(lesson.length)} min · ${formatPrice(lesson.price)}`}
           </p>
           {actions?.(lesson)}
+          {lesson.status === 'scheduled' && <BeforeTheLesson lesson={lesson} />}
         </li>
       ))}
     </ul>

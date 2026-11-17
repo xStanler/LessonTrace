@@ -10,7 +10,9 @@ const seed = seedWith({
     // Recorded last week, with Lesson Notes and a Quiz.
     lesson({ id: 'recorded', tutorId: 'tutor-anna', studentId: 'student-ola', start: '2026-02-23T16:00:00.000Z' }),
     // Finished last week without being recorded.
-    lesson({ id: 'unrecorded', tutorId: 'tutor-anna', studentId: 'student-ola', start: '2026-02-25T16:00:00.000Z' }),
+    lesson({ id: 'unrecorded', tutorId: 'tutor-anna', studentId: 'student-ola', start: '2026-02-25T16:00:00.000Z', recorded: false }),
+    // Recorded last week, but the mock has no Lesson Notes for it.
+    lesson({ id: 'recorded-without-notes', tutorId: 'tutor-anna', studentId: 'student-ola', start: '2026-02-26T16:00:00.000Z', recorded: true }),
     // Next week.
     lesson({ id: 'upcoming', tutorId: 'tutor-anna', studentId: 'student-ola', start: '2026-03-09T16:00:00.000Z' }),
   ],
@@ -38,7 +40,7 @@ export function describeLessonNotesContract(setUp: ContractSetUp) {
       expect(forStudent.quiz).toEqual({ questionCount: 2, taken: false })
     })
 
-    it('a lesson without Lesson Notes says why: not recorded, not finished yet or not held', async () => {
+    it('a lesson without Lesson Notes says why: not recorded, not finished yet, not held or none in the demo', async () => {
       const { dataSource } = setUp({
         seed: {
           ...seed,
@@ -64,6 +66,22 @@ export function describeLessonNotesContract(setUp: ContractSetUp) {
       expect(await reasonFor('unrecorded')).toEqual(['not-recorded', null])
       expect(await reasonFor('upcoming')).toEqual(['lesson-not-finished', null])
       expect(await reasonFor('cancelled')).toEqual(['lesson-not-held', null])
+      expect(await reasonFor('recorded-without-notes')).toEqual(['notes-not-available', null])
+    })
+
+    it('a past lesson is unrecorded when either side had no Recording Consent', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          tutors: [tutor({ id: 'tutor-anna' })],
+          students: [student({ id: 'student-kacper', recordingConsent: false })],
+          lessons: [lesson({ id: 'past', tutorId: 'tutor-anna', studentId: 'student-kacper', start: '2026-02-23T16:00:00.000Z' })],
+        }),
+      })
+      await dataSource.logInAs('tutor-anna')
+
+      const view = await dataSource.getLessonNotes('past')
+
+      expect(view.notes === null ? view.noNotesReason : 'has notes').toBe('not-recorded')
     })
 
     it("only the lesson's tutor and student can read its Lesson Notes", async () => {

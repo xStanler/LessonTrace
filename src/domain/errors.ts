@@ -11,6 +11,7 @@ export type DomainErrorCode =
   | 'invalid-lesson-request'
   | 'lesson-request-not-pending'
   | 'not-eligible-to-review'
+  | 'lesson-not-scheduled'
   // Accounts
   | 'name-required'
   // Tutor profile management

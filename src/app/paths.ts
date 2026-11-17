@@ -17,6 +17,8 @@ export const paths = {
   quiz: '/lekcje/:lessonId/quiz',
   /** A lesson's Quiz Result, as its tutor sees it. */
   quizResult: '/lekcje/:lessonId/wynik-quizu',
+  /** The placeholder lesson room behind "Join lesson". */
+  lessonRoom: '/lekcje/:lessonId/pokoj',
 } as const
 
 /** The dashboard a user lands on after logging in. */
@@ -36,6 +38,11 @@ export function logInUrl(returnTo: string) {
 export function parseLogInReturn(params: URLSearchParams): string | null {
   const returnTo = params.get(logInReturnKey)
   return returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : null
+}
+
+/** The placeholder room of one lesson. */
+export function lessonRoomUrl(lessonId: string) {
+  return `/lekcje/${encodeURIComponent(lessonId)}/pokoj`
 }
 
 export function tutorProfileUrl(tutorId: string) {

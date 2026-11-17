@@ -200,6 +200,8 @@ export function demoLessonNotes(
       length,
       price: (offering.hourlyRate * length) / 60,
       status: 'scheduled',
+      // Already started, so whether it was recorded is settled.
+      recorded: past.recorded !== undefined,
     })
     if (past.recorded === undefined) continue
 

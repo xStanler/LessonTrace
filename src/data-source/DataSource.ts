@@ -207,6 +207,7 @@ export interface DataSource {
 
   /**
    * The session user's lessons, as the tutor or the student, in time order.
+   * Each says whether it will be (or was) recorded.
    */
   listLessons(): Promise<LessonView[]>
 
@@ -214,9 +215,9 @@ export interface DataSource {
 
   /**
    * A lesson's Lesson Notes, the same for its tutor and its student, and
-   * whether it has a Quiz the student has taken. A lesson without notes says
-   * why: it hasn't finished, or it wasn't recorded. Anyone else gets
-   * 'not-found'.
+   * whether it has a Quiz the student has taken. Only a completed, recorded
+   * lesson has them; one without says why (not finished, not recorded, not
+   * held, or no notes in the demo). Anyone else gets 'not-found'.
    */
   getLessonNotes(lessonId: string): Promise<LessonNotesView>
 
@@ -242,4 +243,20 @@ export interface DataSource {
    * taken the Quiz.
    */
   getQuizResult(lessonId: string): Promise<QuizResult | null>
+  /**
+   * Opens the placeholder lesson room of one of the session user's lessons,
+   * as its tutor or student, while it is scheduled (until it ends). Rejects
+   * with 'not-found' for anyone else's lesson and 'lesson-not-scheduled' once
+   * it has ended or was cancelled.
+   */
+  enterLessonRoom(lessonId: string): Promise<LessonView>
+
+  // Recording Consent
+
+  /**
+   * Whether lessons the session student books with `tutorId` would be
+   * recorded: only when both have Recording Consent. Students only; rejects
+   * with 'not-found' for an unknown tutor.
+   */
+  wouldLessonsBeRecorded(tutorId: string): Promise<boolean>
 }

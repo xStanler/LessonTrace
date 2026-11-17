@@ -21,10 +21,15 @@ export interface LessonNotes {
 
 /**
  * Why a lesson has no Lesson Notes: it hasn't finished yet, it was completed
- * without being recorded (either side had no Recording Consent), or it was
- * never held (cancelled or a No-show).
+ * without being recorded (either side had no Recording Consent), it was
+ * never held (cancelled or a No-show), or it was recorded but the demo has
+ * no static notes for it.
  */
-export type NoLessonNotesReason = 'lesson-not-finished' | 'not-recorded' | 'lesson-not-held'
+export type NoLessonNotesReason =
+  | 'lesson-not-finished'
+  | 'not-recorded'
+  | 'lesson-not-held'
+  | 'notes-not-available'
 
 /** Whether a lesson has a Quiz, and whether the student has taken it. */
 export interface QuizStatus {

@@ -4,10 +4,12 @@ import { signUp, updateRecordingConsent } from './accounts'
 import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
 import { getLessonNotes, getQuiz, getQuizResult, submitQuizAnswers } from './lessonNotes'
+import { enterLessonRoom } from './lessonRoom'
 import { listLessons } from './lessons'
 import { listNotifications, markNotificationRead } from './notifications'
 import { getTutorProfile } from './profile'
 import { getProfileCompleteness } from './profileCompleteness'
+import { wouldLessonsBeRecorded } from './recording'
 import {
   approveLessonRequest,
   createLessonRequest,
@@ -67,7 +69,7 @@ export const createMockDataSource: DataSourceFactory = ({
     }),
     signUp: (input) => run(() => signUp(store, clock.now(), input)),
     updateRecordingConsent: (recordingConsent) =>
-      run(() => updateRecordingConsent(store, recordingConsent)),
+      run(() => updateRecordingConsent(store, clock.now(), recordingConsent)),
     resetDemoData: () => run(() => {
       store.reset()
     }),
@@ -115,6 +117,10 @@ export const createMockDataSource: DataSourceFactory = ({
     submitQuizAnswers: (lessonId, answers) =>
       run(() => submitQuizAnswers(store, clock.now(), lessonId, answers)),
     getQuizResult: (lessonId) => run(() => getQuizResult(store.read(), lessonId)),
+    enterLessonRoom: (lessonId) =>
+      run(() => enterLessonRoom(store.read(), clock.now(), lessonId)),
+
+    wouldLessonsBeRecorded: (tutorId) => run(() => wouldLessonsBeRecorded(store.read(), tutorId)),
   }
   return dataSource
 }

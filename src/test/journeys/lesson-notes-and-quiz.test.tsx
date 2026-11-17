@@ -81,7 +81,9 @@ describe('Lesson Notes, Quiz and Quiz Result', () => {
     const { user } = renderApp({ seed, route: '/zaloguj' })
     await user.click(await screen.findByRole('button', { name: 'Julia Zielińska' }))
 
-    await user.click(within(await pastLessonWith('Piotr Nowak')).getByRole('link', { name: 'Notatki z lekcji' }))
+    const unrecorded = await pastLessonWith('Piotr Nowak')
+    expect(within(unrecorded).queryByRole('link', { name: 'Quiz' })).not.toBeInTheDocument()
+    await user.click(within(unrecorded).getByRole('link', { name: 'Notatki z lekcji' }))
 
     expect(await screen.findByText('Brak notatek do tej lekcji')).toBeInTheDocument()
     expect(screen.getByText(/nie była nagrywana/)).toBeInTheDocument()

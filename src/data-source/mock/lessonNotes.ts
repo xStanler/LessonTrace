@@ -8,7 +8,7 @@ import type {
   QuizStatus,
   QuizView,
 } from '@/domain/lessonNotes'
-import type { Lesson, LessonStatus } from '@/domain/lessons'
+import type { Lesson, LessonView } from '@/domain/lessons'
 import { requireRole, requireSessionUser } from './actor'
 import { lessonViewOf } from './lessons'
 import type { MockState, MockStore } from './store'
@@ -40,28 +40,30 @@ function quizStatusOf(state: MockState, lessonId: string): QuizStatus | null {
 }
 
 /**
- * A lesson's Lesson Notes. In the mock, a completed lesson has notes exactly
- * when it was recorded, so a completed lesson without them wasn't.
+ * A lesson's Lesson Notes: only a completed lesson that was recorded has
+ * them, and in the mock only when static notes were seeded for it.
  */
 export function getLessonNotes(state: MockState, now: string, lessonId: string): LessonNotesView {
   const lesson = lessonViewOf(state, now, lessonOfParty(state, lessonId))
   const stored = state.lessonNotes.find((each) => each.lessonId === lessonId)
-  if (stored !== undefined) {
+  const reason = noNotesReasonFor(lesson, stored !== undefined)
+  if (reason === null && stored !== undefined) {
     return { lesson, notes: stored.notes, quiz: quizStatusOf(state, lessonId) }
   }
-  return { lesson, notes: null, noNotesReason: noNotesReasonFor(lesson.status), quiz: null }
+  return { lesson, notes: null, noNotesReason: reason ?? 'notes-not-available', quiz: null }
 }
 
-function noNotesReasonFor(status: LessonStatus): NoLessonNotesReason {
-  switch (status) {
+function noNotesReasonFor(lesson: LessonView, hasNotes: boolean): NoLessonNotesReason | null {
+  switch (lesson.status) {
     case 'scheduled':
       return 'lesson-not-finished'
-    case 'completed':
-      return 'not-recorded'
     case 'cancelled':
     case 'late-cancelled':
     case 'no-show':
       return 'lesson-not-held'
+    case 'completed':
+      if (!lesson.recorded) return 'not-recorded'
+      return hasNotes ? null : 'notes-not-available'
   }
 }
 
