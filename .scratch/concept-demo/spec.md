@@ -144,6 +144,13 @@ A frontend-only, Polish-language, responsive web app (per ADR 0001) that impleme
 96. As a tutor or student, I want to be warned before the lesson starts when it won't be recorded (either side has no Recording Consent), so that nobody expects Lesson Notes.
 97. As a user, I want past lessons without Recording Consent to show "no notes for this lesson", so that their absence is explained.
 
+### Appearance
+
+98. As a visitor, I want the app to follow my device's light or dark setting by default, so that it's comfortable to read the way I'm used to.
+99. As a visitor, I want a switch in the header to choose light, dark or my system setting, so that I can override the default.
+100. As a visitor, I want my theme choice remembered after a reload, so that I don't have to pick it again.
+101. As a visitor, I want every page to be readable and look deliberate in both light and dark mode, so that neither mode feels like an afterthought.
+
 ## Implementation Decisions
 
 ### Architecture (ADR 0001)
@@ -160,6 +167,7 @@ A frontend-only, Polish-language, responsive web app (per ADR 0001) that impleme
 - React 19 + Vite + TypeScript (existing scaffold, React Compiler stays on), **React Router** for pages, **Tailwind CSS** + **shadcn/ui** for UI, **Vitest** + **Testing Library** for tests.
 - UI text is **Polish only**, with no i18n framework.
 - **Responsive**: mobile-first for landing, find-a-tutor, Tutor Profile and booking; dashboards usable on mobile.
+- **Light and dark mode**: every page supports both. The default follows the system setting (`prefers-color-scheme`), and a header switch offers Jasny / Ciemny / Systemowy (light / dark / system). The choice is a per-browser display preference kept in localStorage, **not** demo data: it lives outside the `DataSource`, and "reset demo data" leaves it alone. The theme is applied as the `.dark` class on `<html>` before first paint, so pages don't flash. **Every slice must use the shadcn/ui theme tokens** (`bg-background`, `text-muted-foreground`, `bg-primary`…) rather than fixed colours. Any fixed palette colour (e.g. `emerald-100`) needs a matching `dark:` variant. Each slice's acceptance includes checking its pages in both modes.
 - All times are stored as ISO timestamps; display and grid calculations use **Europe/Warsaw**, which is a single configurable constant rather than an assumption spread through the code.
 - The scaffold's leftover template assets, styles and README content are replaced.
 
