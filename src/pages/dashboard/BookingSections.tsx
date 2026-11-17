@@ -1,0 +1,103 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { paths } from '@/app/paths'
+import { useLessonRequests } from '@/app/useLessonRequests'
+import { useLessons } from '@/app/useLessons'
+import { DashboardSection } from '@/components/DashboardSection'
+import type { LessonView } from '@/domain/lessons'
+import type { User } from '@/domain/tutors'
+import { LessonList } from './LessonList'
+import { LessonRequestList } from './LessonRequestList'
+
+function upcoming(lessons: LessonView[] | null): LessonView[] | null {
+  return lessons?.filter((each) => each.status === 'scheduled') ?? null
+}
+
+/** Lessons that took place (or were recorded as a No-show), newest first. */
+function past(lessons: LessonView[] | null): LessonView[] | null {
+  return (
+    lessons
+      ?.filter((each) => each.status === 'completed' || each.status === 'no-show')
+      .reverse() ?? null
+  )
+}
+
+/**
+ * The Tutor Dashboard's booking sections: incoming Lesson Requests to
+ * answer, the schedule and past lessons. Answering a request refreshes them
+ * all.
+ */
+export function TutorBookingSections({ user }: { user: User }) {
+  const [version, setVersion] = useState(0)
+  const requests = useLessonRequests(user.id, version)
+  const lessons = useLessons(user.id, version)
+  const pending =
+    requests?.filter((each) => each.tutorId === user.id && each.status === 'pending') ?? null
+
+  return (
+    <>
+      <DashboardSection title="Prośby o lekcje">
+        <LessonRequestList
+          requests={pending}
+          side="tutor"
+          empty="Nie masz oczekujących próśb o lekcje."
+          onAnswered={() => {
+            setVersion((each) => each + 1)
+          }}
+        />
+      </DashboardSection>
+      <DashboardSection title="Twój grafik">
+        <LessonList
+          lessons={upcoming(lessons)}
+          side="tutor"
+          empty="Nie masz jeszcze zaplanowanych lekcji."
+        />
+      </DashboardSection>
+      <DashboardSection title="Minione lekcje">
+        <LessonList lessons={past(lessons)} side="tutor" empty="Nie masz jeszcze minionych lekcji." />
+      </DashboardSection>
+    </>
+  )
+}
+
+/**
+ * The Student Dashboard's booking sections: upcoming lessons, the Lesson
+ * Requests the student sent with their status, and past lessons.
+ */
+export function StudentBookingSections({ user }: { user: User }) {
+  const requests = useLessonRequests(user.id)
+  const lessons = useLessons(user.id)
+  const sent = requests?.filter((each) => each.studentId === user.id) ?? null
+
+  return (
+    <>
+      <DashboardSection title="Nadchodzące lekcje">
+        <LessonList
+          lessons={upcoming(lessons)}
+          side="student"
+          empty="Nie masz jeszcze zaplanowanych lekcji."
+        />
+        <Link
+          to={paths.findTutor}
+          className="mt-2 inline-block text-primary underline-offset-4 hover:underline"
+        >
+          Znajdź korepetytora
+        </Link>
+      </DashboardSection>
+      <DashboardSection title="Twoje prośby o lekcje">
+        <LessonRequestList
+          requests={sent}
+          side="student"
+          empty="Nie masz jeszcze żadnych próśb o lekcje."
+        />
+      </DashboardSection>
+      <DashboardSection title="Minione lekcje">
+        <LessonList
+          lessons={past(lessons)}
+          side="student"
+          empty="Tu pojawią się Twoje minione lekcje z notatkami i quizami."
+        />
+      </DashboardSection>
+    </>
+  )
+}

@@ -27,11 +27,12 @@ function expiryOf(createdAt: string, start: string): string {
   return afterCreation < beforeLesson ? afterCreation : beforeLesson
 }
 
-function nextRequestId(state: MockState): string {
-  const taken = new Set(state.lessonRequests.map((each) => each.id))
-  let number = state.lessonRequests.length + 1
-  while (taken.has(`lesson-request-${String(number)}`)) number += 1
-  return `lesson-request-${String(number)}`
+/** The next free sequential id, e.g. `lesson-request-3`. */
+function nextId(prefix: string, taken: { id: string }[]): string {
+  const ids = new Set(taken.map((each) => each.id))
+  let number = taken.length + 1
+  while (ids.has(`${prefix}-${String(number)}`)) number += 1
+  return `${prefix}-${String(number)}`
 }
 
 function viewOf(state: MockState, request: LessonRequest): LessonRequestView {
@@ -104,7 +105,7 @@ export function createLessonRequest(
   }
   const message = input.message?.trim() ?? ''
   const request: LessonRequest = {
-    id: nextRequestId(state),
+    id: nextId('lesson-request', state.lessonRequests),
     studentId: student.id,
     tutorId: input.tutorId,
     offeringId: offering.id,
@@ -145,13 +146,6 @@ export function listLessonRequests(state: MockState): LessonRequestView[] {
     .reverse()
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((each) => viewOf(state, each))
-}
-
-function nextId(prefix: string, taken: { id: string }[]): string {
-  const ids = new Set(taken.map((each) => each.id))
-  let number = taken.length + 1
-  while (ids.has(`${prefix}-${String(number)}`)) number += 1
-  return `${prefix}-${String(number)}`
 }
 
 /**

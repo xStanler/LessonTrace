@@ -60,7 +60,7 @@ describe('Lesson Request: student side', () => {
     expect(await within(booking).findByText('Prośba o lekcję wysłana')).toBeInTheDocument()
     await user.click(within(booking).getByRole('link', { name: 'Przejdź do panelu ucznia' }))
 
-    const pending = await screen.findByRole('region', { name: 'Oczekujące prośby o lekcje' })
+    const pending = await screen.findByRole('region', { name: 'Twoje prośby o lekcje' })
     const sent = await within(pending).findByRole('listitem')
     expect(within(sent).getByText('Anna Kowalska')).toBeInTheDocument()
     expect(within(sent).getByText('Matematyka · Matura')).toBeInTheDocument()
