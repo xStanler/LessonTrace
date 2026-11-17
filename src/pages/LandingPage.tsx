@@ -37,7 +37,7 @@ export function LandingPage() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-emerald-50 to-background">
+      <section className="bg-gradient-to-b from-primary/10 to-background">
         <div className="mx-auto max-w-5xl px-4 py-12 sm:py-20">
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight sm:text-5xl">
             Znajdź korepetytora i ucz się bez robienia notatek
@@ -98,9 +98,9 @@ export function LandingPage() {
         <h2 className="text-2xl font-semibold tracking-tight">Jak to działa</h2>
         <ol className="mt-6 grid gap-6 sm:grid-cols-3">
           {steps.map((step, index) => (
-            <li key={step.title} className="rounded-xl border p-5">
+            <li key={step.title} className="rounded-xl border bg-card p-5">
               <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-100 text-emerald-800">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <step.icon className="size-5" aria-hidden />
                 </span>
                 <span className="text-sm text-muted-foreground">
