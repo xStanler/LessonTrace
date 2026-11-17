@@ -6,7 +6,8 @@ import type {
   SeedQuizResult,
   SeedTutorProfile,
 } from '@/data-source/seed'
-import type { Lesson } from '@/domain/lessons'
+import type { LateCancellationRequest } from '@/domain/cancellation'
+import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
 import type { LessonRequest } from '@/domain/requests'
@@ -220,7 +221,9 @@ export function seedWith({
   certificates = [],
   reviews = [],
   lessons = [],
+  bookings = [],
   lessonRequests = [],
+  lateCancellationRequests = [],
   notifications = [],
   lessonNotes = [],
   quizzes = [],
@@ -232,7 +235,9 @@ export function seedWith({
   certificates?: SeedCertificate[]
   reviews?: Review[]
   lessons?: Lesson[]
+  bookings?: Booking[]
   lessonRequests?: LessonRequest[]
+  lateCancellationRequests?: LateCancellationRequest[]
   notifications?: Notification[]
   lessonNotes?: SeedLessonNotes[]
   quizzes?: SeedQuiz[]
@@ -245,7 +250,9 @@ export function seedWith({
     certificates,
     reviews,
     lessons,
+    bookings,
     lessonRequests,
+    lateCancellationRequests,
     notifications,
     lessonNotes,
     quizzes,
