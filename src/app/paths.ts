@@ -11,6 +11,12 @@ export const paths = {
   settings: '/ustawienia',
   /** The Tutor Dashboard's profile, Offerings, Certificates and Availability editor. */
   tutorProfileEditor: '/panel/korepetytor/profil',
+  /** A lesson's Lesson Notes, for its tutor and student. */
+  lessonNotes: '/lekcje/:lessonId/notatki',
+  /** A lesson's Quiz, taken by its student. */
+  quiz: '/lekcje/:lessonId/quiz',
+  /** A lesson's Quiz Result, as its tutor sees it. */
+  quizResult: '/lekcje/:lessonId/wynik-quizu',
 } as const
 
 /** The dashboard a user lands on after logging in. */
@@ -96,4 +102,16 @@ export function parseFindTutorParams(params: URLSearchParams): FindTutorFilters 
     maxHourlyRate: parseRate(params.get(findTutorQueryKeys.maxHourlyRate)),
     sort: sort ?? DEFAULT_SORT,
   }
+}
+
+export function lessonNotesUrl(lessonId: string) {
+  return paths.lessonNotes.replace(':lessonId', encodeURIComponent(lessonId))
+}
+
+export function quizUrl(lessonId: string) {
+  return paths.quiz.replace(':lessonId', encodeURIComponent(lessonId))
+}
+
+export function quizResultUrl(lessonId: string) {
+  return paths.quizResult.replace(':lessonId', encodeURIComponent(lessonId))
 }

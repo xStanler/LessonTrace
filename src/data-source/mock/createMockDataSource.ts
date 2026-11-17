@@ -3,6 +3,7 @@ import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { signUp, updateRecordingConsent } from './accounts'
 import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
+import { getLessonNotes, getQuiz, getQuizResult, submitQuizAnswers } from './lessonNotes'
 import { listLessons } from './lessons'
 import { listNotifications, markNotificationRead } from './notifications'
 import { getTutorProfile } from './profile'
@@ -108,6 +109,12 @@ export const createMockDataSource: DataSourceFactory = ({
       run(() => declineLessonRequest(store, clock.now(), requestId, message)),
 
     listLessons: () => run(() => listLessons(store.read(), clock.now())),
+
+    getLessonNotes: (lessonId) => run(() => getLessonNotes(store.read(), clock.now(), lessonId)),
+    getQuiz: (lessonId) => run(() => getQuiz(store.read(), clock.now(), lessonId)),
+    submitQuizAnswers: (lessonId, answers) =>
+      run(() => submitQuizAnswers(store, clock.now(), lessonId, answers)),
+    getQuizResult: (lessonId) => run(() => getQuizResult(store.read(), lessonId)),
   }
   return dataSource
 }

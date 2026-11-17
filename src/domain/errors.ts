@@ -25,6 +25,9 @@ export type DomainErrorCode =
   | 'invalid-certificate-year'
   | 'invalid-availability-window'
   | 'availability-windows-overlap'
+  // AI mock
+  | 'quiz-answers-incomplete'
+  | 'quiz-already-taken'
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode

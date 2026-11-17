@@ -1,6 +1,12 @@
 import type { SignUpInput } from '@/domain/accounts'
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
+import type {
+  LessonNotesView,
+  QuizAnswers,
+  QuizResult,
+  QuizView,
+} from '@/domain/lessonNotes'
 import type { LessonView } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { ProfileCompleteness } from '@/domain/profileCompleteness'
@@ -203,4 +209,37 @@ export interface DataSource {
    * The session user's lessons, as the tutor or the student, in time order.
    */
   listLessons(): Promise<LessonView[]>
+
+  // AI mock
+
+  /**
+   * A lesson's Lesson Notes, the same for its tutor and its student, and
+   * whether it has a Quiz the student has taken. A lesson without notes says
+   * why: it hasn't finished, or it wasn't recorded. Anyone else gets
+   * 'not-found'.
+   */
+  getLessonNotes(lessonId: string): Promise<LessonNotesView>
+
+  /**
+   * A lesson's Quiz for its tutor or student: the multiple-choice questions
+   * without their correct answers, and the Quiz Result once the student has
+   * taken it. Rejects with 'not-found' when the lesson has no Quiz.
+   */
+  getQuiz(lessonId: string): Promise<QuizView>
+
+  /**
+   * The lesson's student submits one option per question. The answers are
+   * graded automatically against the stored correct answers and kept as the
+   * Quiz Result the tutor can read. A Quiz is taken once: a second
+   * submission rejects with 'quiz-already-taken', and a missing or unknown
+   * answer with 'quiz-answers-incomplete'. Students only.
+   */
+  submitQuizAnswers(lessonId: string, answers: QuizAnswers): Promise<QuizResult>
+
+  /**
+   * The Quiz Result for the lesson's tutor or student: each question, the
+   * student's answer and whether it was right. Null until the student has
+   * taken the Quiz.
+   */
+  getQuizResult(lessonId: string): Promise<QuizResult | null>
 }
