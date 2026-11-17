@@ -5,6 +5,7 @@ import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
 import { getLessonNotes, getQuiz, getQuizResult, submitQuizAnswers } from './lessonNotes'
 import { enterLessonRoom } from './lessonRoom'
+import { listLessonSeries, topUpLessonSeries } from './lessonSeries'
 import { listLessons } from './lessons'
 import { listNotifications, markNotificationRead } from './notifications'
 import { getTutorProfile } from './profile'
@@ -46,9 +47,20 @@ export const createMockDataSource: DataSourceFactory = ({
 }) => {
   const store = createMockStore(persistence, clock, seed)
 
+  /**
+   * Brings time-based data up to the clock before any rule runs: series
+   * until cancelled gain the lessons that have come within the horizon.
+   */
+  function catchUpWithClock() {
+    const state = store.read()
+    const toppedUp = topUpLessonSeries(state, clock.now())
+    if (toppedUp !== state) store.update(() => toppedUp)
+  }
+
   /** Runs a rule, turning a thrown DomainError into a rejected Promise. */
   function run<T>(operation: () => T): Promise<T> {
     return new Promise((resolve) => {
+      catchUpWithClock()
       resolve(structuredClone(operation()))
     })
   }
@@ -104,13 +116,14 @@ export const createMockDataSource: DataSourceFactory = ({
       run(() => getRequestableStarts(store.read(), clock.now(), query)),
     createLessonRequest: (input) =>
       run(() => createLessonRequest(store, clock.now(), input)),
-    listLessonRequests: () => run(() => listLessonRequests(store.read())),
+    listLessonRequests: () => run(() => listLessonRequests(store.read(), clock.now())),
     approveLessonRequest: (requestId) =>
       run(() => approveLessonRequest(store, clock.now(), requestId)),
     declineLessonRequest: (requestId, message) =>
       run(() => declineLessonRequest(store, clock.now(), requestId, message)),
 
     listLessons: () => run(() => listLessons(store.read(), clock.now())),
+    listLessonSeries: () => run(() => listLessonSeries(store.read(), clock.now())),
 
     getLessonNotes: (lessonId) => run(() => getLessonNotes(store.read(), clock.now(), lessonId)),
     getQuiz: (lessonId) => run(() => getQuiz(store.read(), clock.now(), lessonId)),

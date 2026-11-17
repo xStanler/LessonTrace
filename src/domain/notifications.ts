@@ -8,6 +8,7 @@ export type NotificationType =
   | 'lesson-request-received'
   | 'lesson-request-approved'
   | 'lesson-request-declined'
+  | 'lesson-request-auto-declined'
 
 /** An in-app notification for one user, created by the DataSource. */
 export interface Notification {

@@ -8,6 +8,8 @@ import {
   formatDay,
   formatLessonTime,
   formatPrice,
+  formatSeriesRange,
+  formatSeriesWeekly,
   formatTime,
 } from '@/app/format'
 import { logInUrl, paths } from '@/app/paths'
@@ -24,6 +26,8 @@ import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
 import { lessonPrice, type LessonRequestView } from '@/domain/requests'
 import type { LessonLength } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
+import { oneTimeLesson, seriesInputOf, type SeriesChoice } from './seriesChoice'
+import { SeriesOptions } from './SeriesOptions'
 
 /**
  * The booking flow on a Tutor Profile: choose an Offering, Level, length and
@@ -73,6 +77,7 @@ function BookingForm({
   const [chosenLength, setChosenLength] = useState<LessonLength | null>(null)
   const [start, setStart] = useState<string | null>(null)
   const [message, setMessage] = useState('')
+  const [seriesChoice, setSeriesChoice] = useState<SeriesChoice>(oneTimeLesson)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -110,6 +115,7 @@ function BookingForm({
           length,
           start,
           message,
+          series: seriesInputOf(seriesChoice),
         }),
       )
     } catch (caught) {
@@ -189,6 +195,14 @@ function BookingForm({
         </div>
       </fieldset>
 
+      <SeriesOptions
+        choice={seriesChoice}
+        onChange={(choice) => {
+          setSeriesChoice(choice)
+          setError(null)
+        }}
+      />
+
       <StartPicker tutorId={profile.tutorId} length={length} start={start} onPick={pickStart} />
 
       {isVisitor ? (
@@ -206,14 +220,17 @@ function BookingForm({
         <>
           <RecordingOutlook tutorId={profile.tutorId} />
           <div className="rounded-lg bg-muted px-3 py-2 text-sm">
-            <p className="text-muted-foreground">Wybrany termin</p>
+            <p className="text-muted-foreground">
+              {seriesChoice.weekly ? 'Pierwsza lekcja cyklu' : 'Wybrany termin'}
+            </p>
             {start === null ? (
               <p>Wybierz godzinę rozpoczęcia powyżej.</p>
             ) : (
               <>
                 <p className="font-medium">{formatLessonTime(start, length)}</p>
+                {seriesChoice.weekly && <p>{formatSeriesWeekly(start, length)}</p>}
                 <p className="mt-1 text-muted-foreground">
-                  {`Cena: ${formatPrice(lessonPrice(offering.hourlyRate, length))}, płatna bezpośrednio korepetytorowi.`}
+                  {`Cena: ${formatPrice(lessonPrice(offering.hourlyRate, length))}${seriesChoice.weekly ? ' za każdą lekcję' : ''}, płatna bezpośrednio korepetytorowi.`}
                 </p>
               </>
             )}
@@ -235,7 +252,7 @@ function BookingForm({
             </p>
           )}
           <Button type="submit" className="h-10 sm:justify-self-start" disabled={start === null || sending}>
-            Wyślij prośbę o lekcję
+            {seriesChoice.weekly ? 'Wyślij prośbę o cykl lekcji' : 'Wyślij prośbę o lekcję'}
           </Button>
         </>
       )}
@@ -345,11 +362,16 @@ function Sent({ request, onAnother }: { request: LessonRequestView; onAnother: (
     <div className="rounded-xl border bg-card p-4 text-card-foreground sm:p-5" role="status">
       <p className="flex items-center gap-2 font-semibold">
         <CheckCircle2 className="size-5 text-primary" aria-hidden />
-        Prośba o lekcję wysłana
+        {request.series === undefined ? 'Prośba o lekcję wysłana' : 'Prośba o cykl lekcji wysłana'}
       </p>
       <p className="mt-2 text-sm">
         {`${request.subject.name} · ${request.level.name}, ${formatLessonTime(request.start, request.length)}`}
       </p>
+      {request.series !== undefined && (
+        <p className="text-sm">
+          {`${formatSeriesWeekly(request.start, request.length)}. ${formatSeriesRange(request.series.firstDate, request.series.endDate)}.`}
+        </p>
+      )}
       <p className="mt-1 text-sm text-muted-foreground">
         {`${request.tutorName} może odpowiedzieć do ${formatDateTime(request.expiresAt)}. Potem prośba wygaśnie.`}
       </p>

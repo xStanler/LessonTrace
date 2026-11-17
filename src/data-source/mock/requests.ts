@@ -12,11 +12,18 @@ import {
 } from '@/domain/requests'
 import { requireRole, requireSessionUser } from './actor'
 import { bookingWeek } from './bookingWindow'
+import {
+  bookLessonSeries,
+  clashingStartsOf,
+  requestedStartsOf,
+  seriesPatternOf,
+} from './lessonSeries'
 import { lessonViewOf } from './lessons'
 import { namesOf } from './names'
 import { bothConsent } from './recording'
 import { withNotification } from './notifications'
-import { overlapsScheduledLesson, slotProblem } from './slotValidity'
+import { nextId } from './sequentialId'
+import { lessonTimesOverlap, overlapsScheduledLesson, slotProblem } from './slotValidity'
 import type { MockState, MockStore } from './store'
 
 const HOUR = 60
@@ -28,16 +35,20 @@ function expiryOf(createdAt: string, start: string): string {
   return afterCreation < beforeLesson ? afterCreation : beforeLesson
 }
 
-/** The next free sequential id, e.g. `lesson-request-3`. */
-function nextId(prefix: string, taken: { id: string }[]): string {
-  const ids = new Set(taken.map((each) => each.id))
-  let number = taken.length + 1
-  while (ids.has(`${prefix}-${String(number)}`)) number += 1
-  return `${prefix}-${String(number)}`
-}
-
-function viewOf(state: MockState, request: LessonRequest): LessonRequestView {
-  return { ...request, ...namesOf(state, request), recorded: bothConsent(state, request) }
+/**
+ * A Lesson Request as either side sees it at `now`; a pending series request
+ * also says which of its dates clash with the tutor's lessons.
+ */
+function viewOf(state: MockState, now: string, request: LessonRequest): LessonRequestView {
+  const view: LessonRequestView = {
+    ...request,
+    ...namesOf(state, request),
+    recorded: bothConsent(state, request),
+  }
+  if (request.series !== undefined && request.status === 'pending') {
+    view.clashingStarts = clashingStartsOf(state, now, request)
+  }
+  return view
 }
 
 /**
@@ -119,6 +130,7 @@ export function createLessonRequest(
     status: 'pending',
     createdAt: now,
     expiresAt: expiryOf(now, start),
+    ...(input.series === undefined ? {} : { series: seriesPatternOf(start, input.series.endDate) }),
   }
   const updated = store.update((current) =>
     withNotification(
@@ -131,11 +143,11 @@ export function createLessonRequest(
       },
     ),
   )
-  return viewOf(updated, request)
+  return viewOf(updated, now, request)
 }
 
 /** Requests the session user sent as a student or received as a tutor. */
-export function listLessonRequests(state: MockState): LessonRequestView[] {
+export function listLessonRequests(state: MockState, now: string): LessonRequestView[] {
   const user = requireSessionUser(state)
   // Newest first; requests sent at the same instant keep their reverse order.
   return state.lessonRequests
@@ -146,7 +158,7 @@ export function listLessonRequests(state: MockState): LessonRequestView[] {
     )
     .reverse()
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .map((each) => viewOf(state, each))
+    .map((each) => viewOf(state, now, each))
 }
 
 /**
@@ -165,21 +177,22 @@ function requestToAnswer(state: MockState, requestId: string): LessonRequest {
   return request
 }
 
+/** What booking an approved request adds to the state. */
+interface Booked {
+  state: MockState
+  booking: Booking
+  lessons: Lesson[]
+  skippedStarts: string[]
+}
+
 /**
- * Approves one of the session tutor's Lesson Requests: it becomes `approved`
- * and a single-lesson Booking with its scheduled Lesson is created.
+ * Books an approved one-time request: a single-lesson Booking with its
+ * scheduled Lesson. Rejects with `slot-unavailable` when the time is taken.
  */
-export function approveLessonRequest(
-  store: MockStore,
-  now: string,
-  requestId: string,
-): LessonRequestApproval {
-  const state = store.read()
-  const request = requestToAnswer(state, requestId)
+function bookSingleLesson(state: MockState, now: string, request: LessonRequest): Booked {
   if (overlapsScheduledLesson(state, request.tutorId, request.start, request.length)) {
     throw new DomainError('slot-unavailable', `The tutor already has a lesson at ${request.start}`)
   }
-
   const booking: Booking = {
     id: nextId('booking', state.bookings),
     kind: 'single',
@@ -200,29 +213,94 @@ export function approveLessonRequest(
     price: request.price,
     status: 'scheduled',
   }
+  return {
+    state: { ...state, bookings: [...state.bookings, booking], lessons: [...state.lessons, lesson] },
+    booking,
+    lessons: [lesson],
+    skippedStarts: [],
+  }
+}
+
+/**
+ * The other pending requests to the same tutor that lose to `approved` now
+ * that it has taken `taken`. A one-time request loses when its lesson
+ * overlaps a taken lesson; a series request when its first lesson does, or,
+ * when a series was approved, when any of its dates does (a single taken
+ * date later on is only a clash its approval would skip).
+ */
+function competingRequests(
+  state: MockState,
+  now: string,
+  approved: LessonRequest,
+  taken: Lesson[],
+): LessonRequest[] {
+  const overlapsTaken = (start: string, length: number) =>
+    taken.some((lesson) => lessonTimesOverlap(lesson, { start, length }))
+  return state.lessonRequests.filter((each) => {
+    if (each.id === approved.id || each.tutorId !== approved.tutorId || each.status !== 'pending') {
+      return false
+    }
+    const starts =
+      approved.series === undefined ? [each.start] : requestedStartsOf(each, now)
+    return starts.some((start) => overlapsTaken(start, each.length))
+  })
+}
+
+/**
+ * Approves one of the session tutor's Lesson Requests: it becomes `approved`
+ * and its Booking is created, a single lesson or a Lesson Series with its
+ * clashing dates skipped.
+ */
+export function approveLessonRequest(
+  store: MockStore,
+  now: string,
+  requestId: string,
+): LessonRequestApproval {
+  const state = store.read()
+  const request = requestToAnswer(state, requestId)
+  const booked =
+    request.series === undefined
+      ? bookSingleLesson(state, now, request)
+      : bookLessonSeries(state, now, request)
+
   const approved: LessonRequest = { ...request, status: 'approved' }
-  const updated = store.update((current) =>
-    withNotification(
-      {
-        ...current,
-        lessonRequests: current.lessonRequests.map((each) =>
-          each.id === request.id ? approved : each,
-        ),
-        bookings: [...current.bookings, booking],
-        lessons: [...current.lessons, lesson],
-      },
-      {
-        recipientId: request.studentId,
-        type: 'lesson-request-approved',
-        createdAt: now,
-        lessonRequestId: request.id,
-      },
+  const competing = competingRequests(booked.state, now, approved, booked.lessons)
+  const competingIds = new Set(competing.map((each) => each.id))
+  const withApproval = withNotification(
+    {
+      ...booked.state,
+      lessonRequests: booked.state.lessonRequests.map((each) =>
+        each.id === request.id
+          ? approved
+          : competingIds.has(each.id)
+            ? { ...each, status: 'declined' as const }
+            : each,
+      ),
+    },
+    {
+      recipientId: request.studentId,
+      type: 'lesson-request-approved',
+      createdAt: now,
+      lessonRequestId: request.id,
+    },
+  )
+  const updated = store.update(() =>
+    competing.reduce(
+      (current, each) =>
+        withNotification(current, {
+          recipientId: each.studentId,
+          type: 'lesson-request-auto-declined',
+          createdAt: now,
+          lessonRequestId: each.id,
+        }),
+      withApproval,
     ),
   )
   return {
-    request: viewOf(updated, approved),
-    booking,
-    lessons: [lessonViewOf(updated, now, lesson)],
+    request: viewOf(updated, now, approved),
+    booking: booked.booking,
+    lessons: booked.lessons.map((each) => lessonViewOf(updated, now, each)),
+    skippedStarts: booked.skippedStarts,
   }
 }
 
@@ -264,5 +342,5 @@ export function declineLessonRequest(
       },
     ),
   )
-  return viewOf(updated, declined)
+  return viewOf(updated, now, declined)
 }

@@ -10,4 +10,6 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Korepetytor zaakceptował Twoją prośbę o lekcję. Lekcja jest w Twoim grafiku.',
   'lesson-request-declined':
     'Korepetytor odrzucił Twoją prośbę o lekcję. Szczegóły znajdziesz w panelu ucznia.',
+  'lesson-request-auto-declined':
+    'Wybrany przez Ciebie termin zajął już inny uczeń, więc Twoja prośba o lekcję została odrzucona. Wybierz inny termin.',
 }

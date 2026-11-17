@@ -16,7 +16,7 @@ import type { Review } from '@/domain/profiles'
 import type { LessonRequest } from '@/domain/requests'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 7
+const STATE_VERSION = 8
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
