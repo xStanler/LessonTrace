@@ -14,6 +14,8 @@ import { logInUrl, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { useDataSource } from '@/app/dataSourceContext'
 import { useRequestableStarts } from '@/app/useLessonRequests'
+import { useWouldLessonsBeRecorded } from '@/app/useLessonRoom'
+import { RecordingWarning } from '@/components/RecordingWarning'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
@@ -202,6 +204,7 @@ function BookingForm({
         </p>
       ) : (
         <>
+          <RecordingOutlook tutorId={profile.tutorId} />
           <div className="rounded-lg bg-muted px-3 py-2 text-sm">
             <p className="text-muted-foreground">Wybrany termin</p>
             {start === null ? (
@@ -238,6 +241,12 @@ function BookingForm({
       )}
     </form>
   )
+}
+
+/** The Recording Consent warning, when lessons with this tutor won't be recorded. */
+function RecordingOutlook({ tutorId }: { tutorId: string }) {
+  const recorded = useWouldLessonsBeRecorded(tutorId)
+  return recorded === false ? <RecordingWarning /> : null
 }
 
 /** Start times for the chosen length, a week at a time. */

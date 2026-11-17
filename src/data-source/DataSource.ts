@@ -208,8 +208,9 @@ export interface DataSource {
 
   /**
    * The session user's lessons, as the tutor or the student, in time order.
-   * A Lesson Series until cancelled gains its lessons on a rolling basis as
-   * their dates come within the booking horizon.
+   * Each says whether it will be (or was) recorded. A Lesson Series until
+   * cancelled gains its lessons on a rolling basis as their dates come
+   * within the booking horizon.
    */
   listLessons(): Promise<LessonView[]>
 
@@ -219,4 +220,21 @@ export interface DataSource {
    * the scheduled lessons still to come.
    */
   listLessonSeries(): Promise<LessonSeriesView[]>
+
+  /**
+   * Opens the placeholder lesson room of one of the session user's lessons,
+   * as its tutor or student, while it is scheduled (until it ends). Rejects
+   * with 'not-found' for anyone else's lesson and 'lesson-not-scheduled' once
+   * it has ended or was cancelled.
+   */
+  enterLessonRoom(lessonId: string): Promise<LessonView>
+
+  // Recording Consent
+
+  /**
+   * Whether lessons the session student books with `tutorId` would be
+   * recorded: only when both have Recording Consent. Students only; rejects
+   * with 'not-found' for an unknown tutor.
+   */
+  wouldLessonsBeRecorded(tutorId: string): Promise<boolean>
 }

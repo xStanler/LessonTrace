@@ -15,6 +15,7 @@ import { bookingWeek } from './bookingWindow'
 import { bookLessonSeries, clashingStartsOf, seriesPatternOf } from './lessonSeries'
 import { lessonViewOf } from './lessons'
 import { namesOf } from './names'
+import { bothConsent } from './recording'
 import { withNotification } from './notifications'
 import { nextId } from './sequentialId'
 import { overlapsScheduledLesson, slotProblem } from './slotValidity'
@@ -34,7 +35,11 @@ function expiryOf(createdAt: string, start: string): string {
  * also says which of its dates clash with the tutor's lessons.
  */
 function viewOf(state: MockState, now: string, request: LessonRequest): LessonRequestView {
-  const view: LessonRequestView = { ...request, ...namesOf(state, request) }
+  const view: LessonRequestView = {
+    ...request,
+    ...namesOf(state, request),
+    recorded: bothConsent(state, request),
+  }
   if (request.series !== undefined && request.status === 'pending') {
     view.clashingStarts = clashingStartsOf(state, now, request)
   }

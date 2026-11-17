@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router'
 import { FindTutorPage } from '@/pages/FindTutorPage'
 import { LandingPage } from '@/pages/LandingPage'
+import { LessonRoomPage } from '@/pages/LessonRoomPage'
 import { LogInAsPage } from '@/pages/LogInAsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { SignUpPage } from '@/pages/SignUpPage'
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
       { path: paths.signUp, element: <SignUpPage /> },
       { path: paths.settings, element: <SettingsPage /> },
       { path: paths.tutorProfileEditor, element: <TutorProfileEditorPage /> },
+      { path: paths.lessonRoom, element: <LessonRoomPage /> },
     ],
   },
 ]

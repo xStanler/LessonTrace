@@ -15,7 +15,9 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'lesson-request-not-pending':
     'Ta prośba o lekcję ma już odpowiedź. Odśwież stronę, aby zobaczyć jej status.',
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
-  'name-required': 'Podaj imię i nazwisko.',
+  'lesson-not-scheduled':
+    'Ta lekcja się już odbyła albo została odwołana, więc jej pokój jest zamknięty.',
+  'name-required':'Podaj imię i nazwisko.',
   'file-too-large': 'Plik jest za duży. Wybierz mniejszy (do ok. 700 KB).',
   'not-in-catalogue': 'Wybierz przedmiot i poziomy z listy.',
   'offering-needs-level': 'Wybierz co najmniej jeden poziom.',

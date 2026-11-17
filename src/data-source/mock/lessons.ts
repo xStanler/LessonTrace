@@ -2,6 +2,7 @@ import { addMinutes } from '@/data-source/localTime'
 import type { Lesson, LessonStatus, LessonView } from '@/domain/lessons'
 import { requireSessionUser } from './actor'
 import { namesOf } from './names'
+import { isRecorded } from './recording'
 import type { MockState } from './store'
 
 /**
@@ -15,7 +16,12 @@ export function lessonStatusAt(lesson: Lesson, now: string): LessonStatus {
 
 /** A Lesson as its tutor or student sees it at `now`. */
 export function lessonViewOf(state: MockState, now: string, lesson: Lesson): LessonView {
-  return { ...lesson, status: lessonStatusAt(lesson, now), ...namesOf(state, lesson) }
+  return {
+    ...lesson,
+    status: lessonStatusAt(lesson, now),
+    ...namesOf(state, lesson),
+    recorded: isRecorded(state, lesson),
+  }
 }
 
 /** The session user's lessons as a tutor or a student, in time order. */

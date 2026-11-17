@@ -94,6 +94,12 @@ export interface LessonRequestView extends LessonRequest {
   subject: Subject
   level: Level
   /**
+   * Whether its lesson would be recorded as things stand: only when both
+   * sides have Recording Consent. Otherwise there will be no Lesson Notes or
+   * Quiz, at the same price.
+   */
+  recorded: boolean
+  /**
    * For a pending Lesson Series request: the starts of its dates that clash
    * with the tutor's scheduled lessons, which approving would skip. Up to
    * the end date, or the booking horizon for a series until cancelled.
