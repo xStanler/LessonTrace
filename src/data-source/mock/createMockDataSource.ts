@@ -27,6 +27,13 @@ import {
   getRequestableStarts,
   listLessonRequests,
 } from './requests'
+import {
+  acceptRescheduleProposal,
+  declineRescheduleProposal,
+  getRescheduleStarts,
+  listRescheduleProposals,
+  proposeReschedule,
+} from './reschedule'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
@@ -145,6 +152,16 @@ export const createMockDataSource: DataSourceFactory = ({
     cancelLessonSeries: (bookingId) =>
       run(() => cancelLessonSeries(store, clock.now(), bookingId)),
     markNoShow: (lessonId) => run(() => markNoShow(store, clock.now(), lessonId)),
+
+    proposeReschedule: (input) => run(() => proposeReschedule(store, clock.now(), input)),
+    getRescheduleStarts: (query) =>
+      run(() => getRescheduleStarts(store.read(), clock.now(), query)),
+    acceptRescheduleProposal: (proposalId, message) =>
+      run(() => acceptRescheduleProposal(store, clock.now(), proposalId, message)),
+    declineRescheduleProposal: (proposalId, message) =>
+      run(() => declineRescheduleProposal(store, clock.now(), proposalId, message)),
+    listRescheduleProposals: () =>
+      run(() => listRescheduleProposals(store.read(), clock.now())),
 
     getLessonNotes: (lessonId) => run(() => getLessonNotes(store.read(), clock.now(), lessonId)),
     getQuiz: (lessonId) => run(() => getQuiz(store.read(), clock.now(), lessonId)),

@@ -11,6 +11,12 @@ import type {
 import type { LessonSeriesView, LessonView } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { ProfileCompleteness } from '@/domain/profileCompleteness'
+import type {
+  RescheduleAcceptance,
+  RescheduleProposalInput,
+  RescheduleProposalView,
+  RescheduleStartsQuery,
+} from '@/domain/reschedule'
 import type { TutorProfile } from '@/domain/profiles'
 import type { Certificate } from '@/domain/profiles'
 import type {
@@ -287,6 +293,49 @@ export interface DataSource {
    * 'not-allowed-for-role' for the student.
    */
   markNoShow(lessonId: string): Promise<LessonView>
+  // Reschedule Proposals
+
+  /**
+   * The session user, as the tutor or student of a scheduled lesson (or of
+   * a Lesson Series with a skipped date), proposes moving it to `start`,
+   * with an optional message, and the other side is notified. The new time
+   * sits on the 15-minute grid, after now and within the 8-week horizon
+   * (no minimum notice), clear of the tutor's other lessons; a student's
+   * choice must also be inside the tutor's Availability. Rejects with
+   * 'slot-unavailable', 'outside-reschedule-window', 'lesson-not-scheduled'
+   * (started or cancelled), 'reschedule-proposal-already-pending' or
+   * 'not-found'.
+   */
+  proposeReschedule(input: RescheduleProposalInput): Promise<RescheduleProposalView>
+
+  /**
+   * The starts the session user could propose for `target` on one local
+   * date, by the same rules as proposeReschedule, in time order.
+   */
+  getRescheduleStarts(query: RescheduleStartsQuery): Promise<string[]>
+
+  /**
+   * The other side accepts a pending Reschedule Proposal: the lesson moves to
+   * the proposed time (a skipped series date becomes a new lesson in that
+   * series). Never a Late Cancellation. The proposer is notified. Rejects
+   * with 'reschedule-proposal-not-pending' once answered or lapsed,
+   * 'slot-unavailable' when the time was taken meanwhile, and
+   * 'not-allowed-for-role' for the proposer.
+   */
+  acceptRescheduleProposal(proposalId: string, message?: string): Promise<RescheduleAcceptance>
+
+  /**
+   * The other side declines a pending Reschedule Proposal, with an optional
+   * message; the lesson stays as it was and the proposer is notified.
+   */
+  declineRescheduleProposal(proposalId: string, message?: string): Promise<RescheduleProposalView>
+
+  /**
+   * The Reschedule Proposals of the session user's lessons, sent or
+   * received, newest first. A pending one reads as `lapsed` once its lesson
+   * has started, the proposed time has come, or the lesson was cancelled.
+   */
+  listRescheduleProposals(): Promise<RescheduleProposalView[]>
 
   // AI mock
 

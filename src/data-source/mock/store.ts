@@ -15,9 +15,10 @@ import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
 import type { LessonRequest } from '@/domain/requests'
+import type { RescheduleProposal } from '@/domain/reschedule'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 9
+const STATE_VERSION = 10
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
@@ -30,6 +31,7 @@ export interface MockState {
   bookings: Booking[]
   lessonRequests: LessonRequest[]
   lateCancellationRequests: LateCancellationRequest[]
+  rescheduleProposals: RescheduleProposal[]
   notifications: Notification[]
   lessonNotes: SeedLessonNotes[]
   quizzes: SeedQuiz[]
@@ -52,6 +54,7 @@ function stateFromSeed(seed: Seed): MockState {
     bookings: copy.bookings ?? [],
     lessonRequests: copy.lessonRequests ?? [],
     lateCancellationRequests: copy.lateCancellationRequests ?? [],
+    rescheduleProposals: copy.rescheduleProposals ?? [],
     notifications: copy.notifications ?? [],
     lessonNotes: copy.lessonNotes ?? [],
     quizzes: copy.quizzes ?? [],

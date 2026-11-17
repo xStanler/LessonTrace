@@ -16,6 +16,9 @@ export type NotificationType =
   | 'late-cancellation-declined'
   | 'lesson-series-cancelled'
   | 'lesson-marked-no-show'
+  | 'reschedule-proposed'
+  | 'reschedule-accepted'
+  | 'reschedule-declined'
 
 /** An in-app notification for one user, created by the DataSource. */
 export interface Notification {
@@ -30,6 +33,8 @@ export interface Notification {
   bookingId?: string
   /** The late-cancellation request it is about, if any. */
   lateCancellationRequestId?: string
+  /** The Reschedule Proposal it is about, if any. */
+  rescheduleProposalId?: string
   /** ISO timestamp. */
   createdAt: string
   read: boolean

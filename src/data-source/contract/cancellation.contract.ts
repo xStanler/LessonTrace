@@ -309,6 +309,39 @@ export function describeCancellationContract(setUp: ContractSetUp) {
       expect(week.days[0]?.starts).toContain(NEXT_WEEK)
     })
 
+    it('cancelling the series lapses pending Reschedule Proposals for its lessons and its skipped dates', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          ...seriesSeed,
+          tutors: [tutor({ id: 'tutor-anna', name: 'Anna Kowalska' })],
+          students: [student({ id: 'student-julia' }), student({ id: 'student-kacper' })],
+          // Monday 16 March, 17:00 Warsaw: Julia's series skips that date.
+          lessons: [lesson({ id: 'kacper-lesson', tutorId: 'tutor-anna', studentId: 'student-kacper', start: '2026-03-16T16:00:00.000Z' })],
+        }),
+      })
+      const booking = await bookSeriesUntilCancelled(dataSource)
+      const first = (await dataSource.listLessons()).find((each) => each.start === NEXT_WEEK)
+      if (first === undefined) throw new Error('The series has no first lesson')
+      await dataSource.logInAs('student-julia')
+      const moveFirst = await dataSource.proposeReschedule({ target: { kind: 'lesson', lessonId: first.id }, start: '2026-03-09T17:00:00.000Z' })
+      const fillSkipped = await dataSource.proposeReschedule({
+        target: { kind: 'skipped-series-date', bookingId: booking.id, skippedStart: '2026-03-16T16:00:00.000Z' },
+        start: '2026-03-16T17:00:00.000Z',
+      })
+      await dataSource.logInAs('tutor-anna')
+
+      await dataSource.cancelLessonSeries(booking.id)
+
+      const statuses = Object.fromEntries((await dataSource.listRescheduleProposals()).map((each) => [each.id, each.status]))
+      expect(statuses).toEqual({ [moveFirst.id]: 'lapsed', [fillSkipped.id]: 'lapsed' })
+      await expect(dataSource.acceptRescheduleProposal(fillSkipped.id)).rejects.toMatchObject({ code: 'reschedule-proposal-not-pending' })
+      expect((await dataSource.listLessons()).map((each) => each.id)).toEqual(['kacper-lesson'])
+      await expect(dataSource.proposeReschedule({
+        target: { kind: 'skipped-series-date', bookingId: booking.id, skippedStart: '2026-03-16T16:00:00.000Z' },
+        start: '2026-03-16T18:00:00.000Z',
+      })).rejects.toMatchObject({ code: 'lesson-series-not-active' })
+    })
+
     it('a series is cancelled once, and only by its tutor or student', async () => {
       const { dataSource } = setUp({ seed: seriesSeed })
       const booking = await bookSeriesUntilCancelled(dataSource)

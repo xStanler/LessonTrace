@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatLessonTime, formatPrice, formatSeriesPattern, formatSeriesRange } from '@/app/format'
 import { tutorProfileUrl } from '@/app/paths'
@@ -11,10 +12,13 @@ export function LessonSeriesList({
   series,
   side,
   empty,
+  skippedDateAction,
 }: {
   series: LessonSeriesView[] | null
   side: 'student' | 'tutor'
   empty: string
+  /** What can be done about each skipped date, e.g. proposing a time to fill it. */
+  skippedDateAction?: (series: LessonSeriesView, skippedStart: string) => ReactNode
 }) {
   if (series === null) return <p>Wczytujemy…</p>
   if (series.length === 0) return <p>{empty}</p>
@@ -63,6 +67,10 @@ export function LessonSeriesList({
                   .join('; ')}`}
               </p>
             )}
+            {skippedDateAction !== undefined &&
+              each.series.skippedStarts.map((start) => (
+                <div key={start}>{skippedDateAction(each, start)}</div>
+              ))}
           </li>
         )
       })}

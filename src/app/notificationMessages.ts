@@ -26,4 +26,10 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Jeden z Twoich cykli lekcji został zakończony. Jego przyszłe lekcje zniknęły z grafiku.',
   'lesson-marked-no-show':
     'Korepetytor oznaczył Twoją lekcję jako nieobecność ucznia.',
+  'reschedule-proposed':
+    'Otrzymałeś propozycję zmiany terminu lekcji. Odpowiedz na nią w swoim panelu.',
+  'reschedule-accepted':
+    'Twoja propozycja zmiany terminu została przyjęta. Lekcja ma nowy termin w grafiku.',
+  'reschedule-declined':
+    'Twoja propozycja zmiany terminu została odrzucona. Lekcja zostaje w dotychczasowym terminie.',
 }

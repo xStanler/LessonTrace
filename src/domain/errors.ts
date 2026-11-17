@@ -21,6 +21,10 @@ export type DomainErrorCode =
   | 'late-cancellation-request-not-pending'
   | 'lesson-series-not-active'
   | 'no-show-too-early'
+  // Reschedule Proposals
+  | 'outside-reschedule-window'
+  | 'reschedule-proposal-already-pending'
+  | 'reschedule-proposal-not-pending'
   // Accounts
   | 'name-required'
   // Tutor profile management

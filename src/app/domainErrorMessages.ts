@@ -30,6 +30,12 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'lesson-series-not-active': 'Ten cykl lekcji został już zakończony. Odśwież stronę.',
   'no-show-too-early':
     'Nieobecność ucznia możesz oznaczyć najwcześniej 15 minut po rozpoczęciu lekcji.',
+  'outside-reschedule-window':
+    'Nowy termin musi przypadać w przyszłości, najpóźniej 8 tygodni od dziś.',
+  'reschedule-proposal-already-pending':
+    'Propozycja zmiany terminu tej lekcji czeka już na odpowiedź.',
+  'reschedule-proposal-not-pending':
+    'Ta propozycja zmiany terminu ma już odpowiedź albo wygasła. Odśwież stronę, aby zobaczyć jej status.',
   'name-required':'Podaj imię i nazwisko.',
   'file-too-large': 'Plik jest za duży. Wybierz mniejszy (do ok. 700 KB).',
   'not-in-catalogue': 'Wybierz przedmiot i poziomy z listy.',

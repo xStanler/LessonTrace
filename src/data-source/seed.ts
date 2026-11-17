@@ -4,6 +4,7 @@ import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Certificate, Review } from '@/domain/profiles'
 import type { LessonRequest } from '@/domain/requests'
+import type { RescheduleProposal } from '@/domain/reschedule'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /** A tutor's own data, keyed by the tutor's user id. */
@@ -56,6 +57,7 @@ export interface Seed {
   bookings?: Booking[]
   lessonRequests?: LessonRequest[]
   lateCancellationRequests?: LateCancellationRequest[]
+  rescheduleProposals?: RescheduleProposal[]
   notifications?: Notification[]
   /** Static mock Lesson Notes for past recorded lessons. */
   lessonNotes?: SeedLessonNotes[]
