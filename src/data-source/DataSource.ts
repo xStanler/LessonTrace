@@ -1,4 +1,6 @@
+import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
+import type { TutorProfile } from '@/domain/profiles'
 import type { TutorSearchQuery, TutorSearchResult } from '@/domain/tutors'
 
 /**
@@ -20,4 +22,18 @@ export interface DataSource {
    * matching Offering's hourly rate (cheapest first unless asked otherwise).
    */
   searchTutors(query: TutorSearchQuery): Promise<TutorSearchResult[]>
+
+  /**
+   * The public Tutor Profile: Offerings, Certificates, Reviews, Rating and
+   * Late Cancellation count. Rejects with 'not-found' for an unknown tutor.
+   */
+  getTutorProfile(tutorId: string): Promise<TutorProfile>
+
+  /**
+   * One week of the tutor's calendar: free time inside Availability windows
+   * and booked lessons, without saying who booked. Weeks page from the
+   * current one up to 8 weeks ahead; others reject with
+   * 'outside-booking-window'.
+   */
+  getTutorCalendarWeek(query: CalendarWeekQuery): Promise<CalendarWeek>
 }

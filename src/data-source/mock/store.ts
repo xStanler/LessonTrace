@@ -1,14 +1,24 @@
 import type { Persistence } from '@/data-source/persistence'
-import { emptySeed, type Seed, type SeedTutorProfile } from '@/data-source/seed'
+import {
+  emptySeed,
+  type Seed,
+  type SeedCertificate,
+  type SeedTutorProfile,
+} from '@/data-source/seed'
+import type { Lesson } from '@/domain/lessons'
+import type { Review } from '@/domain/profiles'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 2
+const STATE_VERSION = 3
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
   version: typeof STATE_VERSION
   users: User[]
   tutorProfiles: SeedTutorProfile[]
+  certificates: SeedCertificate[]
+  reviews: Review[]
+  lessons: Lesson[]
 }
 
 function stateFromSeed(seed: Seed): MockState {
@@ -17,6 +27,9 @@ function stateFromSeed(seed: Seed): MockState {
     version: STATE_VERSION,
     users: copy.users,
     tutorProfiles: copy.tutorProfiles,
+    certificates: copy.certificates ?? [],
+    reviews: copy.reviews ?? [],
+    lessons: copy.lessons ?? [],
   }
 }
 

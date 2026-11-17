@@ -3,7 +3,9 @@ import type { TutorSearchQuery } from '@/domain/tutors'
 import {
   offering,
   PLACEHOLDER_PHOTO,
+  review,
   seedWith,
+  student,
   tutor,
   type TutorFixture,
 } from './fixtures'
@@ -49,6 +51,8 @@ export function describeSearchContract(setUp: ContractSetUp) {
           ],
           hourlyRate: 90,
           hourlyRateIsFrom: true,
+          rating: null,
+          reviewCount: 0,
         },
       ])
     })
@@ -189,6 +193,47 @@ export function describeSearchContract(setUp: ContractSetUp) {
         'flat-rate',
         'cheap-at-school-only',
       ])
+    })
+
+    it('shows each result’s Rating and number of Reviews', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          tutors: [tutor({ id: 'tutor-anna' })],
+          students: [student({ id: 'student-ola' }), student({ id: 'student-kuba' })],
+          reviews: [
+            review({ tutorId: 'tutor-anna', studentId: 'student-ola', stars: 5 }),
+            review({ tutorId: 'tutor-anna', studentId: 'student-kuba', stars: 4 }),
+          ],
+        }),
+      })
+
+      const [result] = await dataSource.searchTutors({})
+
+      expect(result).toMatchObject({ rating: 4.5, reviewCount: 2 })
+    })
+
+    it('sorts by Rating, best first, with tutors without Reviews last', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          tutors: [
+            tutor({ id: 'unreviewed', offerings: [offering({ hourlyRate: 50 })] }),
+            tutor({ id: 'good', offerings: [offering({ hourlyRate: 90 })] }),
+            tutor({ id: 'best', offerings: [offering({ hourlyRate: 200 })] }),
+            tutor({ id: 'poor', offerings: [offering({ hourlyRate: 60 })] }),
+          ],
+          students: [student({ id: 'student-ola' }), student({ id: 'student-kuba' })],
+          reviews: [
+            review({ tutorId: 'good', studentId: 'student-ola', stars: 4 }),
+            review({ tutorId: 'best', studentId: 'student-ola', stars: 5 }),
+            review({ tutorId: 'best', studentId: 'student-kuba', stars: 5 }),
+            review({ tutorId: 'poor', studentId: 'student-ola', stars: 2 }),
+          ],
+        }),
+      })
+
+      const results = await dataSource.searchTutors({ sort: 'rating-desc' })
+
+      expect(results.map((result) => result.tutorId)).toEqual(['best', 'good', 'poor', 'unreviewed'])
     })
 
     describe('profile completeness', () => {

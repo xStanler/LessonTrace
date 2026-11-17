@@ -23,6 +23,7 @@ export const findTutorQueryKeys = {
 const sortParamValues: Record<TutorSort, string> = {
   'price-asc': 'cena-rosnaco',
   'price-desc': 'cena-malejaco',
+  'rating-desc': 'ocena',
 }
 const DEFAULT_SORT: TutorSort = 'price-asc'
 

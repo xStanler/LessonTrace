@@ -1,7 +1,9 @@
 import { describe } from 'vitest'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
+import { describeCalendarContract } from './calendar.contract'
 import { describeCatalogueContract } from './catalogue.contract'
 import { createSetUp } from './harness'
+import { describeProfileContract } from './profile.contract'
 import { describeSearchContract } from './search.contract'
 
 /**
@@ -18,5 +20,7 @@ export function describeDataSourceContract(
   describe(`DataSource contract: ${implementationName}`, () => {
     describeCatalogueContract(setUp)
     describeSearchContract(setUp)
+    describeProfileContract(setUp)
+    describeCalendarContract(setUp)
   })
 }

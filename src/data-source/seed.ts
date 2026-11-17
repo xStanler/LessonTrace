@@ -1,3 +1,5 @@
+import type { Lesson } from '@/domain/lessons'
+import type { Certificate, Review } from '@/domain/profiles'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /** A tutor's own data, keyed by the tutor's user id. */
@@ -10,6 +12,11 @@ export interface SeedTutorProfile {
   availability: AvailabilityWindow[]
 }
 
+/** A Certificate together with the tutor who lists it. */
+export interface SeedCertificate extends Certificate {
+  tutorId: string
+}
+
 /**
  * The starting data a DataSource is created with, in implementation-neutral
  * terms. The app passes the demo seed; tests pass small explicit fixtures.
@@ -19,6 +26,9 @@ export interface SeedTutorProfile {
 export interface Seed {
   users: User[]
   tutorProfiles: SeedTutorProfile[]
+  certificates?: SeedCertificate[]
+  reviews?: Review[]
+  lessons?: Lesson[]
 }
 
 export const emptySeed: Seed = { users: [], tutorProfiles: [] }
