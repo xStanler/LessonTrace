@@ -1,5 +1,7 @@
-import type { Seed, SeedTutorProfile } from '@/data-source/seed'
+import type { Seed, SeedCertificate, SeedTutorProfile } from '@/data-source/seed'
+import type { Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
+import type { Review } from '@/domain/profiles'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /**
@@ -70,21 +72,58 @@ export function tutor({
   }
 }
 
-export interface StudentFixture {
-  id: string
-  name?: string
-  photoUrl?: string | null
-  recordingConsent?: boolean
-}
-
-/** A demo Student. */
+/** A student user. */
 export function student({
   id,
   name = id,
-  photoUrl = PLACEHOLDER_PHOTO,
   recordingConsent = true,
-}: StudentFixture): User {
-  return { id, name, photoUrl, roles: ['student'], recordingConsent }
+}: {
+  id: string
+  name?: string
+  recordingConsent?: boolean
+}): User {
+  return { id, name, photoUrl: null, roles: ['student'], recordingConsent }
+}
+
+export function certificate(
+  overrides: Partial<SeedCertificate> & Pick<SeedCertificate, 'tutorId'>,
+): SeedCertificate {
+  return {
+    id: `${overrides.tutorId}-certificate-${overrides.name ?? 'cpe'}`,
+    name: 'Certificate of Proficiency in English',
+    issuer: 'Cambridge Assessment English',
+    year: 2019,
+    fileUrl: null,
+    ...overrides,
+  }
+}
+
+export function review(
+  overrides: Partial<Review> & Pick<Review, 'tutorId' | 'studentId'>,
+): Review {
+  return {
+    id: `review-${overrides.studentId}-${overrides.tutorId}`,
+    stars: 5,
+    text: null,
+    createdAt: '2026-02-01T12:00:00.000Z',
+    updatedAt: overrides.createdAt ?? '2026-02-01T12:00:00.000Z',
+    ...overrides,
+  }
+}
+
+/** A scheduled 60-minute lesson unless the overrides say otherwise. */
+export function lesson(
+  overrides: Partial<Lesson> & Pick<Lesson, 'id' | 'tutorId' | 'start'>,
+): Lesson {
+  return {
+    studentId: 'student-ola',
+    offeringId: `${overrides.tutorId}-offering-1`,
+    levelId: 'liceum',
+    length: 60,
+    price: 100,
+    status: 'scheduled',
+    ...overrides,
+  }
 }
 
 export type NotificationFixture = Pick<Notification, 'id' | 'recipientId'> &
@@ -104,15 +143,27 @@ export function notification(overrides: NotificationFixture): Notification {
 export function seedWith({
   tutors = [],
   students = [],
+  certificates = [],
+  reviews = [],
+  lessons = [],
   notifications = [],
+  demoUserIds,
 }: {
   tutors?: ReturnType<typeof tutor>[]
   students?: User[]
+  certificates?: SeedCertificate[]
+  reviews?: Review[]
+  lessons?: Lesson[]
   notifications?: Notification[]
+  demoUserIds?: string[]
 }): Seed {
   return {
     users: [...tutors.map((each) => each.user), ...students],
     tutorProfiles: tutors.map((each) => each.profile),
+    certificates,
+    reviews,
+    lessons,
     notifications,
+    demoUserIds,
   }
 }

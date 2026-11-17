@@ -1,20 +1,13 @@
 import type { DataSource } from '@/data-source/DataSource'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
+import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
 import { listNotifications, markNotificationRead } from './notifications'
+import { getTutorProfile } from './profile'
 import { getProfileCompleteness } from './profileCompleteness'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
-
-/** Runs a rule, turning a thrown DomainError into a rejected promise. */
-function run<T>(operation: () => T): Promise<T> {
-  try {
-    return Promise.resolve(structuredClone(operation()))
-  } catch (error) {
-    return Promise.reject(error instanceof Error ? error : new Error(String(error)))
-  }
-}
 
 /**
  * The local mock DataSource (ADR 0001): an in-memory store with pluggable
@@ -28,10 +21,20 @@ export const createMockDataSource: DataSourceFactory = ({
 }) => {
   const store = createMockStore(persistence, clock, seed)
 
+  /** Runs a rule, turning a thrown DomainError into a rejected Promise. */
+  function run<T>(operation: () => T): Promise<T> {
+    return new Promise((resolve) => {
+      resolve(structuredClone(operation()))
+    })
+  }
+
   const dataSource: DataSource = {
     getCatalogue: () => Promise.resolve(structuredClone(CATALOGUE)),
     searchTutors: (query) =>
       Promise.resolve(structuredClone(searchTutors(store.read(), query))),
+    getTutorProfile: (tutorId) => run(() => getTutorProfile(store.read(), tutorId)),
+    getTutorCalendarWeek: (query) =>
+      run(() => getTutorCalendarWeek(store.read(), clock.now(), query)),
 
     listDemoUsers: () => run(() => listDemoUsers(store.read())),
     getSessionUser: () => run(() => getSessionUser(store.read())),

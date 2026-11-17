@@ -1,6 +1,7 @@
 import type { Offering, TutorSearchQuery, TutorSearchResult } from '@/domain/tutors'
 import { CATALOGUE } from './catalogue'
 import { isProfileComplete } from './profileCompleteness'
+import { ratingOf, reviewsOf } from './reviews'
 import type { MockState } from './store'
 
 function offeringMatches(offering: Offering, query: TutorSearchQuery): boolean {
@@ -47,13 +48,21 @@ export function searchTutors(
         query.subjectId === undefined ||
         query.levelId === undefined ||
         rates.size > 1,
+      rating: ratingOf(state, user.id),
+      reviewCount: reviewsOf(state, user.id).length,
     })
   }
 
+  const byName = (a: TutorSearchResult, b: TutorSearchResult) =>
+    a.name.localeCompare(b.name, 'pl')
+  if (query.sort === 'rating-desc') {
+    // Tutors without Reviews sort last.
+    return results.sort(
+      (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || byName(a, b),
+    )
+  }
   const direction = query.sort === 'price-desc' ? -1 : 1
   return results.sort(
-    (a, b) =>
-      direction * (a.hourlyRate - b.hourlyRate) ||
-      a.name.localeCompare(b.name, 'pl'),
+    (a, b) => direction * (a.hourlyRate - b.hourlyRate) || byName(a, b),
   )
 }

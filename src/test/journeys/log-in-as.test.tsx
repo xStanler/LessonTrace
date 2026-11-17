@@ -94,6 +94,7 @@ describe('log in as…', () => {
     const studentCount = (await within(students).findAllByRole('button')).length
     expect(studentCount).toBeGreaterThanOrEqual(2)
     expect(studentCount).toBeLessThanOrEqual(3)
+    expect(within(students).queryByRole('button', { name: 'Ola Wróbel' })).not.toBeInTheDocument()
     expect(within(tutors).getByRole('button', { name: 'Anna Kowalska' })).toBeInTheDocument()
   })
 })

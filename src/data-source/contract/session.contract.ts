@@ -19,9 +19,23 @@ export function describeSessionContract(setUp: ContractSetUp) {
 
       expect(users).toEqual([
         { id: 'tutor-anna', name: 'Anna Kowalska', photoUrl: PLACEHOLDER_PHOTO, roles: ['tutor'], recordingConsent: true },
-        { id: 'student-julia', name: 'Julia Zielińska', photoUrl: PLACEHOLDER_PHOTO, roles: ['student'], recordingConsent: true },
-        { id: 'student-kacper', name: 'Kacper Szymański', photoUrl: PLACEHOLDER_PHOTO, roles: ['student'], recordingConsent: false },
+        { id: 'student-julia', name: 'Julia Zielińska', photoUrl: null, roles: ['student'], recordingConsent: true },
+        { id: 'student-kacper', name: 'Kacper Szymański', photoUrl: null, roles: ['student'], recordingConsent: false },
       ])
+    })
+
+    it('offers only the demo personas the seed names, leaving other users out of the picker', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          tutors: [tutor({ id: 'tutor-anna' })],
+          students: [student({ id: 'student-reviewer' }), student({ id: 'student-julia' })],
+          demoUserIds: ['tutor-anna', 'student-julia'],
+        }),
+      })
+
+      const users = await dataSource.listDemoUsers()
+
+      expect(users.map((each) => each.id)).toEqual(['tutor-anna', 'student-julia'])
     })
 
     it('starts logged out, and logging in as a user makes them the session user', async () => {

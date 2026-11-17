@@ -2,9 +2,11 @@ import { DomainError } from '@/domain/errors'
 import type { User } from '@/domain/tutors'
 import type { MockState, MockStore } from './store'
 
-/** Every seeded user, in seed order. */
+/** The seed's demo personas in their order, or every user when it names none. */
 export function listDemoUsers(state: MockState): User[] {
-  return state.users
+  const { demoUserIds } = state
+  if (demoUserIds === null) return state.users
+  return demoUserIds.flatMap((id) => state.users.filter((user) => user.id === id))
 }
 
 export function getSessionUser(state: MockState): User | null {

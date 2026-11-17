@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
-import { SearchX } from 'lucide-react'
+import { SearchX, Star } from 'lucide-react'
+import { formatRatingSummary } from '@/app/format'
 import {
   findTutorSearchParams,
   parseFindTutorParams,
@@ -17,6 +18,7 @@ import type { TutorSearchResult, TutorSort } from '@/domain/tutors'
 const sortOptions: { value: TutorSort; label: string }[] = [
   { value: 'price-asc', label: 'Cena: od najniższej' },
   { value: 'price-desc', label: 'Cena: od najwyższej' },
+  { value: 'rating-desc', label: 'Najlepiej oceniani' },
 ]
 
 function formatPrice(result: TutorSearchResult) {
@@ -175,6 +177,15 @@ function TutorCard({ result }: { result: TutorSearchResult }) {
             {result.name}
           </h2>
           <p className="font-medium text-primary">{formatPrice(result)}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
+            {result.rating !== null && (
+              <Star
+                className="size-3.5 fill-amber-400 text-amber-400 dark:fill-amber-300 dark:text-amber-300"
+                aria-hidden
+              />
+            )}
+            <span>{formatRatingSummary(result.rating, result.reviewCount)}</span>
+          </p>
         </div>
       </div>
       <ul aria-label="Przedmioty" className="mt-4 flex flex-wrap gap-1.5">

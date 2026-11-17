@@ -1,5 +1,6 @@
 import type { AvailabilityWindow, LessonLength, Offering, User, Weekday } from '@/domain/tutors'
 import { DEMO_STUDENTS, demoWelcomeNotifications } from './demoStudents'
+import { demoSeedProfiles } from './demoSeedProfiles'
 import { initialsAvatar } from './initialsAvatar'
 import type { Seed, SeedTutorProfile } from './seed'
 
@@ -205,14 +206,21 @@ function demoTutor(tutor: DemoTutor): { user: User; profile: SeedTutorProfile } 
 /**
  * The demo data the app starts with (spec "Seed data"). Dates are built
  * relative to `nowIso` (the clock's now) so the demo always looks current;
- * "reset demo data" calls it again.
+ * "reset demo data" calls it again. The "log in as…" picker offers every
+ * tutor and the demo Students, not the background authors of Reviews.
  */
 export function createDemoSeed(nowIso: string): Seed {
   const tutors = DEMO_TUTORS.map(demoTutor)
-  const users = [...tutors.map((each) => each.user), ...DEMO_STUDENTS]
+  const tutorProfiles = tutors.map((each) => each.profile)
+  const extras = demoSeedProfiles(nowIso, tutorProfiles)
+  const personas = [...tutors.map((each) => each.user), ...DEMO_STUDENTS]
   return {
-    users,
-    tutorProfiles: tutors.map((each) => each.profile),
-    notifications: demoWelcomeNotifications(users, nowIso),
+    users: [...personas, ...extras.users],
+    tutorProfiles,
+    certificates: extras.certificates,
+    reviews: extras.reviews,
+    lessons: extras.lessons,
+    notifications: demoWelcomeNotifications(personas, nowIso),
+    demoUserIds: personas.map((each) => each.id),
   }
 }
