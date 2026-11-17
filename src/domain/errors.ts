@@ -13,6 +13,14 @@ export type DomainErrorCode =
   | 'lesson-request-not-pending'
   | 'not-eligible-to-review'
   | 'lesson-not-scheduled'
+  // Cancellation
+  | 'lesson-not-cancellable'
+  | 'late-cancellation-needs-request'
+  | 'cancellation-not-late'
+  | 'late-cancellation-already-requested'
+  | 'late-cancellation-request-not-pending'
+  | 'lesson-series-not-active'
+  | 'no-show-too-early'
   // Accounts
   | 'name-required'
   // Tutor profile management

@@ -4,6 +4,7 @@ import type {
   Lesson,
   LessonSeries,
   LessonSeriesBooking,
+  LessonSeriesStatus,
   LessonSeriesView,
 } from '@/domain/lessons'
 import type { LessonRequest, LessonSeriesPattern } from '@/domain/requests'
@@ -167,6 +168,38 @@ export function bookLessonSeries(
   return booked
 }
 
+/**
+ * A Lesson Series as its tutor or student sees it at `now`, or null when the
+ * request it was booked from is missing.
+ */
+export function lessonSeriesViewOf(
+  state: MockState,
+  now: string,
+  booking: LessonSeriesBooking,
+): LessonSeriesView | null {
+  const request = state.lessonRequests.find((each) => each.id === booking.lessonRequestId)
+  if (request === undefined) return null
+  const upcomingLessons = state.lessons
+    .filter((each) => each.bookingId === booking.id)
+    .map((each) => lessonViewOf(state, now, each))
+    .filter((each) => each.status === 'scheduled')
+    .sort((a, b) => a.start.localeCompare(b.start))
+  const status: LessonSeriesStatus =
+    booking.cancelledAt !== undefined
+      ? 'cancelled'
+      : booking.series.endDate !== null && upcomingLessons.length === 0
+        ? 'ended'
+        : 'active'
+  return {
+    ...booking,
+    ...namesOf(state, request),
+    length: request.length,
+    price: request.price,
+    status,
+    upcomingLessons,
+  }
+}
+
 /** The session user's Lesson Series as the tutor or the student, by first date. */
 export function listLessonSeries(state: MockState, now: string): LessonSeriesView[] {
   const user = requireSessionUser(state)
@@ -177,36 +210,19 @@ export function listLessonSeries(state: MockState, now: string): LessonSeriesVie
         ((user.roles.includes('student') && each.studentId === user.id) ||
           (user.roles.includes('tutor') && each.tutorId === user.id)),
     )
-    .flatMap((booking) => {
-      const request = state.lessonRequests.find((each) => each.id === booking.lessonRequestId)
-      if (request === undefined) return []
-      const upcomingLessons = state.lessons
-        .filter((each) => each.bookingId === booking.id)
-        .map((each) => lessonViewOf(state, now, each))
-        .filter((each) => each.status === 'scheduled')
-        .sort((a, b) => a.start.localeCompare(b.start))
-      return [
-        {
-          ...booking,
-          ...namesOf(state, request),
-          length: request.length,
-          price: request.price,
-          upcomingLessons,
-        },
-      ]
-    })
+    .flatMap((booking) => lessonSeriesViewOf(state, now, booking) ?? [])
     .sort((a, b) => a.series.firstDate.localeCompare(b.series.firstDate))
 }
 
 /**
  * Creates the lessons of series until cancelled whose dates have come within
- * the booking horizon since they were last scheduled. Returns `state` itself
- * when there is nothing to add.
+ * the booking horizon since they were last scheduled. A cancelled series
+ * gains no more. Returns `state` itself when there is nothing to add.
  */
 export function topUpLessonSeries(state: MockState, now: string): MockState {
   let current = state
   for (const booking of state.bookings) {
-    if (booking.kind !== 'series') continue
+    if (booking.kind !== 'series' || booking.cancelledAt !== undefined) continue
     const fromDate = addDays(booking.series.scheduledThrough, 7)
     if (seriesDates(booking.series, fromDate, now).length === 0) continue
     const request = state.lessonRequests.find((each) => each.id === booking.lessonRequestId)

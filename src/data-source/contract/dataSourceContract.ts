@@ -2,6 +2,7 @@ import { describe } from 'vitest'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { describeAccountsContract } from './accounts.contract'
 import { describeCalendarContract } from './calendar.contract'
+import { describeCancellationContract } from './cancellation.contract'
 import { describeCatalogueContract } from './catalogue.contract'
 import { createSetUp } from './harness'
 import { describeLessonNotesContract } from './lessonNotes.contract'
@@ -42,6 +43,7 @@ export function describeDataSourceContract(
     describeRequestAnswersContract(setUp)
     describeLessonsContract(setUp)
     describeLessonSeriesContract(setUp)
+    describeCancellationContract(setUp)
     describeLessonNotesContract(setUp)
     describeRecordingContract(setUp)
   })

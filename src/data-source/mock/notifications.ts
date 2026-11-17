@@ -35,7 +35,7 @@ export function withNotification(
   state: MockState,
   notification: { recipientId: string; type: NotificationType; createdAt: string } & Pick<
     Notification,
-    'lessonRequestId'
+    'lessonRequestId' | 'lessonId' | 'bookingId' | 'lateCancellationRequestId'
   >,
 ): MockState {
   const taken = new Set(state.notifications.map((each) => each.id))

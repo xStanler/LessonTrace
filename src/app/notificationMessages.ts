@@ -12,4 +12,18 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Korepetytor odrzucił Twoją prośbę o lekcję. Szczegóły znajdziesz w panelu ucznia.',
   'lesson-request-auto-declined':
     'Wybrany przez Ciebie termin zajął już inny uczeń, więc Twoja prośba o lekcję została odrzucona. Wybierz inny termin.',
+  'lesson-cancelled':
+    'Jedna z Twoich lekcji została odwołana. Szczegóły znajdziesz w swoim panelu.',
+  'lesson-late-cancelled':
+    'Korepetytor odwołał lekcję mniej niż 2 dni przed jej rozpoczęciem. Szczegóły znajdziesz w panelu ucznia.',
+  'late-cancellation-requested':
+    'Uczeń prosi o odwołanie lekcji, która zaczyna się za mniej niż 2 dni. Odpowiedz w panelu korepetytora.',
+  'late-cancellation-approved':
+    'Korepetytor zgodził się odwołać lekcję. Nie ma jej już w Twoim grafiku.',
+  'late-cancellation-declined':
+    'Korepetytor nie zgodził się odwołać lekcji, więc pozostaje ona w grafiku. Szczegóły znajdziesz w panelu ucznia.',
+  'lesson-series-cancelled':
+    'Jeden z Twoich cykli lekcji został zakończony. Jego przyszłe lekcje zniknęły z grafiku.',
+  'lesson-marked-no-show':
+    'Korepetytor oznaczył Twoją lekcję jako nieobecność ucznia.',
 }

@@ -1,3 +1,4 @@
+import type { CancellationOption } from './cancellation'
 import type { Level, Subject } from './catalogue'
 import type { LessonLength, Weekday } from './tutors'
 
@@ -49,6 +50,13 @@ export interface LessonView extends Lesson {
    * starts. Unrecorded lessons get no Lesson Notes or Quiz, at the same price.
    */
   recorded: boolean
+  /**
+   * How the session user may cancel it now, or null when they can't (it has
+   * started, isn't scheduled, or their late-cancellation request is pending).
+   */
+  cancellation: CancellationOption | null
+  /** Whether the session user, as its tutor, may mark it a No-show now. */
+  canMarkNoShow: boolean
 }
 
 interface BookingBase {
@@ -90,7 +98,20 @@ export interface LessonSeries {
 export interface LessonSeriesBooking extends BookingBase {
   kind: 'series'
   series: LessonSeries
+  /**
+   * ISO timestamp when either side cancelled the whole series: its future
+   * lessons were removed and no more are created.
+   */
+  cancelledAt?: string
+  cancelledBy?: 'tutor' | 'student'
 }
+
+/**
+ * Where a Lesson Series stands: `active` while it still has (or will gain)
+ * lessons, `ended` once a series with an end date has none left to come, and
+ * `cancelled` once either side cancelled it.
+ */
+export type LessonSeriesStatus = 'active' | 'ended' | 'cancelled'
 
 /**
  * What a student has booked with a tutor once a Lesson Request is approved:
@@ -107,6 +128,7 @@ export interface LessonSeriesView extends LessonSeriesBooking {
   length: LessonLength
   /** PLN per lesson. */
   price: number
+  status: LessonSeriesStatus
   /** The series' scheduled lessons still to come, in time order. */
   upcomingLessons: LessonView[]
 }

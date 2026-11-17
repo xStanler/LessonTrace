@@ -91,6 +91,9 @@ export function describeRequestAnswersContract(setUp: ContractSetUp) {
           price: 180,
           status: 'scheduled',
           recorded: true,
+          // A week ahead, the tutor may still cancel freely.
+          cancellation: 'cancel',
+          canMarkNoShow: false,
         },
       ])
     })
