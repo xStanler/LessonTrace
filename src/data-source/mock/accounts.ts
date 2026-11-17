@@ -3,6 +3,7 @@ import { DomainError } from '@/domain/errors'
 import type { User } from '@/domain/tutors'
 import { requireSessionUser } from './actor'
 import { newId } from './newId'
+import { settleStartedLessons } from './recording'
 import type { MockStore } from './store'
 
 /**
@@ -48,13 +49,23 @@ export function signUp(store: MockStore, now: string, input: SignUpInput): User 
   return user
 }
 
-/** Gives or withdraws the session user's Recording Consent. */
-export function updateRecordingConsent(store: MockStore, recordingConsent: boolean): User {
+/**
+ * Gives or withdraws the session user's Recording Consent. Lessons that have
+ * already started keep whether they were recorded; later ones follow.
+ */
+export function updateRecordingConsent(
+  store: MockStore,
+  now: string,
+  recordingConsent: boolean,
+): User {
   const user = requireSessionUser(store.read())
   const updated = { ...user, recordingConsent }
-  store.update((state) => ({
-    ...state,
-    users: state.users.map((each) => (each.id === user.id ? updated : each)),
-  }))
+  store.update((state) => {
+    const settled = settleStartedLessons(state, now, user.id)
+    return {
+      ...settled,
+      users: settled.users.map((each) => (each.id === user.id ? updated : each)),
+    }
+  })
   return updated
 }

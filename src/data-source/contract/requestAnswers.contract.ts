@@ -90,6 +90,7 @@ export function describeRequestAnswersContract(setUp: ContractSetUp) {
           // 120 zł/h × 90 min / 60
           price: 180,
           status: 'scheduled',
+          recorded: true,
         },
       ])
     })

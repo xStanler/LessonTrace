@@ -14,6 +14,7 @@ import { requireRole, requireSessionUser } from './actor'
 import { bookingWeek } from './bookingWindow'
 import { lessonViewOf } from './lessons'
 import { namesOf } from './names'
+import { bothConsent } from './recording'
 import { withNotification } from './notifications'
 import { overlapsScheduledLesson, slotProblem } from './slotValidity'
 import type { MockState, MockStore } from './store'
@@ -36,7 +37,7 @@ function nextId(prefix: string, taken: { id: string }[]): string {
 }
 
 function viewOf(state: MockState, request: LessonRequest): LessonRequestView {
-  return { ...request, ...namesOf(state, request) }
+  return { ...request, ...namesOf(state, request), recorded: bothConsent(state, request) }
 }
 
 /**

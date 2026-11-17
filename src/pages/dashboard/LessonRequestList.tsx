@@ -4,6 +4,7 @@ import { useDataSource } from '@/app/dataSourceContext'
 import { domainErrorMessages } from '@/app/domainErrorMessages'
 import { formatDateTime, formatLessonTime, formatPrice } from '@/app/format'
 import { tutorProfileUrl } from '@/app/paths'
+import { RecordingWarning } from '@/components/RecordingWarning'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { isDomainError } from '@/domain/errors'
@@ -90,6 +91,7 @@ function RequestItem({
         {`${String(request.length)} min · ${formatPrice(request.price)}`}
       </p>
       <Messages request={request} side={side} />
+      {request.status === 'pending' && !request.recorded && <RecordingWarning className="mt-2" />}
       {request.status === 'pending' && (
         <p className="mt-2 text-xs text-muted-foreground">
           {side === 'student'
