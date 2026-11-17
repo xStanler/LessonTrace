@@ -1,30 +1,217 @@
-import { useSearchParams } from 'react-router'
-import { findTutorQueryKeys } from '@/app/paths'
+import { Link, useSearchParams } from 'react-router'
+import { SearchX } from 'lucide-react'
+import {
+  findTutorSearchParams,
+  parseFindTutorParams,
+  paths,
+  tutorProfileUrl,
+  type FindTutorFilters,
+} from '@/app/paths'
 import { useCatalogue } from '@/app/useCatalogue'
+import { useTutorSearch } from '@/app/useTutorSearch'
+import { buttonVariants } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { NativeSelect } from '@/components/ui/native-select'
+import type { TutorSearchResult, TutorSort } from '@/domain/tutors'
 
-/** Placeholder until the find-a-tutor slice: shows the chosen filters. */
+const sortOptions: { value: TutorSort; label: string }[] = [
+  { value: 'price-asc', label: 'Cena: od najniższej' },
+  { value: 'price-desc', label: 'Cena: od najwyższej' },
+]
+
+function formatPrice(result: TutorSearchResult) {
+  const price = `${result.hourlyRate.toLocaleString('pl-PL')} zł/h`
+  return result.hourlyRateIsFrom ? `od ${price}` : price
+}
+
+function rateFromInput(value: string): number | undefined {
+  return value === '' ? undefined : Number(value)
+}
+
 export function FindTutorPage() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const filters = parseFindTutorParams(params)
   const catalogue = useCatalogue()
-  const subject = catalogue?.subjects.find(
-    (candidate) => candidate.id === params.get(findTutorQueryKeys.subject),
-  )
-  const level = catalogue?.levels.find(
-    (candidate) => candidate.id === params.get(findTutorQueryKeys.level),
-  )
+  const results = useTutorSearch(filters)
+
+  function change(next: Partial<FindTutorFilters>) {
+    setParams(findTutorSearchParams({ ...filters, ...next }), { replace: true })
+  }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
       <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
         Znajdź korepetytora
       </h1>
-      <p className="mt-2 text-muted-foreground">
-        {subject?.name ?? 'Wszystkie przedmioty'} ·{' '}
-        {level?.name ?? 'Wszystkie poziomy'}
+
+      <form
+        aria-label="Filtry"
+        onSubmit={(event) => {
+          event.preventDefault()
+        }}
+        className="mt-6 grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-sm lg:grid-cols-[1fr_1fr_8rem_8rem_1fr] lg:items-end"
+      >
+        <label className="col-span-2 grid gap-1.5 text-sm font-medium lg:col-span-1">
+          Przedmiot
+          <NativeSelect
+            value={filters.subjectId ?? ''}
+            onChange={(event) => {
+              change({ subjectId: event.target.value || undefined })
+            }}
+            disabled={catalogue === null}
+          >
+            <option value="">Wszystkie przedmioty</option>
+            {catalogue?.subjects.map((subject) => (
+              <option key={subject.id} value={subject.id}>
+                {subject.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        <label className="col-span-2 grid gap-1.5 text-sm font-medium lg:col-span-1">
+          Poziom
+          <NativeSelect
+            value={filters.levelId ?? ''}
+            onChange={(event) => {
+              change({ levelId: event.target.value || undefined })
+            }}
+            disabled={catalogue === null}
+          >
+            <option value="">Wszystkie poziomy</option>
+            {catalogue?.levels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+        <label className="grid gap-1.5 text-sm font-medium">
+          Cena od (zł/h)
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={10}
+            placeholder="0"
+            className="h-10"
+            value={filters.minHourlyRate ?? ''}
+            onChange={(event) => {
+              change({ minHourlyRate: rateFromInput(event.target.value) })
+            }}
+          />
+        </label>
+        <label className="grid gap-1.5 text-sm font-medium">
+          Cena do (zł/h)
+          <Input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            step={10}
+            placeholder="bez limitu"
+            className="h-10"
+            value={filters.maxHourlyRate ?? ''}
+            onChange={(event) => {
+              change({ maxHourlyRate: rateFromInput(event.target.value) })
+            }}
+          />
+        </label>
+        <label className="col-span-2 grid gap-1.5 text-sm font-medium lg:col-span-1">
+          Sortuj
+          <NativeSelect
+            value={filters.sort}
+            onChange={(event) => {
+              change({ sort: event.target.value as TutorSort })
+            }}
+          >
+            {sortOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </NativeSelect>
+        </label>
+      </form>
+
+      <section aria-live="polite" className="mt-6">
+        {results === null ? (
+          <p className="text-sm text-muted-foreground">Szukamy korepetytorów…</p>
+        ) : results.length === 0 ? (
+          <EmptyState />
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">
+              Znaleziono: {results.length}
+            </p>
+            <ul
+              aria-label="Wyniki wyszukiwania"
+              className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {results.map((result) => (
+                <TutorCard key={result.tutorId} result={result} />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    </div>
+  )
+}
+
+function TutorCard({ result }: { result: TutorSearchResult }) {
+  const headingId = `tutor-card-${result.tutorId}`
+  return (
+    <li
+      aria-labelledby={headingId}
+      className="flex flex-col rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
+    >
+      <div className="flex items-center gap-4">
+        <img
+          src={result.photoUrl}
+          alt={`Zdjęcie: ${result.name}`}
+          className="size-16 shrink-0 rounded-full object-cover"
+        />
+        <div className="min-w-0">
+          <h2 id={headingId} className="truncate text-lg font-semibold">
+            {result.name}
+          </h2>
+          <p className="font-medium text-primary">{formatPrice(result)}</p>
+        </div>
+      </div>
+      <ul aria-label="Przedmioty" className="mt-4 flex flex-wrap gap-1.5">
+        {result.subjects.map((subject) => (
+          <li
+            key={subject.id}
+            className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium text-secondary-foreground"
+          >
+            {subject.name}
+          </li>
+        ))}
+      </ul>
+      <Link
+        to={tutorProfileUrl(result.tutorId)}
+        className={buttonVariants({ variant: 'outline', className: 'mt-4 h-9 w-full' })}
+      >
+        Zobacz profil<span className="sr-only">: {result.name}</span>
+      </Link>
+    </li>
+  )
+}
+
+function EmptyState() {
+  return (
+    <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center">
+      <SearchX className="size-10 text-muted-foreground" aria-hidden />
+      <h2 className="mt-4 text-lg font-semibold">Nie znaleźliśmy korepetytorów</h2>
+      <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+        Żaden korepetytor nie pasuje do wybranych filtrów. Spróbuj innego
+        poziomu, szerszego zakresu cen albo wszystkich przedmiotów.
       </p>
-      <p className="mt-8 rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-        Lista korepetytorów pojawi się tutaj wkrótce.
-      </p>
+      <Link
+        to={paths.findTutor}
+        className={buttonVariants({ variant: 'outline', className: 'mt-6 h-9' })}
+      >
+        Wyczyść filtry
+      </Link>
     </div>
   )
 }

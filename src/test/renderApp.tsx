@@ -7,6 +7,7 @@ import type { ThemeEnvironment } from '@/app/theme'
 import { createFakeClock } from '@/data-source/clock'
 import { createMockDataSource } from '@/data-source/mock/createMockDataSource'
 import { createMemoryPersistence } from '@/data-source/persistence'
+import type { Seed } from '@/data-source/seed'
 
 type ThemeStorage = ThemeEnvironment['storage']
 
@@ -50,18 +51,22 @@ function createFakeColourScheme(prefersDark: boolean) {
 
 /**
  * Renders the full app (router included) over an in-memory mock DataSource
- * and a fake clock, starting at `route`. The theme preference is kept in
+ * and a fake clock, starting at `route`. Pass a small `seed` built with
+ * `@/data-source/contract/fixtures`, or `createDemoSeed(now)` for the demo
+ * data. Without one the app starts empty. The theme preference is kept in
  * `themeStorage` (pass the same one to simulate a reload), and the system
  * colour scheme starts as `prefersDark`.
  */
 export function renderApp({
   route = '/',
   now = '2026-03-02T09:00:00.000Z',
+  seed,
   themeStorage = createMemoryThemeStorage(),
   prefersDark = false,
 }: {
   route?: string
   now?: string
+  seed?: Seed
   themeStorage?: ThemeStorage
   prefersDark?: boolean
 } = {}) {
@@ -73,6 +78,7 @@ export function renderApp({
   const dataSource = createMockDataSource({
     persistence: createMemoryPersistence(),
     clock,
+    seed,
   })
   const router = createMemoryRouter(routes, { initialEntries: [route] })
   const colourScheme = createFakeColourScheme(prefersDark)

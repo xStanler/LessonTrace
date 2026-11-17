@@ -21,6 +21,7 @@ The current milestone is a **frontend-only concept demo** (Polish UI) running ag
 ## Layout
 
 - `src/data-source/`: the `DataSource` interface, clock and persistence. `mock/` holds the local mock (all business rules), and `contract/` holds the behaviour suite every implementation must pass.
+  - `seed.ts` is the `Seed` type: the starting data a `DataSource` is created with when nothing is saved. `demoSeed.ts` builds the demo data (`createDemoSeed(now)`); tests build small seeds with `contract/fixtures.ts`.
 - `src/domain/`: shared domain types and typed domain errors.
 - `src/app/`: app shell, routes and React wiring for the `DataSource`.
 - `src/pages/`: one component per route.
