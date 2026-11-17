@@ -27,13 +27,33 @@ export function slotProblem(
   const profile = state.tutorProfiles.find((each) => each.tutorId === tutorId)
   if (profile === undefined) return 'not-found'
 
-  if (start < addMinutes(now, MINIMUM_NOTICE_MINUTES) || start > bookingHorizonEnd(now)) {
-    return 'outside-booking-window'
-  }
+  if (!insideBookingWindow(now, start)) return 'outside-booking-window'
 
   if (!isOnGrid(start) || !fitsAvailability(profile, start, length)) return 'slot-unavailable'
 
   return overlapsScheduledLesson(state, tutorId, start, length) ? 'slot-unavailable' : null
+}
+
+/**
+ * Why a tutor can't propose a lesson of `length` minutes at `start` in a
+ * Counter-proposal, or null when they can: a tutor's proposed slot (see
+ * `proposedSlotProblem`, so it need not fall inside Availability) that also
+ * keeps a Lesson Request's minimum notice, unlike a Reschedule Proposal.
+ */
+export function counterProposalSlotProblem(
+  state: MockState,
+  now: string,
+  tutorId: string,
+  start: string,
+  length: LessonLength,
+): DomainErrorCode | null {
+  if (!insideBookingWindow(now, start)) return 'outside-booking-window'
+  return proposedSlotProblem(state, now, { tutorId, start, length, proposedBy: 'tutor' })
+}
+
+/** Whether `start` is at least 3 days and at most 8 weeks after `now`. */
+function insideBookingWindow(now: string, start: string): boolean {
+  return start >= addMinutes(now, MINIMUM_NOTICE_MINUTES) && start <= bookingHorizonEnd(now)
 }
 
 /** Whether `start` (ISO) sits on the 15-minute grid in Warsaw time. */

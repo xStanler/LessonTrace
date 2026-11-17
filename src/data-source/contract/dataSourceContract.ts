@@ -13,6 +13,7 @@ import { describeProfileCompletenessContract } from './profileCompleteness.contr
 import { describeProfileContract } from './profile.contract'
 import { describeRecordingContract } from './recording.contract'
 import { describeRequestAnswersContract } from './requestAnswers.contract'
+import { describeRequestLifecycleContract } from './requestLifecycle.contract'
 import { describeRequestsContract } from './requests.contract'
 import { describeRescheduleContract } from './reschedule.contract'
 import { describeSearchContract } from './search.contract'
@@ -42,6 +43,7 @@ export function describeDataSourceContract(
     describeCalendarContract(setUp)
     describeRequestsContract(setUp)
     describeRequestAnswersContract(setUp)
+    describeRequestLifecycleContract(setUp)
     describeLessonsContract(setUp)
     describeLessonSeriesContract(setUp)
     describeCancellationContract(setUp)

@@ -11,6 +11,7 @@ export type DomainErrorCode =
   | 'invalid-lesson-request'
   | 'invalid-series-end-date'
   | 'lesson-request-not-pending'
+  | 'lesson-request-not-countered'
   | 'not-eligible-to-review'
   | 'lesson-not-scheduled'
   // Cancellation
