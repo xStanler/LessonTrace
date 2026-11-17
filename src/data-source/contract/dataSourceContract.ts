@@ -13,6 +13,7 @@ import { describeProfileContract } from './profile.contract'
 import { describeRecordingContract } from './recording.contract'
 import { describeRequestAnswersContract } from './requestAnswers.contract'
 import { describeRequestsContract } from './requests.contract'
+import { describeRescheduleContract } from './reschedule.contract'
 import { describeSearchContract } from './search.contract'
 import { describeSessionContract } from './session.contract'
 import { describeTutorProfileManagementContract } from './tutorProfileManagement.contract'
@@ -42,6 +43,7 @@ export function describeDataSourceContract(
     describeRequestAnswersContract(setUp)
     describeLessonsContract(setUp)
     describeLessonSeriesContract(setUp)
+    describeRescheduleContract(setUp)
     describeLessonNotesContract(setUp)
     describeRecordingContract(setUp)
   })

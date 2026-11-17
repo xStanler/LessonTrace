@@ -131,6 +131,18 @@ export function formatSeriesRange(firstDate: string, endDate: string | null): st
     : `${from} do ${formatDate(middayOf(endDate).toISOString())}`
 }
 
+const isoDateFormat = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** The local date of an instant as "YYYY-MM-DD", e.g. for a date input. */
+export function localDateValue(iso: string): string {
+  return isoDateFormat.format(new Date(iso))
+}
+
 /** "180 zł", "67,50 zł" */
 export function formatPrice(pln: number): string {
   return `${pln.toLocaleString('pl-PL', {

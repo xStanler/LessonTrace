@@ -1,16 +1,21 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { formatDateTime } from '@/app/format'
 import { paths } from '@/app/paths'
 import { useLessonRequests } from '@/app/useLessonRequests'
 import { useLessons } from '@/app/useLessons'
 import { useLessonSeries } from '@/app/useLessonSeries'
+import { useRescheduleProposals } from '@/app/useRescheduleProposals'
 import { DashboardSection } from '@/components/DashboardSection'
-import type { LessonView } from '@/domain/lessons'
+import type { LessonSeriesView, LessonView } from '@/domain/lessons'
+import type { RescheduleProposalView } from '@/domain/reschedule'
 import type { User } from '@/domain/tutors'
 import { LessonList } from './LessonList'
 import { LessonNotesLinks } from './LessonNotesLinks'
 import { LessonRequestList } from './LessonRequestList'
 import { LessonSeriesList } from './LessonSeriesList'
+import { RescheduleAction } from './RescheduleAction'
+import { RescheduleProposalList } from './RescheduleProposalList'
 
 function upcoming(lessons: LessonView[] | null): LessonView[] | null {
   return lessons?.filter((each) => each.status === 'scheduled') ?? null
@@ -25,6 +30,43 @@ function past(lessons: LessonView[] | null): LessonView[] | null {
   )
 }
 
+/** The Reschedule Proposal action shown with each upcoming lesson. */
+function rescheduleLesson(
+  proposals: RescheduleProposalView[] | null,
+  side: 'student' | 'tutor',
+  onProposed: () => void,
+) {
+  return (lesson: LessonView) => (
+    <RescheduleAction
+      target={{ kind: 'lesson', lessonId: lesson.id }}
+      originalStart={lesson.start}
+      length={lesson.length}
+      proposals={proposals}
+      side={side}
+      onProposed={onProposed}
+    />
+  )
+}
+
+/** The Reschedule Proposal action that fills a date skipped from a series. */
+function fillSkippedDate(
+  proposals: RescheduleProposalView[] | null,
+  side: 'student' | 'tutor',
+  onProposed: () => void,
+) {
+  return (series: LessonSeriesView, skippedStart: string) => (
+    <RescheduleAction
+      target={{ kind: 'skipped-series-date', bookingId: series.id, skippedStart }}
+      originalStart={skippedStart}
+      length={series.length}
+      proposals={proposals}
+      side={side}
+      label={`Zaproponuj termin zamiast ${formatDateTime(skippedStart)}`}
+      onProposed={onProposed}
+    />
+  )
+}
+
 /**
  * The Tutor Dashboard's booking sections: incoming Lesson Requests to
  * answer, the schedule and past lessons. Answering a request refreshes them
@@ -35,6 +77,10 @@ export function TutorBookingSections({ user }: { user: User }) {
   const requests = useLessonRequests(user.id, version)
   const lessons = useLessons(user.id, version)
   const series = useLessonSeries(user.id, version)
+  const proposals = useRescheduleProposals(user.id, version)
+  const refresh = () => {
+    setVersion((each) => each + 1)
+  }
   const pending =
     requests?.filter((each) => each.tutorId === user.id && each.status === 'pending') ?? null
 
@@ -45,20 +91,27 @@ export function TutorBookingSections({ user }: { user: User }) {
           requests={pending}
           side="tutor"
           empty="Nie masz oczekujących próśb o lekcje."
-          onAnswered={() => {
-            setVersion((each) => each + 1)
-          }}
+          onAnswered={refresh}
         />
+      </DashboardSection>
+      <DashboardSection title="Propozycje zmiany terminu">
+        <RescheduleProposalList proposals={proposals} side="tutor" onAnswered={refresh} />
       </DashboardSection>
       <DashboardSection title="Twój grafik">
         <LessonList
           lessons={upcoming(lessons)}
           side="tutor"
           empty="Nie masz jeszcze zaplanowanych lekcji."
+          actions={rescheduleLesson(proposals, 'tutor', refresh)}
         />
       </DashboardSection>
       <DashboardSection title="Cykle lekcji">
-        <LessonSeriesList series={series} side="tutor" empty="Nie masz jeszcze cykli lekcji." />
+        <LessonSeriesList
+          series={series}
+          side="tutor"
+          empty="Nie masz jeszcze cykli lekcji."
+          skippedDateAction={fillSkippedDate(proposals, 'tutor', refresh)}
+        />
       </DashboardSection>
       <DashboardSection title="Minione lekcje">
         <LessonList
@@ -77,9 +130,14 @@ export function TutorBookingSections({ user }: { user: User }) {
  * Requests the student sent with their status, and past lessons.
  */
 export function StudentBookingSections({ user }: { user: User }) {
-  const requests = useLessonRequests(user.id)
-  const lessons = useLessons(user.id)
-  const series = useLessonSeries(user.id)
+  const [version, setVersion] = useState(0)
+  const requests = useLessonRequests(user.id, version)
+  const lessons = useLessons(user.id, version)
+  const series = useLessonSeries(user.id, version)
+  const proposals = useRescheduleProposals(user.id, version)
+  const refresh = () => {
+    setVersion((each) => each + 1)
+  }
   const sent = requests?.filter((each) => each.studentId === user.id) ?? null
 
   return (
@@ -89,6 +147,7 @@ export function StudentBookingSections({ user }: { user: User }) {
           lessons={upcoming(lessons)}
           side="student"
           empty="Nie masz jeszcze zaplanowanych lekcji."
+          actions={rescheduleLesson(proposals, 'student', refresh)}
         />
         <Link
           to={paths.findTutor}
@@ -104,11 +163,15 @@ export function StudentBookingSections({ user }: { user: User }) {
           empty="Nie masz jeszcze żadnych próśb o lekcje."
         />
       </DashboardSection>
+      <DashboardSection title="Propozycje zmiany terminu">
+        <RescheduleProposalList proposals={proposals} side="student" onAnswered={refresh} />
+      </DashboardSection>
       <DashboardSection title="Twoje cykle lekcji">
         <LessonSeriesList
           series={series}
           side="student"
           empty="Nie masz jeszcze cykli lekcji. Cotygodniowy cykl zarezerwujesz na profilu korepetytora."
+          skippedDateAction={fillSkippedDate(proposals, 'student', refresh)}
         />
       </DashboardSection>
       <DashboardSection title="Minione lekcje">
