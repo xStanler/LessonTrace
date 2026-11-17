@@ -1,6 +1,7 @@
 import { addMinutes } from '@/data-source/localTime'
 import type { Lesson, LessonStatus, LessonView } from '@/domain/lessons'
 import { requireSessionUser } from './actor'
+import { canMarkNoShow, cancellationOptionFor } from './cancellationPolicy'
 import { namesOf } from './names'
 import { isRecorded } from './recording'
 import type { MockState } from './store'
@@ -14,13 +15,18 @@ export function lessonStatusAt(lesson: Lesson, now: string): LessonStatus {
   return addMinutes(lesson.start, lesson.length) <= now ? 'completed' : 'scheduled'
 }
 
-/** A Lesson as its tutor or student sees it at `now`. */
+/**
+ * A Lesson as its tutor or student sees it at `now`, with what the session
+ * user may do with it.
+ */
 export function lessonViewOf(state: MockState, now: string, lesson: Lesson): LessonView {
   return {
     ...lesson,
     status: lessonStatusAt(lesson, now),
     ...namesOf(state, lesson),
     recorded: isRecorded(state, lesson),
+    cancellation: cancellationOptionFor(state, now, lesson),
+    canMarkNoShow: canMarkNoShow(state, now, lesson),
   }
 }
 

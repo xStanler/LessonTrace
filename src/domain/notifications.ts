@@ -9,6 +9,13 @@ export type NotificationType =
   | 'lesson-request-approved'
   | 'lesson-request-declined'
   | 'lesson-request-auto-declined'
+  | 'lesson-cancelled'
+  | 'lesson-late-cancelled'
+  | 'late-cancellation-requested'
+  | 'late-cancellation-approved'
+  | 'late-cancellation-declined'
+  | 'lesson-series-cancelled'
+  | 'lesson-marked-no-show'
   | 'lesson-request-withdrawn'
   | 'lesson-request-expired'
   | 'counter-proposal-received'
@@ -25,6 +32,12 @@ export interface Notification {
   type: NotificationType
   /** The Lesson Request it is about, if any. */
   lessonRequestId?: string
+  /** The Lesson it is about, if any. */
+  lessonId?: string
+  /** The Booking (e.g. a Lesson Series) it is about, if any. */
+  bookingId?: string
+  /** The late-cancellation request it is about, if any. */
+  lateCancellationRequestId?: string
   /** The Reschedule Proposal it is about, if any. */
   rescheduleProposalId?: string
   /** ISO timestamp. */

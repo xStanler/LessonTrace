@@ -1,0 +1,189 @@
+import { useId, useState } from 'react'
+import { formatLessonTime } from '@/app/format'
+import { useDataSource } from '@/app/dataSourceContext'
+import { useDomainAction } from '@/app/useDomainAction'
+import { FormError } from '@/components/FormError'
+import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
+import type {
+  LateCancellationRequestStatus,
+  LateCancellationRequestView,
+} from '@/domain/cancellation'
+import { cn } from '@/lib/utils'
+
+const statusLabels: Record<LateCancellationRequestStatus, string> = {
+  pending: 'Oczekuje na odpowiedź',
+  approved: 'Zaakceptowana',
+  declined: 'Odrzucona',
+  lapsed: 'Wygasła, bo lekcja się rozpoczęła',
+}
+
+const statusStyles: Partial<Record<LateCancellationRequestStatus, string>> = {
+  approved: 'bg-primary/10 text-primary',
+  declined: 'bg-destructive/10 text-destructive',
+}
+
+/**
+ * Late-cancellation requests with their lesson and messages: the tutor's
+ * pending ones to approve or decline, or every one the student sent.
+ */
+export function LateCancellationRequestList({
+  requests,
+  side,
+  empty,
+  onAnswered,
+}: {
+  requests: LateCancellationRequestView[] | null
+  side: 'student' | 'tutor'
+  empty: string
+  onAnswered?: () => void
+}) {
+  if (requests === null) return <p>Wczytujemy…</p>
+  if (requests.length === 0) return <p>{empty}</p>
+
+  return (
+    <ul className="mt-1 grid gap-3">
+      {requests.map((request) => (
+        <li key={request.id} className="rounded-lg border bg-background p-3 text-foreground">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p className="font-medium">
+              {side === 'student' ? request.lesson.tutorName : request.lesson.studentName}
+            </p>
+            <span
+              className={cn(
+                'rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground',
+                statusStyles[request.status],
+              )}
+            >
+              {statusLabels[request.status]}
+            </span>
+          </div>
+          <p className="mt-1 text-sm">{`${request.lesson.subject.name} · ${request.lesson.level.name}`}</p>
+          <p className="text-sm">{formatLessonTime(request.lesson.start, request.lesson.length)}</p>
+          <Messages request={request} side={side} />
+          {side === 'tutor' && request.status === 'pending' && (
+            <TutorAnswer request={request} onAnswered={onAnswered} />
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The student's message and the tutor's answer, oldest first. */
+function Messages({
+  request,
+  side,
+}: {
+  request: LateCancellationRequestView
+  side: 'student' | 'tutor'
+}) {
+  const authorLabel = (from: 'student' | 'tutor') =>
+    from === side ? 'Ty' : from === 'tutor' ? request.lesson.tutorName : request.lesson.studentName
+  const messages = [
+    ...(request.message === null ? [] : [{ from: 'student' as const, text: request.message, sentAt: request.createdAt }]),
+    ...request.messages,
+  ]
+  if (messages.length === 0) return null
+
+  return (
+    <div className="mt-2 grid gap-2">
+      {messages.map((message) => (
+        <figure key={`${message.from}-${message.sentAt}`} className="border-l-2 pl-3 text-sm">
+          <figcaption className="text-xs text-muted-foreground">{authorLabel(message.from)}:</figcaption>
+          <blockquote className="whitespace-pre-line text-muted-foreground">{message.text}</blockquote>
+        </figure>
+      ))}
+    </div>
+  )
+}
+
+/** Approve (the lesson is cancelled, not counted against the tutor) or decline with a message. */
+function TutorAnswer({
+  request,
+  onAnswered,
+}: {
+  request: LateCancellationRequestView
+  onAnswered?: () => void
+}) {
+  const dataSource = useDataSource()
+  const messageId = useId()
+  const [declining, setDeclining] = useState(false)
+  const [message, setMessage] = useState('')
+  const { error, pending, run } = useDomainAction()
+
+  async function answer(change: () => Promise<unknown>) {
+    if (await run(change)) onAnswered?.()
+  }
+
+  return (
+    <div className="mt-3 grid gap-2">
+      {declining ? (
+        <>
+          <label htmlFor={messageId} className="text-sm font-medium">
+            Wiadomość dla ucznia (opcjonalnie)
+          </label>
+          <Textarea
+            id={messageId}
+            value={message}
+            rows={3}
+            onChange={(event) => {
+              setMessage(event.target.value)
+            }}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="destructive"
+              disabled={pending}
+              onClick={() => {
+                void answer(() => dataSource.declineLateCancellationRequest(request.id, message))
+              }}
+            >
+              Odmów odwołania
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={pending}
+              onClick={() => {
+                setDeclining(false)
+              }}
+            >
+              Wróć
+            </Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-xs text-muted-foreground">
+            Jeśli się zgodzisz, lekcja zostanie odwołana, a odwołanie nie będzie liczone na Twoim
+            profilu. Jeśli odmówisz, lekcja zostaje w grafiku.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              disabled={pending}
+              onClick={() => {
+                void answer(() => dataSource.approveLateCancellationRequest(request.id))
+              }}
+            >
+              Zgódź się na odwołanie
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={() => {
+                setDeclining(true)
+              }}
+            >
+              Odmów
+            </Button>
+          </div>
+        </>
+      )}
+      <FormError code={error} />
+    </div>
+  )
+}

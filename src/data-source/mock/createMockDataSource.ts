@@ -2,6 +2,15 @@ import type { DataSource } from '@/data-source/DataSource'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { signUp, updateRecordingConsent } from './accounts'
 import { getTutorCalendarWeek } from './calendar'
+import {
+  approveLateCancellationRequest,
+  cancelLesson,
+  cancelLessonSeries,
+  declineLateCancellationRequest,
+  listLateCancellationRequests,
+  markNoShow,
+  requestLateCancellation,
+} from './cancellation'
 import { CATALOGUE } from './catalogue'
 import { getLessonNotes, getQuiz, getQuizResult, submitQuizAnswers } from './lessonNotes'
 import { enterLessonRoom } from './lessonRoom'
@@ -145,6 +154,18 @@ export const createMockDataSource: DataSourceFactory = ({
 
     listLessons: () => run(() => listLessons(store.read(), clock.now())),
     listLessonSeries: () => run(() => listLessonSeries(store.read(), clock.now())),
+    cancelLesson: (lessonId) => run(() => cancelLesson(store, clock.now(), lessonId)),
+    requestLateCancellation: (lessonId, message) =>
+      run(() => requestLateCancellation(store, clock.now(), lessonId, message)),
+    listLateCancellationRequests: () =>
+      run(() => listLateCancellationRequests(store.read(), clock.now())),
+    approveLateCancellationRequest: (requestId) =>
+      run(() => approveLateCancellationRequest(store, clock.now(), requestId)),
+    declineLateCancellationRequest: (requestId, message) =>
+      run(() => declineLateCancellationRequest(store, clock.now(), requestId, message)),
+    cancelLessonSeries: (bookingId) =>
+      run(() => cancelLessonSeries(store, clock.now(), bookingId)),
+    markNoShow: (lessonId) => run(() => markNoShow(store, clock.now(), lessonId)),
 
     proposeReschedule: (input) => run(() => proposeReschedule(store, clock.now(), input)),
     getRescheduleStarts: (query) =>

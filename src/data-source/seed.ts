@@ -1,3 +1,4 @@
+import type { LateCancellationRequest } from '@/domain/cancellation'
 import type { LessonNotes, QuizAnswers, QuizQuestionWithAnswer } from '@/domain/lessonNotes'
 import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
@@ -55,6 +56,7 @@ export interface Seed {
   lessons?: Lesson[]
   bookings?: Booking[]
   lessonRequests?: LessonRequest[]
+  lateCancellationRequests?: LateCancellationRequest[]
   rescheduleProposals?: RescheduleProposal[]
   notifications?: Notification[]
   /** Static mock Lesson Notes for past recorded lessons. */

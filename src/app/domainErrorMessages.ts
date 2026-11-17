@@ -19,6 +19,19 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
   'lesson-not-scheduled':
     'Ta lekcja się już odbyła albo została odwołana, więc jej pokój jest zamknięty.',
+  'lesson-not-cancellable':
+    'Tej lekcji nie można już odwołać: rozpoczęła się albo została odwołana. Odśwież stronę.',
+  'late-cancellation-needs-request':
+    'Lekcja zaczyna się za mniej niż 2 dni. Możesz poprosić korepetytora o jej odwołanie.',
+  'cancellation-not-late':
+    'Do lekcji zostało więcej niż 2 dni, więc możesz ją po prostu odwołać.',
+  'late-cancellation-already-requested':
+    'Prośba o odwołanie tej lekcji czeka już na odpowiedź korepetytora.',
+  'late-cancellation-request-not-pending':
+    'Ta prośba o odwołanie ma już odpowiedź albo wygasła, bo lekcja się rozpoczęła. Odśwież stronę.',
+  'lesson-series-not-active': 'Ten cykl lekcji został już zakończony. Odśwież stronę.',
+  'no-show-too-early':
+    'Nieobecność ucznia możesz oznaczyć najwcześniej 15 minut po rozpoczęciu lekcji.',
   'outside-reschedule-window':
     'Nowy termin musi przypadać w przyszłości, najpóźniej 8 tygodni od dziś.',
   'reschedule-proposal-already-pending':

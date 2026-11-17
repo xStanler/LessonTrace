@@ -1,4 +1,5 @@
 import type { SignUpInput } from '@/domain/accounts'
+import type { LateCancellationRequestView } from '@/domain/cancellation'
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
 import type {
@@ -267,6 +268,72 @@ export interface DataSource {
    */
   listLessons(): Promise<LessonView[]>
 
+  // Cancellation
+
+  /**
+   * Cancels one of the session user's scheduled lessons, as its tutor or
+   * student, before it starts, notifying the other side. More than 2 days
+   * before the start it becomes `cancelled`. Inside the 2 days the tutor's
+   * cancellation is a Late Cancellation (`late-cancelled`, counted on their
+   * Tutor Profile), while the student gets 'late-cancellation-needs-request'
+   * and uses requestLateCancellation. Rejects with 'lesson-not-cancellable'
+   * once it has started or isn't scheduled. Cancelling one lesson of a
+   * Lesson Series leaves the series running.
+   */
+  cancelLesson(lessonId: string): Promise<LessonView>
+
+  /**
+   * The lesson's student asks the tutor to cancel it less than 2 days before
+   * it starts, with an optional message, notifying the tutor. Rejects with
+   * 'cancellation-not-late' further ahead (just cancel),
+   * 'late-cancellation-already-requested' while one is pending,
+   * 'lesson-not-cancellable' once it has started, and
+   * 'not-allowed-for-role' for the tutor.
+   */
+  requestLateCancellation(lessonId: string, message?: string): Promise<LateCancellationRequestView>
+
+  /**
+   * Late-cancellation requests the session user sent as a student or
+   * received as a tutor, newest first. A pending one lapses when its lesson
+   * starts, and the lesson stays as it was.
+   */
+  listLateCancellationRequests(): Promise<LateCancellationRequestView[]>
+
+  /**
+   * The lesson's tutor approves a pending late-cancellation request: the
+   * lesson becomes `late-cancelled` by the student, which doesn't count
+   * towards the tutor's Late Cancellation count. Notifies the student.
+   * Rejects with 'late-cancellation-request-not-pending' once answered or
+   * lapsed.
+   */
+  approveLateCancellationRequest(requestId: string): Promise<LateCancellationRequestView>
+
+  /**
+   * The lesson's tutor declines a pending late-cancellation request,
+   * attaching their optional message: the lesson stays scheduled. Notifies
+   * the student.
+   */
+  declineLateCancellationRequest(
+    requestId: string,
+    message?: string,
+  ): Promise<LateCancellationRequestView>
+
+  /**
+   * Cancels a whole active Lesson Series, as its tutor or student: all its
+   * lessons that haven't started yet are removed and no more are created.
+   * Lessons already held stay. Notifies the other side. Rejects with
+   * 'lesson-series-not-active' once it has ended or was cancelled.
+   */
+  cancelLessonSeries(bookingId: string): Promise<LessonSeriesView>
+
+  /**
+   * The lesson's tutor marks it a No-show from 15 minutes after its start
+   * (also after it has ended), notifying the student. Only that tutor and
+   * student ever see it. Rejects with 'no-show-too-early' before then,
+   * 'lesson-not-scheduled' for a cancelled or already marked lesson, and
+   * 'not-allowed-for-role' for the student.
+   */
+  markNoShow(lessonId: string): Promise<LessonView>
   // Reschedule Proposals
 
   /**

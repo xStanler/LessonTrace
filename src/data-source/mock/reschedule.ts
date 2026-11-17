@@ -79,6 +79,9 @@ function resolveTarget(state: MockState, now: string, target: RescheduleTarget):
   ) {
     throw new DomainError('not-found', `No skipped date ${target.skippedStart} in ${target.bookingId}`)
   }
+  if (booking.cancelledAt !== undefined) {
+    throw new DomainError('lesson-series-not-active', `Lesson Series ${booking.id} was cancelled`)
+  }
   return {
     tutorId: booking.tutorId,
     studentId: booking.studentId,
@@ -123,6 +126,12 @@ function statusAt(state: MockState, now: string, proposal: RescheduleProposal): 
   if (target.kind === 'lesson') {
     const lesson = state.lessons.find((each) => each.id === target.lessonId)
     if (lesson === undefined || !occupiesTime(lesson)) return 'lapsed'
+  } else {
+    // A cancelled series' skipped dates can no longer be filled.
+    const booking = state.bookings.find((each) => each.id === target.bookingId)
+    if (booking === undefined || (booking.kind === 'series' && booking.cancelledAt !== undefined)) {
+      return 'lapsed'
+    }
   }
   return 'pending'
 }

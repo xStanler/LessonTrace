@@ -2,7 +2,12 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatLessonTime, formatPrice, formatSeriesPattern, formatSeriesRange } from '@/app/format'
 import { tutorProfileUrl } from '@/app/paths'
-import type { LessonSeriesView } from '@/domain/lessons'
+import type { LessonSeriesStatus, LessonSeriesView } from '@/domain/lessons'
+
+const statusLabels: Partial<Record<LessonSeriesStatus, string>> = {
+  ended: 'Cykl dobiegł końca',
+  cancelled: 'Cykl zakończony',
+}
 
 /**
  * Lesson Series with the other side, the weekly pattern, the next lesson,
@@ -13,12 +18,15 @@ export function LessonSeriesList({
   side,
   empty,
   skippedDateAction,
+  actions,
 }: {
   series: LessonSeriesView[] | null
   side: 'student' | 'tutor'
   empty: string
   /** What can be done about each skipped date, e.g. proposing a time to fill it. */
   skippedDateAction?: (series: LessonSeriesView, skippedStart: string) => ReactNode
+  /** Extra buttons shown under each series, e.g. cancelling it. */
+  actions?: (series: LessonSeriesView) => ReactNode
 }) {
   if (series === null) return <p>Wczytujemy…</p>
   if (series.length === 0) return <p>{empty}</p>
@@ -27,6 +35,8 @@ export function LessonSeriesList({
     <ul className="mt-1 grid gap-3">
       {series.map((each) => {
         const next = each.upcomingLessons.at(0)
+        const active = each.status === 'active'
+        const statusLabel = statusLabels[each.status]
         return (
           <li key={each.id} className="rounded-lg border bg-background p-3 text-foreground">
             {side === 'student' ? (
@@ -38,6 +48,11 @@ export function LessonSeriesList({
               </Link>
             ) : (
               <p className="font-medium">{each.studentName}</p>
+            )}
+            {statusLabel !== undefined && (
+              <span className="mt-1 inline-block rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+                {statusLabel}
+              </span>
             )}
             <p className="mt-1 text-sm">{`${each.subject.name} · ${each.level.name}`}</p>
             <p className="text-sm">
@@ -55,7 +70,7 @@ export function LessonSeriesList({
             <p className="text-sm text-muted-foreground">
               {`Zaplanowane lekcje: ${String(each.upcomingLessons.length)}`}
             </p>
-            {each.series.endDate === null && (
+            {active && each.series.endDate === null && (
               <p className="text-xs text-muted-foreground">
                 Kolejne lekcje pojawiają się w grafiku na bieżąco, do 8 tygodni naprzód.
               </p>
@@ -67,10 +82,12 @@ export function LessonSeriesList({
                   .join('; ')}`}
               </p>
             )}
-            {skippedDateAction !== undefined &&
+            {active &&
+              skippedDateAction !== undefined &&
               each.series.skippedStarts.map((start) => (
                 <div key={start}>{skippedDateAction(each, start)}</div>
               ))}
+            {actions?.(each)}
           </li>
         )
       })}
