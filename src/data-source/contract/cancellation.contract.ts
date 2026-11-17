@@ -474,6 +474,30 @@ export function describeCancellationContract(setUp: ContractSetUp) {
       await expect(dataSource.markNoShow('tomorrow')).resolves.toMatchObject({ status: 'no-show' })
     })
 
+    it('a No-show can be marked until 24 hours after the lesson’s end, not later', async () => {
+      // The lesson on 3 March ends at 17:00Z.
+      const { dataSource, clock } = setUp({ seed, now: '2026-03-04T17:00:00.000Z' })
+      await dataSource.logInAs('tutor-anna')
+      expect((await dataSource.listLessons()).find((each) => each.id === 'tomorrow')?.canMarkNoShow).toBe(true)
+
+      clock.advanceBy(60_000)
+
+      expect((await dataSource.listLessons()).find((each) => each.id === 'tomorrow')?.canMarkNoShow).toBe(false)
+      await expect(dataSource.markNoShow('tomorrow')).rejects.toMatchObject({ code: 'no-show-window-closed' })
+      expect(await lessonStatus(dataSource, 'tomorrow')).toBe('completed')
+    })
+
+    it('a No-show can’t be marked once the student has submitted the lesson’s Quiz', async () => {
+      const { dataSource } = setUp({
+        seed: { ...seed, quizResults: [{ lessonId: 'tomorrow', submittedAt: '2026-03-03T18:00:00.000Z', answers: {} }] },
+        now: '2026-03-03T19:00:00.000Z',
+      })
+      await dataSource.logInAs('tutor-anna')
+
+      expect((await dataSource.listLessons()).find((each) => each.id === 'tomorrow')?.canMarkNoShow).toBe(false)
+      await expect(dataSource.markNoShow('tomorrow')).rejects.toMatchObject({ code: 'no-show-after-quiz' })
+    })
+
     it('only the lesson’s tutor marks a No-show, and only on a lesson that wasn’t cancelled or marked already', async () => {
       const { dataSource } = setUp({ seed, now: '2026-03-03T16:30:00.000Z' })
       await dataSource.logInAs('student-julia')

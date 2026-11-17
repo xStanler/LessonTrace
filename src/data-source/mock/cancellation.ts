@@ -9,8 +9,8 @@ import {
   hasPendingLateCancellation,
   isCancellable,
   isFreeToCancel,
-  isNoShowWindowOpen,
   lateCancellationStatusAt,
+  noShowProblem,
   sessionSideOf,
   type Side,
 } from './cancellationPolicy'
@@ -156,8 +156,9 @@ export function markNoShow(store: MockStore, now: string, lessonId: string): Les
   if (lesson.status !== 'scheduled') {
     throw new DomainError('lesson-not-scheduled', `Lesson ${lessonId} is ${lesson.status}`)
   }
-  if (!isNoShowWindowOpen(lesson, now)) {
-    throw new DomainError('no-show-too-early', `Lesson ${lessonId} started less than 15 minutes ago`)
+  const problem = noShowProblem(store.read(), lesson, now)
+  if (problem !== null) {
+    throw new DomainError(problem, `Can't mark lesson ${lessonId} a No-show now`)
   }
   const marked: Lesson = { ...lesson, status: 'no-show' }
   const updated = store.update((current) =>

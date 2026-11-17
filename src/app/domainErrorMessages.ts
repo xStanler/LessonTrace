@@ -33,6 +33,10 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'lesson-series-not-active': 'Ten cykl lekcji został już zakończony. Odśwież stronę.',
   'no-show-too-early':
     'Nieobecność ucznia możesz oznaczyć najwcześniej 15 minut po rozpoczęciu lekcji.',
+  'no-show-window-closed':
+    'Nieobecność ucznia możesz oznaczyć najpóźniej 24 godziny po zakończeniu lekcji.',
+  'no-show-after-quiz':
+    'Uczeń rozwiązał już quiz z tej lekcji, więc nie możesz oznaczyć jego nieobecności.',
   'outside-reschedule-window':
     'Nowy termin musi przypadać w przyszłości, najpóźniej 8 tygodni od dziś.',
   'reschedule-proposal-already-pending':

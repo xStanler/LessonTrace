@@ -19,6 +19,9 @@ const FREE_CANCELLATION_MINUTES = 2 * 24 * 60
 /** A No-show can be marked this long after the lesson's start. */
 const NO_SHOW_AFTER_MINUTES = 15
 
+/** A No-show can be marked until this long after the lesson's end. */
+const NO_SHOW_UNTIL_MINUTES_AFTER_END = 24 * 60
+
 export type Side = 'tutor' | 'student'
 
 /** Which side of `lesson` the session user is on, or null for anyone else. */
@@ -43,9 +46,22 @@ export function isFreeToCancel(lesson: Lesson, now: string): boolean {
   return addMinutes(now, FREE_CANCELLATION_MINUTES) < lesson.start
 }
 
-/** Whether a No-show may be marked on a scheduled `lesson` at `now`. */
-export function isNoShowWindowOpen(lesson: Lesson, now: string): boolean {
-  return addMinutes(lesson.start, NO_SHOW_AFTER_MINUTES) <= now
+/**
+ * Why a No-show can't be marked on a scheduled `lesson` at `now`, or null
+ * when it can: from 15 minutes after its start until 24 hours after its end,
+ * and not once the student has submitted its Quiz.
+ */
+export function noShowProblem(
+  state: MockState,
+  lesson: Lesson,
+  now: string,
+): 'no-show-too-early' | 'no-show-window-closed' | 'no-show-after-quiz' | null {
+  if (now < addMinutes(lesson.start, NO_SHOW_AFTER_MINUTES)) return 'no-show-too-early'
+  if (addMinutes(lesson.start, lesson.length + NO_SHOW_UNTIL_MINUTES_AFTER_END) < now) {
+    return 'no-show-window-closed'
+  }
+  if (state.quizResults.some((each) => each.lessonId === lesson.id)) return 'no-show-after-quiz'
+  return null
 }
 
 /**
@@ -87,6 +103,6 @@ export function canMarkNoShow(state: MockState, now: string, lesson: Lesson): bo
   return (
     sessionSideOf(state, lesson) === 'tutor' &&
     lesson.status === 'scheduled' &&
-    isNoShowWindowOpen(lesson, now)
+    noShowProblem(state, lesson, now) === null
   )
 }
