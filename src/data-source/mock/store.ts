@@ -10,9 +10,10 @@ import {
 import type { Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
+import type { LessonRequest } from '@/domain/requests'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 4
+const STATE_VERSION = 5
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
@@ -22,6 +23,7 @@ export interface MockState {
   certificates: SeedCertificate[]
   reviews: Review[]
   lessons: Lesson[]
+  lessonRequests: LessonRequest[]
   notifications: Notification[]
   /** The "log in as…" personas, or null to offer every user. */
   demoUserIds: string[] | null
@@ -38,6 +40,7 @@ function stateFromSeed(seed: Seed): MockState {
     certificates: copy.certificates ?? [],
     reviews: copy.reviews ?? [],
     lessons: copy.lessons ?? [],
+    lessonRequests: copy.lessonRequests ?? [],
     notifications: copy.notifications ?? [],
     demoUserIds: copy.demoUserIds ?? null,
     sessionUserId: null,

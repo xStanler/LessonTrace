@@ -3,8 +3,9 @@ import { paths } from '@/app/paths'
 import { RequireRole } from '@/app/RequireRole'
 import { firstName } from '@/app/session'
 import { DashboardSection } from '@/components/DashboardSection'
+import { PendingLessonRequests } from './dashboard/PendingLessonRequests'
 
-/** The Student Dashboard. Its schedule and requests arrive in later slices. */
+/** The Student Dashboard. Its schedule and past lessons arrive in later slices. */
 export function StudentDashboardPage() {
   return (
     <RequireRole role="student" title="Panel ucznia">
@@ -22,7 +23,11 @@ export function StudentDashboardPage() {
               </Link>
             </DashboardSection>
             <DashboardSection title="Oczekujące prośby o lekcje">
-              <p>Nie masz oczekujących próśb o lekcje.</p>
+              <PendingLessonRequests
+                user={user}
+                side="student"
+                empty="Nie masz oczekujących próśb o lekcje."
+              />
             </DashboardSection>
             <DashboardSection title="Minione lekcje">
               <p>Tu pojawią się Twoje minione lekcje z notatkami i quizami.</p>

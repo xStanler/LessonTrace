@@ -60,6 +60,12 @@ export function localToInstant(date: string, time: string): string {
   return new Date(instant).toISOString()
 }
 
+/** The local "HH:MM" time of an instant, ignoring seconds. */
+export function localTimeOf(iso: string): string {
+  const p = localParts(new Date(iso).getTime())
+  return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`
+}
+
 /** The local date of an instant. */
 export function localDateOf(iso: string): string {
   const p = localParts(new Date(iso).getTime())

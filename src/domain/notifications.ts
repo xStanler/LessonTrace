@@ -3,13 +3,15 @@
  * Lesson Request, approval, decline, Counter-proposal, cancellation…); the UI
  * maps each type to a Polish message.
  */
-export type NotificationType = 'welcome'
+export type NotificationType = 'welcome' | 'lesson-request-received'
 
 /** An in-app notification for one user, created by the DataSource. */
 export interface Notification {
   id: string
   recipientId: string
   type: NotificationType
+  /** The Lesson Request it is about, if any. */
+  lessonRequestId?: string
   /** ISO timestamp. */
   createdAt: string
   read: boolean

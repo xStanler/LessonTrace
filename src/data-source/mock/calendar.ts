@@ -4,13 +4,12 @@ import {
   ceilToQuarterHour,
   localDateOf,
   localToInstant,
-  mondayOf,
   weekdayOf,
 } from '@/data-source/localTime'
 import type { CalendarSlot, CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import { DomainError } from '@/domain/errors'
 import type { Lesson } from '@/domain/lessons'
-import { bookingHorizonEnd } from './bookingWindow'
+import { bookingHorizonEnd, bookingWeek } from './bookingWindow'
 import type { MockState } from './store'
 
 interface Interval {
@@ -19,7 +18,7 @@ interface Interval {
 }
 
 /** Lessons that occupy the tutor's time; cancelled ones free it again. */
-function occupiesTime(lesson: Lesson): boolean {
+export function occupiesTime(lesson: Lesson): boolean {
   return lesson.status !== 'cancelled' && lesson.status !== 'late-cancelled'
 }
 
@@ -48,17 +47,9 @@ export function getTutorCalendarWeek(
     throw new DomainError('not-found', `No tutor ${query.tutorId}`)
   }
 
-  const firstWeek = mondayOf(localDateOf(now))
+  const week = bookingWeek(now, query.weekStart)
+  const { weekStart } = week
   const horizonEnd = bookingHorizonEnd(now)
-  const lastWeek = mondayOf(localDateOf(horizonEnd))
-  const requested = query.weekStart ?? firstWeek
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(requested)) {
-    throw new DomainError('outside-booking-window', `Not a date: ${requested}`)
-  }
-  const weekStart = mondayOf(requested)
-  if (weekStart < firstWeek || weekStart > lastWeek) {
-    throw new DomainError('outside-booking-window', `Week ${weekStart} is outside the booking window`)
-  }
   // Free time is shown only from now (on the 15-minute grid) to the horizon.
   const shownFrom = ceilToQuarterHour(now)
   const notShown: Interval[] = [
@@ -96,10 +87,5 @@ export function getTutorCalendarWeek(
     return { date, weekday, slots }
   })
 
-  return {
-    weekStart,
-    previousWeekStart: weekStart > firstWeek ? addDays(weekStart, -7) : null,
-    nextWeekStart: weekStart < lastWeek ? addDays(weekStart, 7) : null,
-    days,
-  }
+  return { ...week, days }
 }

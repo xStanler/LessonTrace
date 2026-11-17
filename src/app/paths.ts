@@ -14,6 +14,20 @@ export function dashboardPathFor(user: User) {
   return user.roles.includes('tutor') ? paths.tutorDashboard : paths.studentDashboard
 }
 
+/** The search param naming where "log in as…" returns to afterwards. */
+export const logInReturnKey = 'powrot'
+
+/** The "log in as…" picker, returning to `returnTo` (an app path) after. */
+export function logInUrl(returnTo: string) {
+  return `${paths.logInAs}?${new URLSearchParams({ [logInReturnKey]: returnTo }).toString()}`
+}
+
+/** The app path to return to after logging in, or null if none or not local. */
+export function parseLogInReturn(params: URLSearchParams): string | null {
+  const returnTo = params.get(logInReturnKey)
+  return returnTo?.startsWith('/') && !returnTo.startsWith('//') ? returnTo : null
+}
+
 export function tutorProfileUrl(tutorId: string) {
   return `${paths.findTutor}/${encodeURIComponent(tutorId)}`
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
-import { dashboardPathFor } from '@/app/paths'
+import { dashboardPathFor, parseLogInReturn } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { UserAvatar } from '@/components/UserAvatar'
 import type { Role, User } from '@/domain/tutors'
@@ -11,11 +11,16 @@ const groups: { role: Role; heading: string }[] = [
   { role: 'tutor', heading: 'Korepetytorzy' },
 ]
 
-/** The fake "log in as…" picker: choose any seeded Tutor or Student. */
+/**
+ * The fake "log in as…" picker: choose any seeded Tutor or Student. Goes on
+ * to the page that sent the visitor here, or else to their dashboard.
+ */
 export function LogInAsPage() {
   const dataSource = useDataSource()
   const session = useSession()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const returnTo = parseLogInReturn(searchParams)
   const [users, setUsers] = useState<User[] | null>(null)
 
   useEffect(() => {
@@ -30,7 +35,7 @@ export function LogInAsPage() {
 
   async function logInAs(userId: string) {
     const user = await session.logInAs(userId)
-    await navigate(dashboardPathFor(user))
+    await navigate(returnTo ?? dashboardPathFor(user))
   }
 
   return (

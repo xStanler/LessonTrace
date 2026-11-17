@@ -1,5 +1,5 @@
 import { DomainError } from '@/domain/errors'
-import type { Notification } from '@/domain/notifications'
+import type { Notification, NotificationType } from '@/domain/notifications'
 import { requireSessionUser } from './actor'
 import type { MockState, MockStore } from './store'
 
@@ -28,4 +28,24 @@ export function markNotificationRead(store: MockStore, notificationId: string): 
       each === target ? { ...each, read: true } : each,
     ),
   }))
+}
+
+/** A new unread Notification for `recipientId`, added to `state`. */
+export function withNotification(
+  state: MockState,
+  notification: { recipientId: string; type: NotificationType; createdAt: string } & Pick<
+    Notification,
+    'lessonRequestId'
+  >,
+): MockState {
+  const taken = new Set(state.notifications.map((each) => each.id))
+  let number = state.notifications.length + 1
+  while (taken.has(`notification-${String(number)}`)) number += 1
+  return {
+    ...state,
+    notifications: [
+      ...state.notifications,
+      { id: `notification-${String(number)}`, read: false, ...notification },
+    ],
+  }
 }
