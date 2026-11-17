@@ -183,10 +183,12 @@ function lateCancellationViewOf(
 ): LateCancellationRequestView | null {
   const lesson = state.lessons.find((each) => each.id === request.lessonId)
   if (lesson === undefined) return null
+  const status = lateCancellationStatusAt(state, now, request)
   return {
     ...request,
-    status: lateCancellationStatusAt(state, now, request),
+    status,
     lesson: lessonViewOf(state, now, lesson),
+    canAnswer: status === 'pending' && sessionSideOf(state, request) === 'tutor',
   }
 }
 

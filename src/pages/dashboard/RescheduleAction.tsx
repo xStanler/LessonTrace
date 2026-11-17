@@ -1,7 +1,7 @@
 import { useId, useState, type SubmitEvent } from 'react'
 import { CalendarClock } from 'lucide-react'
 import { useDataSource } from '@/app/dataSourceContext'
-import { formatLessonTime, formatTime, localDateValue } from '@/app/format'
+import { formatLessonTime, formatTime, formatWeeks, localDateValue } from '@/app/format'
 import { useDomainAction } from '@/app/useDomainAction'
 import { useRescheduleStarts } from '@/app/useRescheduleProposals'
 import { FormError } from '@/components/FormError'
@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import type { RescheduleProposalView, RescheduleTarget } from '@/domain/reschedule'
+import type { Role } from '@/domain/tutors'
+import { BOOKING_HORIZON_WEEKS } from '@/domain/policy'
 
 function sameTarget(a: RescheduleTarget, b: RescheduleTarget): boolean {
   return a.kind === 'lesson'
@@ -36,7 +38,7 @@ export function RescheduleAction({
   originalStart: string
   length: number
   proposals: RescheduleProposalView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   label?: string
   onProposed: () => void
 }) {
@@ -170,7 +172,7 @@ function RescheduleForm({
       </div>
       {starts?.length === 0 && (
         <p className="text-sm text-muted-foreground">
-          Tego dnia nie ma wolnych godzin. Wybierz inny dzień, najpóźniej 8 tygodni od dziś.
+          {`Tego dnia nie ma wolnych godzin. Wybierz inny dzień, najpóźniej ${formatWeeks(BOOKING_HORIZON_WEEKS)} od dziś.`}
         </p>
       )}
       <label htmlFor={messageId} className="text-sm font-medium">

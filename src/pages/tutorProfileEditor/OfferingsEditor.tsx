@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { useDataSource } from '@/app/dataSourceContext'
+import { formatHourlyRate, HOURLY_RATE_UNIT } from '@/app/format'
 import { useCatalogue } from '@/app/useCatalogue'
 import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
@@ -95,7 +96,7 @@ export function OfferingsEditor({
                     {levelNames(offering.levelIds).join(', ')}
                   </p>
                   <p className="mt-1 text-sm">
-                    {offering.hourlyRate} zł/h · lekcje {offering.lengths.join(', ')} min
+                    {formatHourlyRate(offering.hourlyRate)} · lekcje {offering.lengths.join(', ')} min
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -203,7 +204,7 @@ function OfferingForm({
         </div>
         <div className="grid gap-2">
           <label htmlFor={`${id}-rate`} className={fieldLabelClassName}>
-            Stawka (zł/h)
+            {`Stawka (${HOURLY_RATE_UNIT})`}
           </label>
           <Input
             id={`${id}-rate`}

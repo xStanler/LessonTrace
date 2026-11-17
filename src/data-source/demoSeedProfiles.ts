@@ -1,6 +1,6 @@
 import type { Lesson, LessonStatus } from '@/domain/lessons'
 import type { Review } from '@/domain/profiles'
-import type { User } from '@/domain/tutors'
+import type { Role, User } from '@/domain/tutors'
 import { certificatePlaceholder } from './certificatePlaceholder'
 import { initialsAvatar } from './initialsAvatar'
 import { addDays, addMinutes, localDateOf, localToInstant, mondayOf } from './localTime'
@@ -106,7 +106,7 @@ const REVIEWS: Record<string, [string, number, string | null, number][]> = {
  */
 const LESSONS: Record<
   string,
-  [string, number, LessonStatus, ('tutor' | 'student')?][]
+  [string, number, LessonStatus, (Role)?][]
 > = {
   'anna-kowalska': [
     ['ola-wrobel', 1, 'scheduled'],

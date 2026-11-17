@@ -35,4 +35,6 @@ export interface LateCancellationRequest {
 /** A late-cancellation request as either side sees it, with its lesson. */
 export interface LateCancellationRequestView extends LateCancellationRequest {
   lesson: LessonView
+  /** Whether the session user, as the lesson's tutor, may answer it now. */
+  canAnswer: boolean
 }

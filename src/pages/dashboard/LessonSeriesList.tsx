@@ -1,8 +1,16 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { formatLessonTime, formatPrice, formatSeriesPattern, formatSeriesRange } from '@/app/format'
+import {
+  formatLessonTime,
+  formatPrice,
+  formatSeriesPattern,
+  formatSeriesRange,
+  formatWeeks,
+} from '@/app/format'
+import { BOOKING_HORIZON_WEEKS } from '@/domain/policy'
 import { tutorProfileUrl } from '@/app/paths'
 import type { LessonSeriesStatus, LessonSeriesView } from '@/domain/lessons'
+import type { Role } from '@/domain/tutors'
 
 const statusLabels: Partial<Record<LessonSeriesStatus, string>> = {
   ended: 'Cykl dobiegł końca',
@@ -21,7 +29,7 @@ export function LessonSeriesList({
   actions,
 }: {
   series: LessonSeriesView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   empty: string
   /** What can be done about each skipped date, e.g. proposing a time to fill it. */
   skippedDateAction?: (series: LessonSeriesView, skippedStart: string) => ReactNode
@@ -72,7 +80,7 @@ export function LessonSeriesList({
             </p>
             {active && each.series.endDate === null && (
               <p className="text-xs text-muted-foreground">
-                Kolejne lekcje pojawiają się w grafiku na bieżąco, do 8 tygodni naprzód.
+                {`Kolejne lekcje pojawiają się w grafiku na bieżąco, do ${formatWeeks(BOOKING_HORIZON_WEEKS)} naprzód.`}
               </p>
             )}
             {each.series.skippedStarts.length > 0 && (

@@ -1,4 +1,12 @@
 import type { DomainErrorCode } from '@/domain/errors'
+import {
+  BOOKING_HORIZON_WEEKS,
+  FREE_CANCELLATION_DAYS,
+  MINIMUM_NOTICE_DAYS,
+  NO_SHOW_AFTER_START_MINUTES,
+  NO_SHOW_UNTIL_HOURS_AFTER_END,
+} from '@/domain/policy'
+import { formatDays, formatHours, formatMinutes, formatWeeks } from './format'
 
 /** The Polish text shown when a DataSource operation refuses a request. */
 export const domainErrorMessages: Record<DomainErrorCode, string> = {
@@ -7,7 +15,7 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'not-allowed-for-role': 'Ta czynność nie jest dostępna dla Twojego konta.',
   'slot-unavailable': 'Ten termin nie jest już dostępny. Wybierz inny.',
   'outside-booking-window':
-    'Prośbę o lekcję można wysłać najwcześniej 3 dni i najpóźniej 8 tygodni przed lekcją.',
+    `Prośbę o lekcję można wysłać najwcześniej ${formatDays(MINIMUM_NOTICE_DAYS)} i najpóźniej ${formatWeeks(BOOKING_HORIZON_WEEKS)} przed lekcją.`,
   'invalid-lesson-request':
     'Ta oferta nie obejmuje wybranego poziomu lub długości lekcji. Sprawdź wybór i spróbuj ponownie.',
   'invalid-series-end-date':
@@ -23,22 +31,22 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'lesson-not-cancellable':
     'Tej lekcji nie można już odwołać: rozpoczęła się albo została odwołana. Odśwież stronę.',
   'late-cancellation-needs-request':
-    'Lekcja zaczyna się za mniej niż 2 dni. Możesz poprosić korepetytora o jej odwołanie.',
+    `Lekcja zaczyna się za mniej niż ${formatDays(FREE_CANCELLATION_DAYS)}. Możesz poprosić korepetytora o jej odwołanie.`,
   'cancellation-not-late':
-    'Do lekcji zostało więcej niż 2 dni, więc możesz ją po prostu odwołać.',
+    `Do lekcji zostało więcej niż ${formatDays(FREE_CANCELLATION_DAYS)}, więc możesz ją po prostu odwołać.`,
   'late-cancellation-already-requested':
     'Prośba o odwołanie tej lekcji czeka już na odpowiedź korepetytora.',
   'late-cancellation-request-not-pending':
     'Ta prośba o odwołanie ma już odpowiedź albo wygasła, bo lekcja się rozpoczęła. Odśwież stronę.',
   'lesson-series-not-active': 'Ten cykl lekcji został już zakończony. Odśwież stronę.',
   'no-show-too-early':
-    'Nieobecność ucznia możesz oznaczyć najwcześniej 15 minut po rozpoczęciu lekcji.',
+    `Nieobecność ucznia możesz oznaczyć najwcześniej ${formatMinutes(NO_SHOW_AFTER_START_MINUTES)} po rozpoczęciu lekcji.`,
   'no-show-window-closed':
-    'Nieobecność ucznia możesz oznaczyć najpóźniej 24 godziny po zakończeniu lekcji.',
+    `Nieobecność ucznia możesz oznaczyć najpóźniej ${formatHours(NO_SHOW_UNTIL_HOURS_AFTER_END)} po zakończeniu lekcji.`,
   'no-show-after-quiz':
     'Uczeń rozwiązał już quiz z tej lekcji, więc nie możesz oznaczyć jego nieobecności.',
   'outside-reschedule-window':
-    'Nowy termin musi przypadać w przyszłości, najpóźniej 8 tygodni od dziś.',
+    `Nowy termin musi przypadać w przyszłości, najpóźniej ${formatWeeks(BOOKING_HORIZON_WEEKS)} od dziś.`,
   'reschedule-proposal-already-pending':
     'Propozycja zmiany terminu tej lekcji czeka już na odpowiedź.',
   'reschedule-proposal-not-pending':

@@ -13,6 +13,17 @@ import type { ContractSetUp } from './harness'
 
 export function describeProfileContract(setUp: ContractSetUp) {
   describe('Tutor Profile', () => {
+    it('says whether the session user may send the tutor a Lesson Request: students may, visitors log in first, tutors may not', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({ tutors: [tutor({ id: 'tutor-anna' }), tutor({ id: 'tutor-other' })], students: [student({ id: 'student-julia' })] }),
+      })
+      expect((await dataSource.getTutorProfile('tutor-anna')).lessonRequestAccess).toBe('log-in-first')
+      await dataSource.logInAs('student-julia')
+      expect((await dataSource.getTutorProfile('tutor-anna')).lessonRequestAccess).toBe('allowed')
+      await dataSource.logInAs('tutor-other')
+      expect((await dataSource.getTutorProfile('tutor-anna')).lessonRequestAccess).toBe('students-only')
+    })
+
     it('shows the tutor’s photo, name, bio and each Offering with its Subject, Levels, hourly rate and allowed lengths', async () => {
       const { dataSource } = setUp({
         seed: seedWith({

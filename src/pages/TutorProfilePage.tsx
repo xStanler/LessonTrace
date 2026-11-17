@@ -1,7 +1,8 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, UserX } from 'lucide-react'
-import { formatDate, formatRatingSummary } from '@/app/format'
+import { formatDate, formatDays, formatHourlyRate, formatRatingSummary } from '@/app/format'
+import { FREE_CANCELLATION_DAYS } from '@/domain/policy'
 import { paths } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { useTutorProfile } from '@/app/useTutorProfile'
@@ -73,7 +74,7 @@ function Profile({
           <div className="mt-1 text-sm text-muted-foreground">
             <p>{`Późne odwołania: ${String(profile.lateCancellationCount)}`}</p>
             <p className="text-xs">
-              Lekcje odwołane przez korepetytora mniej niż 2 dni przed terminem.
+              {`Lekcje odwołane przez korepetytora mniej niż ${formatDays(FREE_CANCELLATION_DAYS)} przed terminem.`}
             </p>
           </div>
         </div>
@@ -167,7 +168,7 @@ function OfferingItem({ offering }: { offering: TutorProfileOffering }) {
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-semibold">{offering.subject.name}</p>
         <p className="shrink-0 font-medium text-primary">
-          {`${offering.hourlyRate.toLocaleString('pl-PL')} zł/h`}
+          {formatHourlyRate(offering.hourlyRate)}
         </p>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">

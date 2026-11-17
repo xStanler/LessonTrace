@@ -64,7 +64,15 @@ export interface TutorProfile {
   rating: number | null
   /** Lessons the tutor cancelled less than 2 days before the start. */
   lateCancellationCount: number
+  /**
+   * Whether the session user may send this tutor a Lesson Request:
+   * `allowed` for a student, `log-in-first` for a visitor, `students-only`
+   * for anyone else.
+   */
+  lessonRequestAccess: LessonRequestAccess
 }
+
+export type LessonRequestAccess = 'allowed' | 'log-in-first' | 'students-only'
 
 /** What a student writes in their Review: 1–5 whole stars and optional text. */
 export interface ReviewInput {

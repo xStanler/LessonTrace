@@ -1,13 +1,14 @@
 import { addMinutes, localDateOf, localTimeOf, localToInstant, weekdayOf } from '@/data-source/localTime'
 import type { SeedTutorProfile } from '@/data-source/seed'
 import type { DomainErrorCode } from '@/domain/errors'
-import type { LessonLength } from '@/domain/tutors'
+import { MINIMUM_NOTICE_DAYS } from '@/domain/policy'
+import type { LessonLength, Role } from '@/domain/tutors'
 import { bookingHorizonEnd } from './bookingWindow'
 import { occupiesTime } from './calendar'
 import type { MockState } from './store'
 
 /** Lesson Requests must be sent at least this long before the lesson. */
-const MINIMUM_NOTICE_MINUTES = 3 * 24 * 60
+const MINIMUM_NOTICE_MINUTES = MINIMUM_NOTICE_DAYS * 24 * 60
 
 /**
  * Why a lesson of `length` minutes can't be requested at `start` (an ISO
@@ -91,7 +92,7 @@ export function proposedSlotProblem(
     tutorId: string
     start: string
     length: LessonLength
-    proposedBy: 'tutor' | 'student'
+    proposedBy: Role
     movingLessonId?: string
   },
 ): DomainErrorCode | null {

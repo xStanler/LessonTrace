@@ -1,7 +1,7 @@
 import type { Level, Subject } from './catalogue'
 import type { LessonView } from './lessons'
 import type { LessonRequestMessage } from './requests'
-import type { LessonLength } from './tutors'
+import type { LessonLength, Role } from './tutors'
 
 /**
  * What a Reschedule Proposal moves: a scheduled lesson, or a date skipped
@@ -32,7 +32,7 @@ export interface RescheduleProposal {
   offeringId: string
   levelId: string
   length: LessonLength
-  proposedBy: 'tutor' | 'student'
+  proposedBy: Role
   /** ISO start of the lesson as it stands (or of the skipped date). */
   originalStart: string
   /** ISO start proposed instead. */
@@ -52,6 +52,8 @@ export interface RescheduleProposalView extends RescheduleProposal {
   studentName: string
   subject: Subject
   level: Level
+  /** Whether the session user, as the side it was sent to, may answer it now. */
+  canAnswer: boolean
 }
 
 export interface RescheduleProposalInput {

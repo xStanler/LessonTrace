@@ -10,6 +10,7 @@ import type {
   LateCancellationRequestView,
 } from '@/domain/cancellation'
 import { cn } from '@/lib/utils'
+import type { Role } from '@/domain/tutors'
 
 const statusLabels: Record<LateCancellationRequestStatus, string> = {
   pending: 'Oczekuje na odpowiedź',
@@ -34,7 +35,7 @@ export function LateCancellationRequestList({
   onAnswered,
 }: {
   requests: LateCancellationRequestView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   empty: string
   onAnswered?: () => void
 }) {
@@ -76,9 +77,9 @@ function Messages({
   side,
 }: {
   request: LateCancellationRequestView
-  side: 'student' | 'tutor'
+  side: Role
 }) {
-  const authorLabel = (from: 'student' | 'tutor') =>
+  const authorLabel = (from: Role) =>
     from === side ? 'Ty' : from === 'tutor' ? request.lesson.tutorName : request.lesson.studentName
   const messages = [
     ...(request.message === null ? [] : [{ from: 'student' as const, text: request.message, sentAt: request.createdAt }]),

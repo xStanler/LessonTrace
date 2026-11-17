@@ -76,7 +76,7 @@ export function describeRescheduleContract(setUp: ContractSetUp) {
       expect(await dataSource.listRescheduleProposals()).toEqual([proposal])
 
       await dataSource.logInAs('tutor-anna')
-      expect(await dataSource.listRescheduleProposals()).toEqual([proposal])
+      expect(await dataSource.listRescheduleProposals()).toEqual([{ ...proposal, canAnswer: true }])
       expect((await dataSource.listNotifications()).map((each) => [each.type, each.rescheduleProposalId])).toEqual([
         ['reschedule-proposed', proposal.id],
       ])
@@ -301,6 +301,18 @@ export function describeRescheduleContract(setUp: ContractSetUp) {
       expect(await dataSource.listRescheduleProposals()).toMatchObject([{ id: proposal.id, status: 'lapsed' }])
       await expect(dataSource.acceptRescheduleProposal(proposal.id)).rejects.toMatchObject({ code: 'reschedule-proposal-not-pending' })
       expect((await dataSource.listLessons()).map((each) => each.start)).toEqual([MONDAY_9_MARCH_17])
+    })
+
+    it('each proposal says whether the session user may answer it now: only the other side, while it is pending', async () => {
+      const { dataSource, clock } = setUp({ seed })
+      await dataSource.logInAs('tutor-anna')
+      await dataSource.proposeReschedule(moveJulias('2026-03-10T16:00:00.000Z'))
+      expect((await dataSource.listRescheduleProposals()).map((each) => each.canAnswer)).toEqual([false])
+
+      await dataSource.logInAs('student-julia')
+      expect((await dataSource.listRescheduleProposals()).map((each) => each.canAnswer)).toEqual([true])
+      clock.set(MONDAY_9_MARCH_17)
+      expect((await dataSource.listRescheduleProposals()).map((each) => each.canAnswer)).toEqual([false])
     })
 
     it('when a pending proposal lapses, both sides are notified, as of the lapse', async () => {

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { SeriesRequestDetails } from './SeriesRequestDetails'
 import { StudentRequestAnswer } from './StudentRequestAnswer'
 import { TutorRequestAnswer } from './TutorRequestAnswer'
+import type { Role } from '@/domain/tutors'
 
 const statusLabels: Record<LessonRequestStatus, string> = {
   pending: 'Oczekuje na odpowiedź',
@@ -46,7 +47,7 @@ export function LessonRequestList({
   onAnswered,
 }: {
   requests: LessonRequestView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   empty: string
   /** Called after either side answered or withdrew a request. */
   onAnswered?: () => void
@@ -69,7 +70,7 @@ function RequestItem({
   onAnswered,
 }: {
   request: LessonRequestView
-  side: 'student' | 'tutor'
+  side: Role
   onAnswered?: () => void
 }) {
   const tutorAnswers =
@@ -124,7 +125,7 @@ function RequestItem({
 }
 
 /** Who has to answer an open request, and by when. */
-function expiryNote(request: LessonRequestView, side: 'student' | 'tutor'): string {
+function expiryNote(request: LessonRequestView, side: Role): string {
   const by = formatDateTime(request.expiresAt)
   if (request.status === 'countered') {
     return side === 'student'
@@ -151,8 +152,8 @@ function CounterProposalDetails({ request }: { request: LessonRequestView }) {
 }
 
 /** The student's message and every message attached since, oldest first. */
-function Messages({ request, side }: { request: LessonRequestView; side: 'student' | 'tutor' }) {
-  const authorLabel = (from: 'student' | 'tutor') =>
+function Messages({ request, side }: { request: LessonRequestView; side: Role }) {
+  const authorLabel = (from: Role) =>
     from === side ? 'Ty' : from === 'tutor' ? request.tutorName : request.studentName
   const messages = [
     ...(request.message === null ? [] : [{ from: 'student' as const, text: request.message }]),

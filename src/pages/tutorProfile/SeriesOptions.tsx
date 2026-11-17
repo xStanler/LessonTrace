@@ -2,6 +2,8 @@ import { useId, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import type { SeriesChoice } from './seriesChoice'
+import { formatWeeks } from '@/app/format'
+import { BOOKING_HORIZON_WEEKS } from '@/domain/policy'
 
 /** One-time lesson or weekly Lesson Series, with an end date or until cancelled. */
 export function SeriesOptions({
@@ -79,8 +81,7 @@ export function SeriesOptions({
             </div>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
-            Lekcje odbywają się co tydzień w tym samym dniu i o tej samej godzinie co pierwsza.
-            Pierwsza lekcja musi przypaść w ciągu 8 tygodni.
+            {`Lekcje odbywają się co tydzień w tym samym dniu i o tej samej godzinie co pierwsza. Pierwsza lekcja musi przypaść w ciągu ${formatWeeks(BOOKING_HORIZON_WEEKS)}.`}
           </p>
         </fieldset>
       )}

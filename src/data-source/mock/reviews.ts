@@ -1,5 +1,6 @@
 import { DomainError } from '@/domain/errors'
 import type { Booking, Lesson, LessonSeriesBooking } from '@/domain/lessons'
+import { SERIES_LESSONS_TO_REVIEW } from '@/domain/policy'
 import type { OwnReview, Review, ReviewEligibility, ReviewInput } from '@/domain/profiles'
 import { requireRole } from './actor'
 import { lessonSeriesViewOf } from './lessonSeries'
@@ -12,8 +13,6 @@ import type { MockState, MockStore } from './store'
  * student has a completed Booking with the tutor. No tutor replies.
  */
 
-/** Completed lessons that make a Lesson Series reviewable before it ends. */
-const SERIES_LESSONS_TO_REVIEW = 5
 
 /** A tutor's Reviews, newest edit first. */
 export function reviewsOf(state: MockState, tutorId: string): Review[] {

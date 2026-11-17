@@ -11,7 +11,7 @@ import { DashboardSection } from '@/components/DashboardSection'
 import type { LateCancellationRequestView } from '@/domain/cancellation'
 import type { LessonSeriesView, LessonView } from '@/domain/lessons'
 import type { RescheduleProposalView } from '@/domain/reschedule'
-import type { User } from '@/domain/tutors'
+import type { Role, User } from '@/domain/tutors'
 import { CancelSeriesAction } from './CancelSeriesAction'
 import { LateCancellationRequestList } from './LateCancellationRequestList'
 import { LessonCancellationActions } from './LessonCancellationActions'
@@ -39,7 +39,7 @@ function past(lessons: LessonView[] | null): LessonView[] | null {
 /** The Reschedule Proposal action shown with each upcoming lesson. */
 function rescheduleLesson(
   proposals: RescheduleProposalView[] | null,
-  side: 'student' | 'tutor',
+  side: Role,
   onProposed: () => void,
 ) {
   return (lesson: LessonView) => (
@@ -57,7 +57,7 @@ function rescheduleLesson(
 /** Cancelling a lesson, asking for a Late Cancellation, or marking a No-show. */
 function callOffLesson(
   requests: LateCancellationRequestView[] | null,
-  side: 'student' | 'tutor',
+  side: Role,
   onChanged: () => void,
 ) {
   return (lesson: LessonView) => (
@@ -73,7 +73,7 @@ function callOffLesson(
 /** The Reschedule Proposal action that fills a date skipped from a series. */
 function fillSkippedDate(
   proposals: RescheduleProposalView[] | null,
-  side: 'student' | 'tutor',
+  side: Role,
   onProposed: () => void,
 ) {
   return (series: LessonSeriesView, skippedStart: string) => (

@@ -5,7 +5,13 @@ import type {
   LateCancellationRequestStatus,
 } from '@/domain/cancellation'
 import type { Lesson } from '@/domain/lessons'
+import {
+  FREE_CANCELLATION_DAYS,
+  NO_SHOW_AFTER_START_MINUTES,
+  NO_SHOW_UNTIL_HOURS_AFTER_END,
+} from '@/domain/policy'
 import type { MockState } from './store'
+import type { Role } from '@/domain/tutors'
 
 /**
  * The timing rules of cancellation and No-shows, worked out from the clock on
@@ -14,15 +20,15 @@ import type { MockState } from './store'
  */
 
 /** Cancelling later than this before the start is a Late Cancellation. */
-const FREE_CANCELLATION_MINUTES = 2 * 24 * 60
+const FREE_CANCELLATION_MINUTES = FREE_CANCELLATION_DAYS * 24 * 60
 
 /** A No-show can be marked this long after the lesson's start. */
-const NO_SHOW_AFTER_MINUTES = 15
+const NO_SHOW_AFTER_MINUTES = NO_SHOW_AFTER_START_MINUTES
 
 /** A No-show can be marked until this long after the lesson's end. */
-const NO_SHOW_UNTIL_MINUTES_AFTER_END = 24 * 60
+const NO_SHOW_UNTIL_MINUTES_AFTER_END = NO_SHOW_UNTIL_HOURS_AFTER_END * 60
 
-export type Side = 'tutor' | 'student'
+export type Side = Role
 
 /** Which side of `lesson` the session user is on, or null for anyone else. */
 export function sessionSideOf(

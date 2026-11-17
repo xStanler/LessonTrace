@@ -2,7 +2,7 @@ import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import { lessonPrice, type LessonRequest, type LessonRequestMessage } from '@/domain/requests'
 import type { RescheduleProposal } from '@/domain/reschedule'
-import type { LessonLength, Offering, Weekday } from '@/domain/tutors'
+import type { LessonLength, Offering, Role, Weekday } from '@/domain/tutors'
 import { addDays, addMinutes, localDateOf, localToInstant, mondayOf, weekdayOf } from './localTime'
 import type { SeedTutorProfile } from './seed'
 
@@ -39,7 +39,7 @@ interface When {
 const JULIA_WITH_ANNA: Pair = { tutor: 'anna-kowalska', student: 'julia-zielinska', offeringIndex: 0, levelId: 'matura', length: 60 }
 
 /** Single lessons already booked, coming up soon. */
-const UPCOMING: { pair: Pair; when: When; reschedule?: { by: 'tutor' | 'student'; text: string; hoursAgo: number } }[] = [
+const UPCOMING: { pair: Pair; when: When; reschedule?: { by: Role; text: string; hoursAgo: number } }[] = [
   {
     pair: { tutor: 'magdalena-kaminska', student: 'julia-zielinska', offeringIndex: 1, levelId: 'matura', length: 60 },
     when: { weekdays: [1, 4], daysAhead: 1, time: '15:00' },

@@ -1,6 +1,6 @@
 import type { CancellationOption } from './cancellation'
 import type { Level, Subject } from './catalogue'
-import type { LessonLength, Weekday } from './tutors'
+import type { LessonLength, Role, Weekday } from './tutors'
 
 /**
  * Where a Lesson stands. A `scheduled` lesson reads as `completed` once its
@@ -29,7 +29,7 @@ export interface Lesson {
   price: number
   status: LessonStatus
   /** Who cancelled it, for cancelled and late-cancelled lessons. */
-  cancelledBy?: 'tutor' | 'student'
+  cancelledBy?: Role
   /**
    * Whether it was recorded, settled once the lesson has started (e.g. on
    * seeded past lessons). Until then it follows both sides' Recording
@@ -103,7 +103,7 @@ export interface LessonSeriesBooking extends BookingBase {
    * lessons were removed and no more are created.
    */
   cancelledAt?: string
-  cancelledBy?: 'tutor' | 'student'
+  cancelledBy?: Role
 }
 
 /**

@@ -11,7 +11,7 @@ import type {
   RescheduleStartsQuery,
   RescheduleTarget,
 } from '@/domain/reschedule'
-import type { LessonLength, User } from '@/domain/tutors'
+import type { LessonLength, Role, User } from '@/domain/tutors'
 import { requireSessionUser } from './actor'
 import { occupiesTime } from './calendar'
 import { lessonStatusAt, lessonViewOf } from './lessons'
@@ -30,7 +30,7 @@ import type { MockState, MockStore } from './store'
  * starts or the proposed time comes, whichever is first.
  */
 
-type Side = 'tutor' | 'student'
+type Side = Role
 
 /** Which side of a tutor–student pair the user is on, or null for neither. */
 function sideOf(user: User, parties: { tutorId: string; studentId: string }): Side | null {
@@ -171,7 +171,15 @@ export function lapseRescheduleProposals(state: MockState, now: string): MockSta
 }
 
 function viewOf(state: MockState, now: string, proposal: RescheduleProposal): RescheduleProposalView {
-  return { ...proposal, status: statusAt(state, now, proposal), ...namesOf(state, proposal) }
+  const status = statusAt(state, now, proposal)
+  const user = state.users.find((each) => each.id === state.sessionUserId)
+  const side = user === undefined ? null : sideOf(user, proposal)
+  return {
+    ...proposal,
+    status,
+    ...namesOf(state, proposal),
+    canAnswer: status === 'pending' && side !== null && side !== proposal.proposedBy,
+  }
 }
 
 /** Why `start` can't be proposed for the target, or null when it can. */

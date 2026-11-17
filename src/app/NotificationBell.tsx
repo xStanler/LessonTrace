@@ -1,17 +1,11 @@
 import { Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { TIME_ZONE } from '@/config'
 import type { User } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
+import { formatShortDateTime } from './format'
 import { HeaderPopover } from './HeaderPopover'
 import { notificationMessages } from './notificationMessages'
 import { useNotifications } from './useNotifications'
-
-const timeFormat = new Intl.DateTimeFormat('pl-PL', {
-  timeZone: TIME_ZONE,
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
 
 /** The header bell: the unread count, and the list of notifications. */
 export function NotificationBell({ user }: { user: User }) {
@@ -57,7 +51,7 @@ export function NotificationBell({ user }: { user: User }) {
                 </p>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <time dateTime={each.createdAt} className="text-xs text-muted-foreground">
-                    {timeFormat.format(new Date(each.createdAt))}
+                    {formatShortDateTime(each.createdAt)}
                   </time>
                   {!each.read && (
                     <Button

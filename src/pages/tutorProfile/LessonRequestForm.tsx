@@ -6,11 +6,14 @@ import {
   formatDateRange,
   formatDateTime,
   formatDay,
+  formatDays,
+  formatHourlyRate,
   formatLessonTime,
   formatPrice,
   formatSeriesRange,
   formatSeriesWeekly,
   formatTime,
+  formatWeeks,
 } from '@/app/format'
 import { logInUrl, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
@@ -22,6 +25,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { isDomainError } from '@/domain/errors'
+import { BOOKING_HORIZON_WEEKS, MINIMUM_NOTICE_DAYS } from '@/domain/policy'
 import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
 import { lessonPrice, type LessonRequestView } from '@/domain/requests'
 import type { LessonLength } from '@/domain/tutors'
@@ -145,7 +149,7 @@ function BookingForm({
           >
             {profile.offerings.map((each) => (
               <option key={each.id} value={each.id}>
-                {`${each.subject.name} (${each.levels.map((level) => level.name).join(', ')}) · ${String(each.hourlyRate)} zł/h`}
+                {`${each.subject.name} (${each.levels.map((level) => level.name).join(', ')}) · ${formatHourlyRate(each.hourlyRate)}`}
               </option>
             ))}
           </NativeSelect>
@@ -350,8 +354,7 @@ function StartPicker({
         })}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Godziny w czasie polskim. Prośbę wyślesz najwcześniej 3 dni i najpóźniej 8 tygodni przed
-        lekcją. Terminy, o które proszą już inni uczniowie, wciąż możesz wybrać.
+        {`Godziny w czasie polskim. Prośbę wyślesz najwcześniej ${formatDays(MINIMUM_NOTICE_DAYS)} i najpóźniej ${formatWeeks(BOOKING_HORIZON_WEEKS)} przed lekcją. Terminy, o które proszą już inni uczniowie, wciąż możesz wybrać.`}
       </p>
     </fieldset>
   )

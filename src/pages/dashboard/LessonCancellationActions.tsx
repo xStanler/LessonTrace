@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { LateCancellationRequestView } from '@/domain/cancellation'
 import type { LessonView } from '@/domain/lessons'
+import type { Role } from '@/domain/tutors'
+import { formatDays } from '@/app/format'
+import { FREE_CANCELLATION_DAYS } from '@/domain/policy'
 
 type Step = 'confirm-cancel' | 'request' | 'confirm-no-show' | null
 
@@ -24,7 +27,7 @@ export function LessonCancellationActions({
   onChanged,
 }: {
   lesson: LessonView
-  side: 'student' | 'tutor'
+  side: Role
   /** The session user's late-cancellation requests, to show a pending one. */
   lateCancellationRequests: LateCancellationRequestView[] | null
   onChanged: () => void
@@ -63,7 +66,7 @@ export function LessonCancellationActions({
       <div className="mt-3 grid gap-2 rounded-md border p-3">
         <p className="text-sm">
           {lesson.cancellation === 'late-cancel'
-            ? 'Do lekcji zostało mniej niż 2 dni, więc to będzie późne odwołanie, widoczne na Twoim profilu.'
+            ? `Do lekcji zostało mniej niż ${formatDays(FREE_CANCELLATION_DAYS)}, więc to będzie późne odwołanie, widoczne na Twoim profilu.`
             : `Lekcja zostanie odwołana, a ${otherSide} dostanie powiadomienie.`}
         </p>
         <FormError code={error} />
@@ -88,8 +91,7 @@ export function LessonCancellationActions({
     return (
       <div className="mt-3 grid gap-2 rounded-md border p-3">
         <p className="text-sm">
-          Do lekcji zostało mniej niż 2 dni, więc o odwołaniu decyduje korepetytor. Do czasu jego
-          odpowiedzi lekcja pozostaje w grafiku.
+          {`Do lekcji zostało mniej niż ${formatDays(FREE_CANCELLATION_DAYS)}, więc o odwołaniu decyduje korepetytor. Do czasu jego odpowiedzi lekcja pozostaje w grafiku.`}
         </p>
         <label htmlFor={messageId} className="text-sm font-medium">
           Wiadomość dla korepetytora (opcjonalnie)

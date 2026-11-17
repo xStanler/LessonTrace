@@ -220,6 +220,55 @@ export function describeRequestAnswersContract(setUp: ContractSetUp) {
     })
   })
 
+  describe('Lesson Requests: what each side may do', () => {
+    const at = (status: 'pending' | 'countered' | 'counter-declined' | 'approved', id: string) =>
+      lessonRequest({
+        id,
+        tutorId: 'tutor-anna',
+        studentId: 'student-julia',
+        start: NEXT_MONDAY_17,
+        status,
+        ...(status === 'countered'
+          ? { counterProposal: { start: '2026-03-16T16:00:00.000Z', sentAt: '2026-03-02T09:00:00.000Z' } }
+          : {}),
+      })
+    const withRequests = seedWith({
+      ...seed,
+      tutors: [tutor({ id: 'tutor-anna' })],
+      students: [student({ id: 'student-julia' })],
+      lessonRequests: [at('pending', 'pending'), at('countered', 'countered'), at('counter-declined', 'counter-declined'), at('approved', 'approved')],
+    })
+    const actions = async (dataSource: ReturnType<ContractSetUp>['dataSource']) =>
+      Object.fromEntries((await dataSource.listLessonRequests()).map((each) => [each.id, each.actions]))
+    const none = {
+      approve: false,
+      decline: false,
+      counterPropose: false,
+      withdraw: false,
+      acceptCounterProposal: false,
+      declineCounterProposal: false,
+    }
+
+    it('each request says what the session user may do with it now', async () => {
+      const { dataSource } = setUp({ seed: withRequests })
+      await dataSource.logInAs('tutor-anna')
+      expect(await actions(dataSource)).toEqual({
+        pending: { ...none, approve: true, decline: true, counterPropose: true },
+        countered: none,
+        'counter-declined': { ...none, approve: true, decline: true },
+        approved: none,
+      })
+
+      await dataSource.logInAs('student-julia')
+      expect(await actions(dataSource)).toEqual({
+        pending: { ...none, withdraw: true },
+        countered: { ...none, acceptCounterProposal: true, declineCounterProposal: true },
+        'counter-declined': none,
+        approved: none,
+      })
+    })
+  })
+
   describe('Lesson Requests: who may answer', () => {
     it('only the request’s tutor can approve or decline it', async () => {
       const { dataSource } = setUp({ seed })

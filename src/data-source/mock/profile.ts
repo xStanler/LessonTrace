@@ -1,8 +1,15 @@
 import { DomainError } from '@/domain/errors'
-import type { TutorProfile } from '@/domain/profiles'
+import type { LessonRequestAccess, TutorProfile } from '@/domain/profiles'
 import { CATALOGUE } from './catalogue'
 import { ratingOf, reviewsOf } from './reviews'
 import type { MockState } from './store'
+
+/** Whether the session user may send a Lesson Request. */
+function lessonRequestAccessOf(state: MockState): LessonRequestAccess {
+  const user = state.users.find((each) => each.id === state.sessionUserId)
+  if (user === undefined) return 'log-in-first'
+  return user.roles.includes('student') ? 'allowed' : 'students-only'
+}
 
 /** The public Tutor Profile, with catalogue names resolved. */
 export function getTutorProfile(state: MockState, tutorId: string): TutorProfile {
@@ -40,6 +47,7 @@ export function getTutorProfile(state: MockState, tutorId: string): TutorProfile
       updatedAt: each.updatedAt,
     })),
     rating: ratingOf(state, tutorId),
+    lessonRequestAccess: lessonRequestAccessOf(state),
     // An approved student late cancellation is not held against the tutor.
     lateCancellationCount: state.lessons.filter(
       (each) =>

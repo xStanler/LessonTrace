@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { RescheduleProposalStatus, RescheduleProposalView } from '@/domain/reschedule'
 import { cn } from '@/lib/utils'
+import type { Role } from '@/domain/tutors'
 
 const statusLabels: Record<RescheduleProposalStatus, string> = {
   pending: 'Czeka na odpowiedź',
@@ -30,7 +31,7 @@ export function RescheduleProposalList({
   onAnswered,
 }: {
   proposals: RescheduleProposalView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   /** Called after the user accepted or declined a proposal. */
   onAnswered: () => void
 }) {
@@ -54,7 +55,7 @@ function ProposalItem({
   onAnswered,
 }: {
   proposal: RescheduleProposalView
-  side: 'student' | 'tutor'
+  side: Role
   onAnswered: () => void
 }) {
   const otherName = side === 'tutor' ? proposal.studentName : proposal.tutorName

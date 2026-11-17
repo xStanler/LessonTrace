@@ -6,6 +6,7 @@ import { lessonRoomUrl, tutorProfileUrl } from '@/app/paths'
 import { RecordingWarning } from '@/components/RecordingWarning'
 import { buttonVariants } from '@/components/ui/button'
 import type { LessonStatus, LessonView } from '@/domain/lessons'
+import type { Role } from '@/domain/tutors'
 
 const statusLabels: Record<LessonStatus, string> = {
   scheduled: 'Zaplanowana',
@@ -39,7 +40,7 @@ export function LessonList({
   actions,
 }: {
   lessons: LessonView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   empty: string
   /** Extra links or buttons shown under each lesson. */
   actions?: (lesson: LessonView) => ReactNode

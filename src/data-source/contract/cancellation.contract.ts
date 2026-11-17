@@ -224,6 +224,18 @@ export function describeCancellationContract(setUp: ContractSetUp) {
       expect(await lessonStatus(dataSource, 'tomorrow')).toBe('completed')
     })
 
+    it('each late-cancellation request says whether the session user may answer it now: only its tutor, while it is pending', async () => {
+      const { dataSource, clock } = setUp({ seed })
+      await dataSource.logInAs('student-julia')
+      await dataSource.requestLateCancellation('tomorrow')
+      expect((await dataSource.listLateCancellationRequests()).map((each) => each.canAnswer)).toEqual([false])
+
+      await dataSource.logInAs('tutor-anna')
+      expect((await dataSource.listLateCancellationRequests()).map((each) => each.canAnswer)).toEqual([true])
+      clock.set(TOMORROW)
+      expect((await dataSource.listLateCancellationRequests()).map((each) => each.canAnswer)).toEqual([false])
+    })
+
     it('when a pending late-cancellation request lapses, the student and the tutor are notified, as of the lesson start', async () => {
       const { dataSource, clock } = setUp({ seed })
       await dataSource.logInAs('student-julia')
@@ -446,8 +458,8 @@ export function describeCancellationContract(setUp: ContractSetUp) {
   describe('No-show', () => {
     it('from 15 minutes after the start, the tutor marks a No-show: the student sees it and is notified, the public profile doesn’t', async () => {
       const { dataSource } = setUp({ seed, now: '2026-03-03T16:15:00.000Z' })
-      const profileBefore = await dataSource.getTutorProfile('tutor-anna')
       await dataSource.logInAs('tutor-anna')
+      const profileBefore = await dataSource.getTutorProfile('tutor-anna')
 
       const marked = await dataSource.markNoShow('tomorrow')
 
