@@ -14,6 +14,7 @@ export type NotificationType =
   | 'late-cancellation-requested'
   | 'late-cancellation-approved'
   | 'late-cancellation-declined'
+  | 'late-cancellation-lapsed'
   | 'lesson-series-cancelled'
   | 'lesson-marked-no-show'
   | 'lesson-request-withdrawn'
@@ -24,6 +25,7 @@ export type NotificationType =
   | 'reschedule-proposed'
   | 'reschedule-accepted'
   | 'reschedule-declined'
+  | 'reschedule-lapsed'
 
 /** An in-app notification for one user, created by the DataSource. */
 export interface Notification {

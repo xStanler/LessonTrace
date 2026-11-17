@@ -121,19 +121,53 @@ function sameTarget(a: RescheduleTarget, b: RescheduleTarget): boolean {
  */
 function statusAt(state: MockState, now: string, proposal: RescheduleProposal): RescheduleProposalStatus {
   if (proposal.status !== 'pending') return proposal.status
-  if (now >= proposal.lapsesAt) return 'lapsed'
+  return now >= proposal.lapsesAt || isTargetGone(state, proposal) ? 'lapsed' : 'pending'
+}
+
+/** Whether the proposal's lesson no longer takes place, or its series was cancelled. */
+function isTargetGone(state: MockState, proposal: RescheduleProposal): boolean {
   const { target } = proposal
   if (target.kind === 'lesson') {
     const lesson = state.lessons.find((each) => each.id === target.lessonId)
-    if (lesson === undefined || !occupiesTime(lesson)) return 'lapsed'
-  } else {
-    // A cancelled series' skipped dates can no longer be filled.
-    const booking = state.bookings.find((each) => each.id === target.bookingId)
-    if (booking === undefined || (booking.kind === 'series' && booking.cancelledAt !== undefined)) {
-      return 'lapsed'
-    }
+    return lesson === undefined || !occupiesTime(lesson)
   }
-  return 'pending'
+  // A cancelled series' skipped dates can no longer be filled.
+  const booking = state.bookings.find((each) => each.id === target.bookingId)
+  return booking === undefined || (booking.kind === 'series' && booking.cancelledAt !== undefined)
+}
+
+/**
+ * Lapses every pending proposal whose time has come by `now`, notifying both
+ * sides as of the lapse. One whose lesson was cancelled meanwhile lapses on
+ * read without a notification of its own: the cancellation was notified.
+ * Returns `state` itself when nothing lapses.
+ */
+export function lapseRescheduleProposals(state: MockState, now: string): MockState {
+  const lapsing = state.rescheduleProposals.filter(
+    (each) => each.status === 'pending' && each.lapsesAt <= now && !isTargetGone(state, each),
+  )
+  if (lapsing.length === 0) return state
+  const lapsingIds = new Set(lapsing.map((each) => each.id))
+  const lapsed: MockState = {
+    ...state,
+    rescheduleProposals: state.rescheduleProposals.map((each) =>
+      lapsingIds.has(each.id) ? { ...each, status: 'lapsed' as const } : each,
+    ),
+  }
+  return lapsing.reduce(
+    (current, proposal) =>
+      [proposal.studentId, proposal.tutorId].reduce(
+        (withOne, recipientId) =>
+          withNotification(withOne, {
+            recipientId,
+            type: 'reschedule-lapsed',
+            createdAt: proposal.lapsesAt,
+            rescheduleProposalId: proposal.id,
+          }),
+        current,
+      ),
+    lapsed,
+  )
 }
 
 function viewOf(state: MockState, now: string, proposal: RescheduleProposal): RescheduleProposalView {

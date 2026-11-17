@@ -22,6 +22,8 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Korepetytor zgodził się odwołać lekcję. Nie ma jej już w Twoim grafiku.',
   'late-cancellation-declined':
     'Korepetytor nie zgodził się odwołać lekcji, więc pozostaje ona w grafiku. Szczegóły znajdziesz w panelu ucznia.',
+  'late-cancellation-lapsed':
+    'Prośba o odwołanie lekcji wygasła bez odpowiedzi, bo lekcja się rozpoczęła. Lekcja pozostała w grafiku.',
   'lesson-series-cancelled':
     'Jeden z Twoich cykli lekcji został zakończony. Jego przyszłe lekcje zniknęły z grafiku.',
   'lesson-marked-no-show':
@@ -41,4 +43,6 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Twoja propozycja zmiany terminu została przyjęta. Lekcja ma nowy termin w grafiku.',
   'reschedule-declined':
     'Twoja propozycja zmiany terminu została odrzucona. Lekcja zostaje w dotychczasowym terminie.',
+  'reschedule-lapsed':
+    'Propozycja zmiany terminu wygasła bez odpowiedzi. Lekcja zostaje w dotychczasowym terminie.',
 }

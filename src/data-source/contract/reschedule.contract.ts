@@ -303,6 +303,23 @@ export function describeRescheduleContract(setUp: ContractSetUp) {
       expect((await dataSource.listLessons()).map((each) => each.start)).toEqual([MONDAY_9_MARCH_17])
     })
 
+    it('when a pending proposal lapses, both sides are notified, as of the lapse', async () => {
+      const { dataSource, clock } = setUp({ seed })
+      await dataSource.logInAs('tutor-anna')
+      const proposal = await dataSource.proposeReschedule(moveJulias('2026-03-10T16:00:00.000Z'))
+
+      clock.set('2026-03-09T18:00:00.000Z')
+
+      const lapsed = (notifications: { type: string; rescheduleProposalId?: string; createdAt: string }[]) =>
+        notifications
+          .filter((each) => each.type === 'reschedule-lapsed')
+          .map((each) => [each.rescheduleProposalId, each.createdAt])
+      expect(lapsed(await dataSource.listNotifications())).toEqual([[proposal.id, MONDAY_9_MARCH_17]])
+      await dataSource.logInAs('student-julia')
+      expect(lapsed(await dataSource.listNotifications())).toEqual([[proposal.id, MONDAY_9_MARCH_17]])
+      expect(lapsed(await dataSource.listNotifications())).toHaveLength(1)
+    })
+
     it('a proposal for an earlier time lapses once that time has come', async () => {
       const { dataSource, clock } = setUp({ seed })
       await dataSource.logInAs('tutor-anna')
