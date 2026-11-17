@@ -1,7 +1,7 @@
 import type { SignUpInput } from '@/domain/accounts'
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
-import type { LessonView } from '@/domain/lessons'
+import type { LessonSeriesView, LessonView } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import type { ProfileCompleteness } from '@/domain/profileCompleteness'
 import type { TutorProfile } from '@/domain/profiles'
@@ -171,23 +171,30 @@ export interface DataSource {
   getRequestableStarts(query: RequestableStartsQuery): Promise<RequestableStartsWeek>
 
   /**
-   * Sends a one-time Lesson Request as the session student. It starts
-   * `pending`, priced from the Offering, with its expiry stored, and notifies
-   * the tutor. Rejects with 'slot-unavailable', 'outside-booking-window' or
-   * 'invalid-lesson-request'. Students only.
+   * Sends a Lesson Request as the session student: a one-time lesson, or
+   * with `series` a weekly Lesson Series whose first lesson follows the same
+   * slot, notice, horizon and expiry rules. It starts `pending`, priced
+   * per lesson from the Offering, with its expiry stored, and notifies the
+   * tutor. Rejects with 'slot-unavailable', 'outside-booking-window',
+   * 'invalid-lesson-request' or 'invalid-series-end-date'. Students only.
    */
   createLessonRequest(input: CreateLessonRequestInput): Promise<LessonRequestView>
 
   /**
    * The session user's Lesson Requests, newest first: those they sent as a
-   * student and those they received as a tutor.
+   * student and those they received as a tutor. Pending series requests say
+   * which of their dates clash with the tutor's lessons.
    */
   listLessonRequests(): Promise<LessonRequestView[]>
 
   /**
    * Approves a pending Lesson Request the session tutor received: it becomes
-   * `approved`, and a single-lesson Booking with a `scheduled` Lesson (priced
-   * like the request) is created.
+   * `approved` and its Booking is created: a single `scheduled` Lesson
+   * (priced like the request), or a Lesson Series with a lesson on each of
+   * its dates except those that clash with the tutor's lessons, which are
+   * skipped and reported. Every other pending request competing for the
+   * taken time is declined automatically, notifying its student. Rejects
+   * with 'slot-unavailable' when the (every) time is taken.
    */
   approveLessonRequest(requestId: string): Promise<LessonRequestApproval>
 
@@ -201,6 +208,15 @@ export interface DataSource {
 
   /**
    * The session user's lessons, as the tutor or the student, in time order.
+   * A Lesson Series until cancelled gains its lessons on a rolling basis as
+   * their dates come within the booking horizon.
    */
   listLessons(): Promise<LessonView[]>
+
+  /**
+   * The session user's Lesson Series, as the tutor or the student, by first
+   * date: the weekly pattern, the dates skipped because they clashed, and
+   * the scheduled lessons still to come.
+   */
+  listLessonSeries(): Promise<LessonSeriesView[]>
 }

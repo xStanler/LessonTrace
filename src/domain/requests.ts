@@ -48,9 +48,29 @@ export interface LessonRequest {
   createdAt: string
   /** The earlier of creation + 48 h and the lesson start − 2 days. */
   expiresAt: string
+  /**
+   * For a Lesson Series request: the weekly pattern, which starts with the
+   * lesson at `start`. Left out for a one-time lesson.
+   */
+  series?: LessonSeriesPattern
 }
 
-/** What a student sends to request a one-time lesson. */
+/** The weekly pattern a Lesson Series request asks for. */
+export interface LessonSeriesPattern {
+  /** The first lesson's weekday, in TIME_ZONE. */
+  weekday: Weekday
+  /** The first lesson's local "HH:MM" start time. */
+  time: string
+  /** The first lesson's local date, "YYYY-MM-DD". */
+  firstDate: string
+  /** The local date of the last possible lesson, or null: until cancelled. */
+  endDate: string | null
+}
+
+/**
+ * What a student sends to request a one-time lesson, or with `series` a
+ * weekly Lesson Series whose first lesson is at `start`.
+ */
 export interface CreateLessonRequestInput {
   tutorId: string
   offeringId: string
@@ -59,6 +79,12 @@ export interface CreateLessonRequestInput {
   /** ISO timestamp, on the 15-minute grid inside an Availability window. */
   start: string
   message?: string
+  /**
+   * Ask for a weekly Lesson Series ending on `endDate` (a local
+   * "YYYY-MM-DD" date, on or after the first lesson's), or with
+   * `endDate: null` until cancelled.
+   */
+  series?: { endDate: string | null }
 }
 
 /** A Lesson Request as either side sees it, with names resolved. */
@@ -67,6 +93,12 @@ export interface LessonRequestView extends LessonRequest {
   studentName: string
   subject: Subject
   level: Level
+  /**
+   * For a pending Lesson Series request: the starts of its dates that clash
+   * with the tutor's scheduled lessons, which approving would skip. Up to
+   * the end date, or the booking horizon for a series until cancelled.
+   */
+  clashingStarts?: string[]
 }
 
 /** What approving a Lesson Request created. */
@@ -75,6 +107,11 @@ export interface LessonRequestApproval {
   booking: Booking
   /** The Booking's scheduled lessons, in time order. */
   lessons: LessonView[]
+  /**
+   * For a Lesson Series: the starts skipped because they clashed with the
+   * tutor's lessons. Empty for a one-time lesson.
+   */
+  skippedStarts: string[]
 }
 
 export interface RequestableStartsQuery {
