@@ -6,8 +6,8 @@ import { routes } from '@/app/routes'
 import type { ThemeEnvironment } from '@/app/theme'
 import { createFakeClock } from '@/data-source/clock'
 import { createMockDataSource } from '@/data-source/mock/createMockDataSource'
-import { createMemoryPersistence } from '@/data-source/persistence'
-import type { Seed } from '@/data-source/seed'
+import { createMemoryPersistence, type Persistence } from '@/data-source/persistence'
+import type { SeedSource } from '@/data-source/seed'
 
 type ThemeStorage = ThemeEnvironment['storage']
 
@@ -53,20 +53,23 @@ function createFakeColourScheme(prefersDark: boolean) {
  * Renders the full app (router included) over an in-memory mock DataSource
  * and a fake clock, starting at `route`. Pass a small `seed` built with
  * `@/data-source/contract/fixtures`, or `createDemoSeed(now)` for the demo
- * data. Without one the app starts empty. The theme preference is kept in
- * `themeStorage` (pass the same one to simulate a reload), and the system
- * colour scheme starts as `prefersDark`.
+ * data. Without one the app starts empty. The demo data (including who is
+ * logged in) is kept in `persistence` and the theme preference in
+ * `themeStorage`: pass the same ones to simulate a reload. The system colour
+ * scheme starts as `prefersDark`.
  */
 export function renderApp({
   route = '/',
   now = '2026-03-02T09:00:00.000Z',
   seed,
+  persistence = createMemoryPersistence(),
   themeStorage = createMemoryThemeStorage(),
   prefersDark = false,
 }: {
   route?: string
   now?: string
-  seed?: Seed
+  seed?: SeedSource
+  persistence?: Persistence
   themeStorage?: ThemeStorage
   prefersDark?: boolean
 } = {}) {
@@ -76,7 +79,7 @@ export function renderApp({
 
   const clock = createFakeClock(now)
   const dataSource = createMockDataSource({
-    persistence: createMemoryPersistence(),
+    persistence,
     clock,
     seed,
   })
@@ -90,5 +93,14 @@ export function renderApp({
       theme={{ storage: themeStorage, matchMedia: colourScheme.matchMedia }}
     />,
   )
-  return { user, router, clock, dataSource, colourScheme, themeStorage, unmount }
+  return {
+    user,
+    router,
+    clock,
+    dataSource,
+    persistence,
+    colourScheme,
+    themeStorage,
+    unmount,
+  }
 }

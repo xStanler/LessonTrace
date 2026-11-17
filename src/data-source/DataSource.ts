@@ -1,7 +1,9 @@
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
+import type { Notification } from '@/domain/notifications'
+import type { ProfileCompleteness } from '@/domain/profileCompleteness'
 import type { TutorProfile } from '@/domain/profiles'
-import type { TutorSearchQuery, TutorSearchResult } from '@/domain/tutors'
+import type { TutorSearchQuery, TutorSearchResult, User } from '@/domain/tutors'
 
 /**
  * The single seam between the UI and LessonTrace's data and business rules
@@ -36,4 +38,40 @@ export interface DataSource {
    * 'outside-booking-window'.
    */
   getTutorCalendarWeek(query: CalendarWeekQuery): Promise<CalendarWeek>
+
+  // Session/accounts
+
+  /**
+   * The demo personas the "log in as…" picker offers (seeded Tutors and
+   * Students), in seed order.
+   */
+  listDemoUsers(): Promise<User[]>
+
+  /** The logged-in user, or null when nobody is logged in. */
+  getSessionUser(): Promise<User | null>
+
+  /** Logs in as a demo user, replacing any current session. */
+  logInAs(userId: string): Promise<User>
+
+  logOut(): Promise<void>
+
+  /**
+   * Restores the demo data to a freshly generated seed (dates relative to
+   * now) and logs out. Display preferences such as the theme are not demo
+   * data and stay as they are.
+   */
+  resetDemoData(): Promise<void>
+
+  // Notifications
+
+  /** The session user's notifications, newest first. */
+  listNotifications(): Promise<Notification[]>
+
+  /** Marks one of the session user's notifications as read. */
+  markNotificationRead(notificationId: string): Promise<void>
+
+  // Tutor profile management
+
+  /** Which items the session tutor's profile still misses. Tutors only. */
+  getProfileCompleteness(): Promise<ProfileCompleteness>
 }

@@ -3,8 +3,11 @@ import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { describeCalendarContract } from './calendar.contract'
 import { describeCatalogueContract } from './catalogue.contract'
 import { createSetUp } from './harness'
+import { describeNotificationsContract } from './notifications.contract'
+import { describeProfileCompletenessContract } from './profileCompleteness.contract'
 import { describeProfileContract } from './profile.contract'
 import { describeSearchContract } from './search.contract'
+import { describeSessionContract } from './session.contract'
 
 /**
  * The behaviour every DataSource implementation must have. The local mock runs
@@ -20,6 +23,9 @@ export function describeDataSourceContract(
   describe(`DataSource contract: ${implementationName}`, () => {
     describeCatalogueContract(setUp)
     describeSearchContract(setUp)
+    describeSessionContract(setUp)
+    describeNotificationsContract(setUp)
+    describeProfileCompletenessContract(setUp)
     describeProfileContract(setUp)
     describeCalendarContract(setUp)
   })

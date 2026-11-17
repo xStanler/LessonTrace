@@ -1,5 +1,6 @@
 import type { Seed, SeedCertificate, SeedTutorProfile } from '@/data-source/seed'
 import type { Lesson } from '@/domain/lessons'
+import type { Notification } from '@/domain/notifications'
 import type { Review } from '@/domain/profiles'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
@@ -125,6 +126,19 @@ export function lesson(
   }
 }
 
+export type NotificationFixture = Pick<Notification, 'id' | 'recipientId'> &
+  Partial<Notification>
+
+/** An unread welcome Notification unless the overrides say otherwise. */
+export function notification(overrides: NotificationFixture): Notification {
+  return {
+    type: 'welcome',
+    createdAt: '2026-03-01T09:00:00.000Z',
+    read: false,
+    ...overrides,
+  }
+}
+
 /** Combines fixture parts into a Seed. */
 export function seedWith({
   tutors = [],
@@ -132,12 +146,16 @@ export function seedWith({
   certificates = [],
   reviews = [],
   lessons = [],
+  notifications = [],
+  demoUserIds,
 }: {
   tutors?: ReturnType<typeof tutor>[]
   students?: User[]
   certificates?: SeedCertificate[]
   reviews?: Review[]
   lessons?: Lesson[]
+  notifications?: Notification[]
+  demoUserIds?: string[]
 }): Seed {
   return {
     users: [...tutors.map((each) => each.user), ...students],
@@ -145,5 +163,7 @@ export function seedWith({
     certificates,
     reviews,
     lessons,
+    notifications,
+    demoUserIds,
   }
 }

@@ -1,0 +1,16 @@
+/**
+ * What a Notification is about. Later slices add a type per event (new
+ * Lesson Request, approval, decline, Counter-proposal, cancellation…); the UI
+ * maps each type to a Polish message.
+ */
+export type NotificationType = 'welcome'
+
+/** An in-app notification for one user, created by the DataSource. */
+export interface Notification {
+  id: string
+  recipientId: string
+  type: NotificationType
+  /** ISO timestamp. */
+  createdAt: string
+  read: boolean
+}

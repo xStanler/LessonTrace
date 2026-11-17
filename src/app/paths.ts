@@ -1,10 +1,18 @@
-import type { TutorSearchQuery, TutorSort } from '@/domain/tutors'
+import type { TutorSearchQuery, TutorSort, User } from '@/domain/tutors'
 
 export const paths = {
   landing: '/',
   findTutor: '/korepetytorzy',
   tutorProfile: '/korepetytorzy/:tutorId',
+  logInAs: '/zaloguj',
+  tutorDashboard: '/panel/korepetytor',
+  studentDashboard: '/panel/uczen',
 } as const
+
+/** The dashboard a user lands on after logging in. */
+export function dashboardPathFor(user: User) {
+  return user.roles.includes('tutor') ? paths.tutorDashboard : paths.studentDashboard
+}
 
 export function tutorProfileUrl(tutorId: string) {
   return `${paths.findTutor}/${encodeURIComponent(tutorId)}`

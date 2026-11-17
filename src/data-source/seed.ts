@@ -1,4 +1,5 @@
 import type { Lesson } from '@/domain/lessons'
+import type { Notification } from '@/domain/notifications'
 import type { Certificate, Review } from '@/domain/profiles'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
@@ -29,6 +30,19 @@ export interface Seed {
   certificates?: SeedCertificate[]
   reviews?: Review[]
   lessons?: Lesson[]
+  notifications?: Notification[]
+  /**
+   * The demo personas the "log in as…" picker offers, in this order. Leave
+   * out to offer every user. Other users (e.g. the authors of seeded
+   * Reviews) stay in the data but aren't offered.
+   */
+  demoUserIds?: string[]
 }
+
+/**
+ * A Seed, or a way to build one for a given "now" (an ISO timestamp), so
+ * dates stay current when the demo data is reset later.
+ */
+export type SeedSource = Seed | ((nowIso: string) => Seed)
 
 export const emptySeed: Seed = { users: [], tutorProfiles: [] }

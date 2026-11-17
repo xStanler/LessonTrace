@@ -13,7 +13,8 @@ import { createLocalStoragePersistence } from '@/data-source/persistence'
 const dataSource = createMockDataSource({
   persistence: createLocalStoragePersistence('lessontrace-demo'),
   clock: systemClock,
-  seed: createDemoSeed(systemClock.now()),
+  // Built from the clock's now, at first load and on every reset.
+  seed: createDemoSeed,
 })
 const router = createBrowserRouter(routes)
 
