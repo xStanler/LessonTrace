@@ -1,3 +1,4 @@
+import type { LateCancellationRequest } from '@/domain/cancellation'
 import type { Booking, Lesson } from '@/domain/lessons'
 import type { Notification } from '@/domain/notifications'
 import { lessonPrice, type LessonRequest, type LessonRequestMessage } from '@/domain/requests'
@@ -9,8 +10,8 @@ import type { SeedTutorProfile } from './seed'
 /**
  * The demo Students' bookings in progress, so every flow is visible as soon
  * as the demo opens: a weekly Lesson Series, upcoming single lessons to join,
- * pending Lesson Requests, a Counter-proposal and Reschedule Proposals from
- * both sides, each with the Notification it would have sent. Dates are
+ * pending Lesson Requests, a Counter-proposal, Reschedule Proposals from
+ * both sides and a late-cancellation request, each with the Notification it would have sent. Dates are
  * relative to the clock's now; each time named here falls inside the
  * tutor's Availability.
  */
@@ -91,6 +92,19 @@ const COUNTERED = {
   },
 }
 
+/**
+ * A lesson tomorrow evening, so always less than 2 days away, whose student
+ * has asked the tutor for a Late Cancellation. Placed straight on the
+ * calendar rather than inside Availability, so it exists whatever today is;
+ * no other demo lesson of either side falls at that time.
+ */
+const LATE_CANCELLATION = {
+  pair: { tutor: 'anna-kowalska', student: 'aleksandra-mazur', offeringIndex: 0, levelId: 'liceum', length: 60 } satisfies Pair,
+  time: '19:00',
+  message: 'Przepraszam, rozchorowałam się i jutro nie dam rady.',
+  hoursAgo: 1,
+}
+
 const tutorId = (slug: string) => `tutor-${slug}`
 const studentId = (slug: string) => `student-${slug}`
 const idOf = (pair: Pair) => `${pair.student.split('-')[0] ?? pair.student}-${pair.tutor}`
@@ -116,6 +130,7 @@ export function demoBookings(
   bookings: Booking[]
   lessonRequests: LessonRequest[]
   rescheduleProposals: RescheduleProposal[]
+  lateCancellationRequests: LateCancellationRequest[]
   notifications: Notification[]
 } {
   const today = localDateOf(nowIso)
@@ -181,6 +196,7 @@ export function demoBookings(
   const bookings: Booking[] = []
   const lessonRequests: LessonRequest[] = []
   const rescheduleProposals: RescheduleProposal[] = []
+  const lateCancellationRequests: LateCancellationRequest[] = []
   const notifications: Notification[] = []
 
   // Julia's weekly Lesson Series with Anna, Wednesdays 17:00, started two
@@ -286,5 +302,41 @@ export function demoBookings(
     notify(countered.studentId, { type: 'counter-proposal-received', createdAt: sentAt, lessonRequestId: countered.id })
   }
 
-  return { lessons, bookings, lessonRequests, rescheduleProposals, notifications }
+  {
+    const { pair, time, message } = LATE_CANCELLATION
+    const start = localToInstant(addDays(today, 1), time)
+    const requestedAt = addMinutes(start, -10 * DAY)
+    const booked = request(`lesson-request-${idOf(pair)}-late`, pair, start, requestedAt, null, { status: 'approved' })
+    const bookingId = `booking-${idOf(pair)}-late`
+    const lessonId = `lesson-${idOf(pair)}-late`
+    lessonRequests.push(booked)
+    bookings.push({
+      id: bookingId,
+      kind: 'single',
+      tutorId: booked.tutorId,
+      studentId: booked.studentId,
+      lessonRequestId: booked.id,
+      createdAt: addMinutes(requestedAt, 3 * HOUR),
+    })
+    lessons.push(lesson(lessonId, pair, start, bookingId))
+    const late: LateCancellationRequest = {
+      id: `late-cancellation-request-${idOf(pair)}`,
+      lessonId,
+      studentId: booked.studentId,
+      tutorId: booked.tutorId,
+      message,
+      messages: [],
+      status: 'pending',
+      createdAt: hoursAgo(LATE_CANCELLATION.hoursAgo),
+    }
+    lateCancellationRequests.push(late)
+    notify(late.tutorId, {
+      type: 'late-cancellation-requested',
+      createdAt: late.createdAt,
+      lessonId,
+      lateCancellationRequestId: late.id,
+    })
+  }
+
+  return { lessons, bookings, lessonRequests, rescheduleProposals, lateCancellationRequests, notifications }
 }

@@ -70,6 +70,9 @@ describe('demo walkthrough', () => {
     expect(within(incoming).getByRole('button', { name: 'Zaakceptuj' })).toBeInTheDocument()
     const series = screen.getByRole('region', { name: 'Cykle lekcji' })
     expect(await within(series).findByText('Julia Zielińska')).toBeInTheDocument()
+    const lateCancellations = screen.getByRole('region', { name: 'Prośby o odwołanie lekcji' })
+    const late = await itemWith(lateCancellations, 'Aleksandra Mazur')
+    expect(within(late).getByRole('button', { name: 'Zgódź się na odwołanie' })).toBeInTheDocument()
 
     await switchUserTo(user, 'Anna Kowalska', 'Michał Lewandowski')
     const proposals = await screen.findByRole('region', { name: 'Propozycje zmiany terminu' })
