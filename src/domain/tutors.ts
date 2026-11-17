@@ -41,7 +41,7 @@ export interface AvailabilityWindow {
   end: string
 }
 
-export type TutorSort = 'price-asc' | 'price-desc'
+export type TutorSort = 'price-asc' | 'price-desc' | 'rating-desc'
 
 export interface TutorSearchQuery {
   subjectId?: string
@@ -67,4 +67,7 @@ export interface TutorSearchResult {
    * Subject or Level open, or several matching Offerings differ in rate.
    */
   hourlyRateIsFrom: boolean
+  /** Average Review stars, or null without Reviews. */
+  rating: number | null
+  reviewCount: number
 }
