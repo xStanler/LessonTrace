@@ -4,6 +4,7 @@
  */
 export type DomainErrorCode =
   | 'not-found'
+  | 'not-logged-in'
   | 'not-allowed-for-role'
   | 'slot-unavailable'
   | 'outside-booking-window'

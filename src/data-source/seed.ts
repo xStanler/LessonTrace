@@ -1,3 +1,4 @@
+import type { Notification } from '@/domain/notifications'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /** A tutor's own data, keyed by the tutor's user id. */
@@ -19,6 +20,13 @@ export interface SeedTutorProfile {
 export interface Seed {
   users: User[]
   tutorProfiles: SeedTutorProfile[]
+  notifications?: Notification[]
 }
+
+/**
+ * A Seed, or a way to build one for a given "now" (an ISO timestamp), so
+ * dates stay current when the demo data is reset later.
+ */
+export type SeedSource = Seed | ((nowIso: string) => Seed)
 
 export const emptySeed: Seed = { users: [], tutorProfiles: [] }

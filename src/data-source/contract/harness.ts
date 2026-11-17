@@ -1,13 +1,13 @@
 import { createFakeClock } from '@/data-source/clock'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
 import { createMemoryPersistence } from '@/data-source/persistence'
-import type { Seed } from '@/data-source/seed'
+import type { SeedSource } from '@/data-source/seed'
 
 export const DEFAULT_CONTRACT_NOW = '2026-03-02T09:00:00.000Z'
 
 export interface ContractSetUpOptions {
   /** Small explicit fixtures (see fixtures.ts), never the demo seed. */
-  seed?: Seed
+  seed?: SeedSource
   now?: string
 }
 
@@ -20,7 +20,9 @@ export function createSetUp(createDataSource: DataSourceFactory) {
     const clock = createFakeClock(now)
     const persistence = createMemoryPersistence()
     const dataSource = createDataSource({ persistence, clock, seed })
-    return { dataSource, clock, persistence }
+    /** A fresh DataSource over the same persistence, like a page reload. */
+    const reload = () => createDataSource({ persistence, clock, seed })
+    return { dataSource, clock, persistence, reload }
   }
 }
 

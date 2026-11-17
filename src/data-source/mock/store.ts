@@ -1,14 +1,24 @@
+import type { Clock } from '@/data-source/clock'
 import type { Persistence } from '@/data-source/persistence'
-import { emptySeed, type Seed, type SeedTutorProfile } from '@/data-source/seed'
+import {
+  emptySeed,
+  type Seed,
+  type SeedSource,
+  type SeedTutorProfile,
+} from '@/data-source/seed'
+import type { Notification } from '@/domain/notifications'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 2
+const STATE_VERSION = 3
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
   version: typeof STATE_VERSION
   users: User[]
   tutorProfiles: SeedTutorProfile[]
+  notifications: Notification[]
+  /** Who is logged in, or null. Kept with the data, so a reload keeps it. */
+  sessionUserId: string | null
 }
 
 function stateFromSeed(seed: Seed): MockState {
@@ -17,6 +27,8 @@ function stateFromSeed(seed: Seed): MockState {
     version: STATE_VERSION,
     users: copy.users,
     tutorProfiles: copy.tutorProfiles,
+    notifications: copy.notifications ?? [],
+    sessionUserId: null,
   }
 }
 
@@ -36,14 +48,20 @@ function isMockState(value: unknown): value is MockState {
 export interface MockStore {
   read(): MockState
   update(change: (state: MockState) => MockState): MockState
+  /** Throws everything away and starts again from a freshly built seed. */
+  reset(): void
 }
 
 export function createMockStore(
   persistence: Persistence,
-  seed: Seed = emptySeed,
+  clock: Clock,
+  seed: SeedSource = emptySeed,
 ): MockStore {
+  const freshState = () =>
+    stateFromSeed(typeof seed === 'function' ? seed(clock.now()) : seed)
+
   const loaded = persistence.load()
-  let state = isMockState(loaded) ? loaded : stateFromSeed(seed)
+  let state = isMockState(loaded) ? loaded : freshState()
   if (!isMockState(loaded)) persistence.save(state)
   return {
     read: () => state,
@@ -51,6 +69,10 @@ export function createMockStore(
       state = change(state)
       persistence.save(state)
       return state
+    },
+    reset: () => {
+      state = freshState()
+      persistence.save(state)
     },
   }
 }

@@ -1,4 +1,5 @@
 import type { AvailabilityWindow, LessonLength, Offering, User, Weekday } from '@/domain/tutors'
+import { DEMO_STUDENTS, demoWelcomeNotifications } from './demoStudents'
 import { initialsAvatar } from './initialsAvatar'
 import type { Seed, SeedTutorProfile } from './seed'
 
@@ -203,15 +204,15 @@ function demoTutor(tutor: DemoTutor): { user: User; profile: SeedTutorProfile } 
 
 /**
  * The demo data the app starts with (spec "Seed data"). Dates are built
- * relative to `_nowIso` (the clock's now) so the demo always looks current.
- * For now it seeds only tutors, so it is not read yet; later slices add
- * students, lessons and requests.
+ * relative to `nowIso` (the clock's now) so the demo always looks current;
+ * "reset demo data" calls it again.
  */
-// eslint-disable-next-line @typescript-eslint/no-unused-vars -- read once later slices seed lessons and requests
-export function createDemoSeed(_nowIso: string): Seed {
+export function createDemoSeed(nowIso: string): Seed {
   const tutors = DEMO_TUTORS.map(demoTutor)
+  const users = [...tutors.map((each) => each.user), ...DEMO_STUDENTS]
   return {
-    users: tutors.map((each) => each.user),
+    users,
     tutorProfiles: tutors.map((each) => each.profile),
+    notifications: demoWelcomeNotifications(users, nowIso),
   }
 }

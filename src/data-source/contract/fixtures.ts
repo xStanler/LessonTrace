@@ -1,4 +1,5 @@
 import type { Seed, SeedTutorProfile } from '@/data-source/seed'
+import type { Notification } from '@/domain/notifications'
 import type { AvailabilityWindow, Offering, User } from '@/domain/tutors'
 
 /**
@@ -69,14 +70,49 @@ export function tutor({
   }
 }
 
+export interface StudentFixture {
+  id: string
+  name?: string
+  photoUrl?: string | null
+  recordingConsent?: boolean
+}
+
+/** A demo Student. */
+export function student({
+  id,
+  name = id,
+  photoUrl = PLACEHOLDER_PHOTO,
+  recordingConsent = true,
+}: StudentFixture): User {
+  return { id, name, photoUrl, roles: ['student'], recordingConsent }
+}
+
+export type NotificationFixture = Pick<Notification, 'id' | 'recipientId'> &
+  Partial<Notification>
+
+/** An unread welcome Notification unless the overrides say otherwise. */
+export function notification(overrides: NotificationFixture): Notification {
+  return {
+    type: 'welcome',
+    createdAt: '2026-03-01T09:00:00.000Z',
+    read: false,
+    ...overrides,
+  }
+}
+
 /** Combines fixture parts into a Seed. */
 export function seedWith({
   tutors = [],
+  students = [],
+  notifications = [],
 }: {
   tutors?: ReturnType<typeof tutor>[]
+  students?: User[]
+  notifications?: Notification[]
 }): Seed {
   return {
-    users: tutors.map((each) => each.user),
+    users: [...tutors.map((each) => each.user), ...students],
     tutorProfiles: tutors.map((each) => each.profile),
+    notifications,
   }
 }
