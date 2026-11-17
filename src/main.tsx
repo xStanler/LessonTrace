@@ -1,10 +1,24 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createBrowserRouter } from 'react-router'
 import './index.css'
-import App from './App.tsx'
+import { App } from '@/app/App'
+import { routes } from '@/app/routes'
+import { systemClock } from '@/data-source/clock'
+import { createMockDataSource } from '@/data-source/mock/createMockDataSource'
+import { createLocalStoragePersistence } from '@/data-source/persistence'
 
-createRoot(document.getElementById('root')!).render(
+const dataSource = createMockDataSource({
+  persistence: createLocalStoragePersistence('lessontrace-demo'),
+  clock: systemClock,
+})
+const router = createBrowserRouter(routes)
+
+const root = document.getElementById('root')
+if (root === null) throw new Error('Missing #root element')
+
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <App router={router} dataSource={dataSource} />
   </StrictMode>,
 )

@@ -1,0 +1,15 @@
+import type { RouteObject } from 'react-router'
+import { FindTutorPage } from '@/pages/FindTutorPage'
+import { LandingPage } from '@/pages/LandingPage'
+import { Layout } from './Layout'
+import { paths } from './paths'
+
+export const routes: RouteObject[] = [
+  {
+    element: <Layout />,
+    children: [
+      { path: paths.landing, element: <LandingPage /> },
+      { path: paths.findTutor, element: <FindTutorPage /> },
+    ],
+  },
+]
