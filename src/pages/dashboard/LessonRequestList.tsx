@@ -5,6 +5,7 @@ import { domainErrorMessages } from '@/app/domainErrorMessages'
 import { formatDateTime, formatLessonTime, formatPrice } from '@/app/format'
 import { tutorProfileUrl } from '@/app/paths'
 import { RecordingWarning } from '@/components/RecordingWarning'
+import { SeriesRequestDetails } from './SeriesRequestDetails'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { isDomainError } from '@/domain/errors'
@@ -87,8 +88,9 @@ function RequestItem({
       </div>
       <p className="mt-1 text-sm">{`${request.subject.name} · ${request.level.name}`}</p>
       <p className="text-sm">{formatLessonTime(request.start, request.length)}</p>
+      <SeriesRequestDetails request={request} side={side} />
       <p className="text-sm text-muted-foreground">
-        {`${String(request.length)} min · ${formatPrice(request.price)}`}
+        {`${String(request.length)} min · ${formatPrice(request.price)}${request.series === undefined ? '' : ' za lekcję'}`}
       </p>
       <Messages request={request} side={side} />
       {request.status === 'pending' && !request.recorded && <RecordingWarning className="mt-2" />}
@@ -205,7 +207,9 @@ function TutorAnswer({
               void answer(() => dataSource.approveLessonRequest(request.id))
             }}
           >
-            Zaakceptuj
+            {(request.clashingStarts ?? []).length > 0
+              ? 'Zaakceptuj bez kolidujących terminów'
+              : 'Zaakceptuj'}
           </Button>
           <Button
             size="sm"

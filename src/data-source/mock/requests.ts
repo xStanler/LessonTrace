@@ -12,13 +12,18 @@ import {
 } from '@/domain/requests'
 import { requireRole, requireSessionUser } from './actor'
 import { bookingWeek } from './bookingWindow'
-import { bookLessonSeries, clashingStartsOf, seriesPatternOf } from './lessonSeries'
+import {
+  bookLessonSeries,
+  clashingStartsOf,
+  requestedStartsOf,
+  seriesPatternOf,
+} from './lessonSeries'
 import { lessonViewOf } from './lessons'
 import { namesOf } from './names'
 import { bothConsent } from './recording'
 import { withNotification } from './notifications'
 import { nextId } from './sequentialId'
-import { overlapsScheduledLesson, slotProblem } from './slotValidity'
+import { lessonTimesOverlap, overlapsScheduledLesson, slotProblem } from './slotValidity'
 import type { MockState, MockStore } from './store'
 
 const HOUR = 60
@@ -217,6 +222,31 @@ function bookSingleLesson(state: MockState, now: string, request: LessonRequest)
 }
 
 /**
+ * The other pending requests to the same tutor that lose to `approved` now
+ * that it has taken `taken`. A one-time request loses when its lesson
+ * overlaps a taken lesson; a series request when its first lesson does, or,
+ * when a series was approved, when any of its dates does (a single taken
+ * date later on is only a clash its approval would skip).
+ */
+function competingRequests(
+  state: MockState,
+  now: string,
+  approved: LessonRequest,
+  taken: Lesson[],
+): LessonRequest[] {
+  const overlapsTaken = (start: string, length: number) =>
+    taken.some((lesson) => lessonTimesOverlap(lesson, { start, length }))
+  return state.lessonRequests.filter((each) => {
+    if (each.id === approved.id || each.tutorId !== approved.tutorId || each.status !== 'pending') {
+      return false
+    }
+    const starts =
+      approved.series === undefined ? [each.start] : requestedStartsOf(each, now)
+    return starts.some((start) => overlapsTaken(start, each.length))
+  })
+}
+
+/**
  * Approves one of the session tutor's Lesson Requests: it becomes `approved`
  * and its Booking is created, a single lesson or a Lesson Series with its
  * clashing dates skipped.
@@ -234,20 +264,36 @@ export function approveLessonRequest(
       : bookLessonSeries(state, now, request)
 
   const approved: LessonRequest = { ...request, status: 'approved' }
+  const competing = competingRequests(booked.state, now, approved, booked.lessons)
+  const competingIds = new Set(competing.map((each) => each.id))
+  const withApproval = withNotification(
+    {
+      ...booked.state,
+      lessonRequests: booked.state.lessonRequests.map((each) =>
+        each.id === request.id
+          ? approved
+          : competingIds.has(each.id)
+            ? { ...each, status: 'declined' as const }
+            : each,
+      ),
+    },
+    {
+      recipientId: request.studentId,
+      type: 'lesson-request-approved',
+      createdAt: now,
+      lessonRequestId: request.id,
+    },
+  )
   const updated = store.update(() =>
-    withNotification(
-      {
-        ...booked.state,
-        lessonRequests: booked.state.lessonRequests.map((each) =>
-          each.id === request.id ? approved : each,
-        ),
-      },
-      {
-        recipientId: request.studentId,
-        type: 'lesson-request-approved',
-        createdAt: now,
-        lessonRequestId: request.id,
-      },
+    competing.reduce(
+      (current, each) =>
+        withNotification(current, {
+          recipientId: each.studentId,
+          type: 'lesson-request-auto-declined',
+          createdAt: now,
+          lessonRequestId: each.id,
+        }),
+      withApproval,
     ),
   )
   return {

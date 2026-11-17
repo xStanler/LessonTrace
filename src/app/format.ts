@@ -104,6 +104,33 @@ export function formatDateTime(iso: string): string {
   return dateTimeFormat.format(new Date(iso))
 }
 
+const weekdayFormat = new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, weekday: 'long' })
+
+/** "Co tydzień: poniedziałek, 17:00–18:00" for a series starting at `firstStartIso`. */
+export function formatSeriesWeekly(firstStartIso: string, length: number): string {
+  const end = new Date(new Date(firstStartIso).getTime() + length * 60_000).toISOString()
+  return `Co tydzień: ${weekdayFormat.format(new Date(firstStartIso))}, ${formatTimeRange(firstStartIso, end)}`
+}
+
+/**
+ * "Co tydzień: poniedziałek, 17:00–18:00" for a series whose first lesson is
+ * on the local date `firstDate` at the local "HH:MM" `time`.
+ */
+export function formatSeriesPattern(firstDate: string, time: string, length: number): string {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number)
+  const endMinutes = (hours * 60 + minutes + length) % (24 * 60)
+  const end = `${String(Math.floor(endMinutes / 60)).padStart(2, '0')}:${String(endMinutes % 60).padStart(2, '0')}`
+  return `Co tydzień: ${weekdayFormat.format(middayOf(firstDate))}, ${time}–${end}`
+}
+
+/** "Od 9 marca 2026 do 30 marca 2026", or "Od 9 marca 2026 do odwołania". */
+export function formatSeriesRange(firstDate: string, endDate: string | null): string {
+  const from = `Od ${formatDate(middayOf(firstDate).toISOString())}`
+  return endDate === null
+    ? `${from} do odwołania`
+    : `${from} do ${formatDate(middayOf(endDate).toISOString())}`
+}
+
 /** "180 zł", "67,50 zł" */
 export function formatPrice(pln: number): string {
   return `${pln.toLocaleString('pl-PL', {

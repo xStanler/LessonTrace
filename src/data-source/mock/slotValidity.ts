@@ -48,6 +48,14 @@ export function slotProblem(
   return overlapsScheduledLesson(state, tutorId, start, length) ? 'slot-unavailable' : null
 }
 
+/** Whether two lessons, each a start (ISO) and a length in minutes, overlap. */
+export function lessonTimesOverlap(
+  a: { start: string; length: number },
+  b: { start: string; length: number },
+): boolean {
+  return a.start < addMinutes(b.start, b.length) && b.start < addMinutes(a.start, a.length)
+}
+
 /**
  * Whether a lesson of `length` minutes at `start` would overlap one of the
  * tutor's lessons that still occupy their time.

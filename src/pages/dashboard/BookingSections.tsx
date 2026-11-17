@@ -3,11 +3,13 @@ import { Link } from 'react-router'
 import { paths } from '@/app/paths'
 import { useLessonRequests } from '@/app/useLessonRequests'
 import { useLessons } from '@/app/useLessons'
+import { useLessonSeries } from '@/app/useLessonSeries'
 import { DashboardSection } from '@/components/DashboardSection'
 import type { LessonView } from '@/domain/lessons'
 import type { User } from '@/domain/tutors'
 import { LessonList } from './LessonList'
 import { LessonRequestList } from './LessonRequestList'
+import { LessonSeriesList } from './LessonSeriesList'
 
 function upcoming(lessons: LessonView[] | null): LessonView[] | null {
   return lessons?.filter((each) => each.status === 'scheduled') ?? null
@@ -31,6 +33,7 @@ export function TutorBookingSections({ user }: { user: User }) {
   const [version, setVersion] = useState(0)
   const requests = useLessonRequests(user.id, version)
   const lessons = useLessons(user.id, version)
+  const series = useLessonSeries(user.id, version)
   const pending =
     requests?.filter((each) => each.tutorId === user.id && each.status === 'pending') ?? null
 
@@ -53,6 +56,9 @@ export function TutorBookingSections({ user }: { user: User }) {
           empty="Nie masz jeszcze zaplanowanych lekcji."
         />
       </DashboardSection>
+      <DashboardSection title="Cykle lekcji">
+        <LessonSeriesList series={series} side="tutor" empty="Nie masz jeszcze cykli lekcji." />
+      </DashboardSection>
       <DashboardSection title="Minione lekcje">
         <LessonList lessons={past(lessons)} side="tutor" empty="Nie masz jeszcze minionych lekcji." />
       </DashboardSection>
@@ -67,6 +73,7 @@ export function TutorBookingSections({ user }: { user: User }) {
 export function StudentBookingSections({ user }: { user: User }) {
   const requests = useLessonRequests(user.id)
   const lessons = useLessons(user.id)
+  const series = useLessonSeries(user.id)
   const sent = requests?.filter((each) => each.studentId === user.id) ?? null
 
   return (
@@ -89,6 +96,13 @@ export function StudentBookingSections({ user }: { user: User }) {
           requests={sent}
           side="student"
           empty="Nie masz jeszcze żadnych próśb o lekcje."
+        />
+      </DashboardSection>
+      <DashboardSection title="Twoje cykle lekcji">
+        <LessonSeriesList
+          series={series}
+          side="student"
+          empty="Nie masz jeszcze cykli lekcji. Cotygodniowy cykl zarezerwujesz na profilu korepetytora."
         />
       </DashboardSection>
       <DashboardSection title="Minione lekcje">
