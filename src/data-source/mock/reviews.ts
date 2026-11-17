@@ -1,6 +1,6 @@
 import { DomainError } from '@/domain/errors'
 import type { Booking, Lesson, LessonSeriesBooking } from '@/domain/lessons'
-import type { Review, ReviewEligibility, ReviewInput } from '@/domain/profiles'
+import type { OwnReview, Review, ReviewEligibility, ReviewInput } from '@/domain/profiles'
 import { requireRole } from './actor'
 import { lessonStatusAt } from './lessons'
 import { nextId } from './sequentialId'
@@ -117,4 +117,16 @@ export function saveReview(
     reviews: [...current.reviews.filter((each) => each.id !== saved.id), saved],
   }))
   return saved
+}
+
+/** The session student's own Reviews with the tutors' names, latest edit first. */
+export function listOwnReviews(state: MockState): OwnReview[] {
+  const student = requireRole(state, 'student')
+  return state.reviews
+    .filter((each) => each.studentId === student.id)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+    .map((each) => ({
+      ...each,
+      tutorName: state.users.find((user) => user.id === each.tutorId)?.name ?? '',
+    }))
 }

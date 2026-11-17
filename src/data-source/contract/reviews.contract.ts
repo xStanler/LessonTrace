@@ -260,6 +260,36 @@ export function describeReviewsContract(setUp: ContractSetUp) {
     })
   })
 
+  describe('Reviews: the student’s own Reviews', () => {
+    it('lists the session student’s Reviews with the tutor’s name, latest edit first, and nobody else’s', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          ...parts,
+          reviews: [
+            review({ id: 'older', tutorId: 'tutor-anna', studentId: 'student-julia', stars: 4, text: 'Cierpliwa.', updatedAt: '2026-02-10T12:00:00.000Z' }),
+            review({ id: 'newer', tutorId: 'tutor-other', studentId: 'student-julia', stars: 2, updatedAt: '2026-02-20T12:00:00.000Z' }),
+            review({ id: 'kacpers', tutorId: 'tutor-anna', studentId: 'student-kacper', stars: 5 }),
+          ],
+        }),
+      })
+      await dataSource.logInAs('student-julia')
+
+      const own = await dataSource.listOwnReviews()
+
+      expect(own.map((each) => [each.id, each.tutorName, each.stars, each.text])).toEqual([
+        ['newer', 'tutor-other', 2, null],
+        ['older', 'Anna Kowalska', 4, 'Cierpliwa.'],
+      ])
+    })
+
+    it('is for students only', async () => {
+      const { dataSource } = setUp({ seed: seedWith(parts) })
+      await expect(dataSource.listOwnReviews()).rejects.toMatchObject({ code: 'not-logged-in' })
+      await dataSource.logInAs('tutor-anna')
+      await expect(dataSource.listOwnReviews()).rejects.toMatchObject({ code: 'not-allowed-for-role' })
+    })
+  })
+
   describe('Reviews: Rating', () => {
     it('Rating is recalculated as the average stars, on the Tutor Profile and in search', async () => {
       const { dataSource } = setUp({

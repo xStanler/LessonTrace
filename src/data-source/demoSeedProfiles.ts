@@ -70,10 +70,12 @@ const REVIEWS: Record<string, [string, number, string | null, number][]> = {
     ['bartek-kaczmarek', 3, 'Merytorycznie super, organizacyjnie gorzej.', 45],
   ],
   'magdalena-kaminska': [
+    ['julia-zielinska', 5, 'Rozprawka przestała mnie stresować, wiem, jak ułożyć argumenty.', 5],
     ['zosia-sikora', 5, 'Rozprawki w końcu mają sens. Dziękuję!', 10],
     ['hania-baran', 5, null, 33],
   ],
   'michal-lewandowski': [
+    ['aleksandra-mazur', 4, 'Dużo doświadczeń na ekranie, łatwiej zapamiętać reakcje.', 4],
     ['kuba-lis', 4, 'Chemia organiczna zrozumiała po trzech lekcjach.', 18],
     ['igor-pawlak', 4, null, 50],
   ],

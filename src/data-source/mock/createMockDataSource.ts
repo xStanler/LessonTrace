@@ -39,7 +39,7 @@ import {
   listRescheduleProposals,
   proposeReschedule,
 } from './reschedule'
-import { getReviewEligibility, saveReview } from './reviews'
+import { getReviewEligibility, listOwnReviews, saveReview } from './reviews'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
@@ -191,6 +191,7 @@ export const createMockDataSource: DataSourceFactory = ({
     getReviewEligibility: (tutorId) =>
       run(() => getReviewEligibility(store.read(), clock.now(), tutorId)),
     saveReview: (tutorId, input) => run(() => saveReview(store, clock.now(), tutorId, input)),
+    listOwnReviews: () => run(() => listOwnReviews(store.read())),
   }
   return dataSource
 }

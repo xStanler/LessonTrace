@@ -73,6 +73,27 @@ describe('Reviews', () => {
     expect(within(form).queryByRole('button', { name: 'Wystaw opinię' })).not.toBeInTheDocument()
   })
 
+  it('the Student Dashboard lists the student’s Reviews, each linking to the Tutor Profile', async () => {
+    const { user } = renderApp({ seed, route: '/zaloguj' })
+    await user.click(await screen.findByRole('button', { name: 'Ola Wróbel' }))
+
+    const reviews = await screen.findByRole('region', { name: 'Twoje opinie' })
+    const written = await within(reviews).findByRole('listitem')
+    expect(within(written).getByRole('img', { name: '2 na 5 gwiazdek' })).toBeInTheDocument()
+    expect(within(written).getByText('Nie dla mnie.')).toBeInTheDocument()
+    await user.click(within(written).getByRole('link', { name: 'Anna Kowalska' }))
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Anna Kowalska' })).toBeInTheDocument()
+  })
+
+  it('a student without Reviews is told where to write one', async () => {
+    const { user } = renderApp({ seed, route: '/zaloguj' })
+    await user.click(await screen.findByRole('button', { name: 'Julia Zielińska' }))
+
+    const reviews = await screen.findByRole('region', { name: 'Twoje opinie' })
+    expect(await within(reviews).findByText(/Nie masz jeszcze opinii/)).toBeInTheDocument()
+  })
+
   it('visitors and tutors see no Review form, and tutors can’t reply', async () => {
     renderApp({ seed, route: PROFILE })
     expect(await screen.findByRole('region', { name: 'Opinie' })).toBeInTheDocument()
