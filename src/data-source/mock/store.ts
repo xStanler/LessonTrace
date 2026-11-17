@@ -17,7 +17,7 @@ import type { LessonRequest } from '@/domain/requests'
 import type { RescheduleProposal } from '@/domain/reschedule'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 9
+const STATE_VERSION = 10
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {

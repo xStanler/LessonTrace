@@ -12,11 +12,16 @@ import { getTutorProfile } from './profile'
 import { getProfileCompleteness } from './profileCompleteness'
 import { wouldLessonsBeRecorded } from './recording'
 import {
+  acceptCounterProposal,
   approveLessonRequest,
   createLessonRequest,
+  declineCounterProposal,
   declineLessonRequest,
+  expireLessonRequests,
   getRequestableStarts,
   listLessonRequests,
+  sendCounterProposal,
+  withdrawLessonRequest,
 } from './requests'
 import {
   acceptRescheduleProposal,
@@ -55,13 +60,14 @@ export const createMockDataSource: DataSourceFactory = ({
   const store = createMockStore(persistence, clock, seed)
 
   /**
-   * Brings time-based data up to the clock before any rule runs: series
-   * until cancelled gain the lessons that have come within the horizon.
+   * Brings time-based data up to the clock before any rule runs: Lesson
+   * Requests past their expiry expire, and series until cancelled gain the
+   * lessons that have come within the horizon.
    */
   function catchUpWithClock() {
     const state = store.read()
-    const toppedUp = topUpLessonSeries(state, clock.now())
-    if (toppedUp !== state) store.update(() => toppedUp)
+    const caughtUp = topUpLessonSeries(expireLessonRequests(state, clock.now()), clock.now())
+    if (caughtUp !== state) store.update(() => caughtUp)
   }
 
   /** Runs a rule, turning a thrown DomainError into a rejected Promise. */
@@ -124,10 +130,18 @@ export const createMockDataSource: DataSourceFactory = ({
     createLessonRequest: (input) =>
       run(() => createLessonRequest(store, clock.now(), input)),
     listLessonRequests: () => run(() => listLessonRequests(store.read(), clock.now())),
+    withdrawLessonRequest: (requestId) =>
+      run(() => withdrawLessonRequest(store, clock.now(), requestId)),
     approveLessonRequest: (requestId) =>
       run(() => approveLessonRequest(store, clock.now(), requestId)),
     declineLessonRequest: (requestId, message) =>
       run(() => declineLessonRequest(store, clock.now(), requestId, message)),
+    sendCounterProposal: (requestId, input) =>
+      run(() => sendCounterProposal(store, clock.now(), requestId, input)),
+    acceptCounterProposal: (requestId) =>
+      run(() => acceptCounterProposal(store, clock.now(), requestId)),
+    declineCounterProposal: (requestId) =>
+      run(() => declineCounterProposal(store, clock.now(), requestId)),
 
     listLessons: () => run(() => listLessons(store.read(), clock.now())),
     listLessonSeries: () => run(() => listLessonSeries(store.read(), clock.now())),

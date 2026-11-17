@@ -81,8 +81,15 @@ export function TutorBookingSections({ user }: { user: User }) {
   const refresh = () => {
     setVersion((each) => each + 1)
   }
+  // Open requests: those to answer and Counter-proposals awaiting the student.
   const pending =
-    requests?.filter((each) => each.tutorId === user.id && each.status === 'pending') ?? null
+    requests?.filter(
+      (each) =>
+        each.tutorId === user.id &&
+        (each.status === 'pending' ||
+          each.status === 'countered' ||
+          each.status === 'counter-declined'),
+    ) ?? null
 
   return (
     <>
@@ -161,6 +168,7 @@ export function StudentBookingSections({ user }: { user: User }) {
           requests={sent}
           side="student"
           empty="Nie masz jeszcze żadnych próśb o lekcje."
+          onAnswered={refresh}
         />
       </DashboardSection>
       <DashboardSection title="Propozycje zmiany terminu">
