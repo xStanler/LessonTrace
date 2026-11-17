@@ -4,6 +4,7 @@ import { createBrowserRouter } from 'react-router'
 import './index.css'
 import { App } from '@/app/App'
 import { routes } from '@/app/routes'
+import { createBrowserThemeEnvironment } from '@/app/theme'
 import { systemClock } from '@/data-source/clock'
 import { createDemoSeed } from '@/data-source/demoSeed'
 import { createMockDataSource } from '@/data-source/mock/createMockDataSource'
@@ -21,6 +22,10 @@ if (root === null) throw new Error('Missing #root element')
 
 createRoot(root).render(
   <StrictMode>
-    <App router={router} dataSource={dataSource} />
+    <App
+      router={router}
+      dataSource={dataSource}
+      theme={createBrowserThemeEnvironment()}
+    />
   </StrictMode>,
 )

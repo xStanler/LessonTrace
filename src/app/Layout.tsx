@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router'
 import { paths } from './paths'
+import { ThemeSwitch } from './ThemeSwitch'
 
 export function Layout() {
   return (
@@ -10,14 +11,17 @@ export function Layout() {
             <img src="/favicon.svg" alt="" className="size-7" />
             LessonTrace
           </Link>
-          <nav>
-            <Link
-              to={paths.findTutor}
-              className="text-sm text-muted-foreground hover:text-foreground"
-            >
-              Znajdź korepetytora
-            </Link>
-          </nav>
+          <div className="flex items-center gap-4">
+            <nav>
+              <Link
+                to={paths.findTutor}
+                className="text-sm text-muted-foreground hover:text-foreground"
+              >
+                Znajdź korepetytora
+              </Link>
+            </nav>
+            <ThemeSwitch />
+          </div>
         </div>
       </header>
       <main className="flex-1">
