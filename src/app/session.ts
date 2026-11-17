@@ -1,4 +1,5 @@
 import { createContext, use } from 'react'
+import type { SignUpInput } from '@/domain/accounts'
 import type { User } from '@/domain/tutors'
 
 /**
@@ -10,6 +11,10 @@ export interface SessionState {
   user: User | null | undefined
   logInAs: (userId: string) => Promise<User>
   logOut: () => Promise<void>
+  /** Mock sign-up; the new user is logged in. */
+  signUp: (input: SignUpInput) => Promise<User>
+  /** Re-reads the session user after their details changed (photo, consent). */
+  refreshUser: () => Promise<void>
   /** Restores the demo data and logs out. The theme is left alone. */
   resetDemoData: () => Promise<void>
   /** Changes on every reset, so pages can re-read their data. */

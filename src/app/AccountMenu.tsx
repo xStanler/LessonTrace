@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, Users } from 'lucide-react'
+import { LayoutDashboard, LogOut, Settings, Users } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { UserAvatar } from '@/components/UserAvatar'
 import type { User } from '@/domain/tutors'
@@ -34,6 +34,10 @@ export function AccountMenu({ user }: { user: User }) {
             <Link to={dashboardPathFor(user)} onClick={close} className={itemClassName}>
               <LayoutDashboard className="size-4 text-muted-foreground" aria-hidden />
               Mój panel
+            </Link>
+            <Link to={paths.settings} onClick={close} className={itemClassName}>
+              <Settings className="size-4 text-muted-foreground" aria-hidden />
+              Ustawienia
             </Link>
             <Link to={paths.logInAs} onClick={close} className={itemClassName}>
               <Users className="size-4 text-muted-foreground" aria-hidden />

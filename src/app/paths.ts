@@ -7,6 +7,10 @@ export const paths = {
   logInAs: '/zaloguj',
   tutorDashboard: '/panel/korepetytor',
   studentDashboard: '/panel/uczen',
+  signUp: '/rejestracja',
+  settings: '/ustawienia',
+  /** The Tutor Dashboard's profile, Offerings, Certificates and Availability editor. */
+  tutorProfileEditor: '/panel/korepetytor/profil',
 } as const
 
 /** The dashboard a user lands on after logging in. */

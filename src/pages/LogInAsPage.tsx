@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
-import { dashboardPathFor } from '@/app/paths'
+import { dashboardPathFor, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { UserAvatar } from '@/components/UserAvatar'
 import type { Role, User } from '@/domain/tutors'
@@ -40,6 +40,12 @@ export function LogInAsPage() {
         To wersja demonstracyjna, więc nie ma haseł. Wybierz ucznia lub
         korepetytora i przełączaj się między nimi, żeby zobaczyć obie strony
         rezerwacji.
+      </p>
+      <p className="mt-2 text-sm">
+        Nie masz konta?{' '}
+        <Link to={paths.signUp} className="text-primary underline-offset-4 hover:underline">
+          Załóż konto
+        </Link>
       </p>
 
       {groups.map((group) => {

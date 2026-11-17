@@ -1,9 +1,24 @@
+import type { SignUpInput } from '@/domain/accounts'
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
 import type { Notification } from '@/domain/notifications'
 import type { ProfileCompleteness } from '@/domain/profileCompleteness'
 import type { TutorProfile } from '@/domain/profiles'
-import type { TutorSearchQuery, TutorSearchResult, User } from '@/domain/tutors'
+import type { Certificate } from '@/domain/profiles'
+import type {
+  AvailabilityWindowInput,
+  CertificateInput,
+  OfferingInput,
+  OwnTutorProfile,
+  TutorProfileDetailsInput,
+} from '@/domain/tutorProfileManagement'
+import type {
+  AvailabilityWindow,
+  Offering,
+  TutorSearchQuery,
+  TutorSearchResult,
+  User,
+} from '@/domain/tutors'
 
 /**
  * The single seam between the UI and LessonTrace's data and business rules
@@ -56,6 +71,19 @@ export interface DataSource {
   logOut(): Promise<void>
 
   /**
+   * Mock sign-up: creates a local user with one role and their Recording
+   * Consent, logs them in and offers them in the "log in as…" picker. A new
+   * Tutor starts with an empty profile. Rejects with 'name-required'.
+   */
+  signUp(input: SignUpInput): Promise<User>
+
+  /**
+   * Gives or withdraws the session user's Recording Consent, at any time.
+   * It never changes a lesson's price.
+   */
+  updateRecordingConsent(recordingConsent: boolean): Promise<User>
+
+  /**
    * Restores the demo data to a freshly generated seed (dates relative to
    * now) and logs out. Display preferences such as the theme are not demo
    * data and stay as they are.
@@ -74,4 +102,52 @@ export interface DataSource {
 
   /** Which items the session tutor's profile still misses. Tutors only. */
   getProfileCompleteness(): Promise<ProfileCompleteness>
+
+  /** The session tutor's own profile, as they edit it. Tutors only. */
+  getOwnTutorProfile(): Promise<OwnTutorProfile>
+
+  /**
+   * Sets the session tutor's photo and/or bio; fields left out stay. A photo
+   * too large to keep rejects with 'file-too-large'.
+   */
+  updateTutorProfileDetails(input: TutorProfileDetailsInput): Promise<OwnTutorProfile>
+
+  /**
+   * Adds an Offering to the session tutor's profile. Rejects with
+   * 'not-in-catalogue', 'offering-needs-level', 'offering-needs-length',
+   * 'invalid-lesson-length' or 'hourly-rate-not-positive'.
+   */
+  createOffering(input: OfferingInput): Promise<Offering>
+
+  /** Replaces one of the session tutor's Offerings, with the same rules. */
+  updateOffering(offeringId: string, input: OfferingInput): Promise<Offering>
+
+  deleteOffering(offeringId: string): Promise<void>
+
+  /**
+   * Adds a Certificate to the session tutor's profile. Rejects with
+   * 'certificate-needs-name', 'certificate-needs-issuer',
+   * 'invalid-certificate-year' (a whole year up to the current one) or
+   * 'file-too-large'.
+   */
+  createCertificate(input: CertificateInput): Promise<Certificate>
+
+  updateCertificate(certificateId: string, input: CertificateInput): Promise<Certificate>
+
+  deleteCertificate(certificateId: string): Promise<void>
+
+  /**
+   * Adds a weekly Availability window ("HH:MM", ending after it starts).
+   * Rejects with 'invalid-availability-window', or with
+   * 'availability-windows-overlap' when it overlaps another window that day
+   * (touching is fine).
+   */
+  createAvailabilityWindow(input: AvailabilityWindowInput): Promise<AvailabilityWindow>
+
+  updateAvailabilityWindow(
+    windowId: string,
+    input: AvailabilityWindowInput,
+  ): Promise<AvailabilityWindow>
+
+  deleteAvailabilityWindow(windowId: string): Promise<void>
 }

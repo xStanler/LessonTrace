@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
-import { tutorProfileUrl } from '@/app/paths'
+import { paths, tutorProfileUrl } from '@/app/paths'
 import { RequireRole } from '@/app/RequireRole'
 import { firstName } from '@/app/session'
 import { DashboardSection } from '@/components/DashboardSection'
+import { buttonVariants } from '@/components/ui/button'
 import type { ProfileCompleteness, ProfileItem } from '@/domain/profileCompleteness'
 import type { User } from '@/domain/tutors'
 
@@ -73,6 +74,14 @@ function ProfileStatus({ tutor }: { tutor: User }) {
             ))}
           </ul>
         </>
+      )}
+      {completeness && (
+        <Link
+          to={paths.tutorProfileEditor}
+          className={`${buttonVariants({ variant: completeness.missing.length === 0 ? 'outline' : 'default', size: 'sm' })} mt-3`}
+        >
+          {completeness.missing.length === 0 ? 'Edytuj profil' : 'Uzupełnij profil'}
+        </Link>
       )}
     </DashboardSection>
   )

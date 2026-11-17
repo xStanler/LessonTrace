@@ -1,5 +1,6 @@
 import type { DataSource } from '@/data-source/DataSource'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
+import { signUp, updateRecordingConsent } from './accounts'
 import { getTutorCalendarWeek } from './calendar'
 import { CATALOGUE } from './catalogue'
 import { listNotifications, markNotificationRead } from './notifications'
@@ -8,6 +9,19 @@ import { getProfileCompleteness } from './profileCompleteness'
 import { searchTutors } from './search'
 import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
 import { createMockStore } from './store'
+import {
+  createAvailabilityWindow,
+  createCertificate,
+  createOffering,
+  deleteAvailabilityWindow,
+  deleteCertificate,
+  deleteOffering,
+  getOwnTutorProfile,
+  updateAvailabilityWindow,
+  updateCertificate,
+  updateOffering,
+  updateTutorProfileDetails,
+} from './tutorProfile'
 
 /**
  * The local mock DataSource (ADR 0001): an in-memory store with pluggable
@@ -42,6 +56,9 @@ export const createMockDataSource: DataSourceFactory = ({
     logOut: () => run(() => {
       logOut(store)
     }),
+    signUp: (input) => run(() => signUp(store, clock.now(), input)),
+    updateRecordingConsent: (recordingConsent) =>
+      run(() => updateRecordingConsent(store, recordingConsent)),
     resetDemoData: () => run(() => {
       store.reset()
     }),
@@ -52,6 +69,25 @@ export const createMockDataSource: DataSourceFactory = ({
     }),
 
     getProfileCompleteness: () => run(() => getProfileCompleteness(store.read())),
+    getOwnTutorProfile: () => run(() => getOwnTutorProfile(store.read())),
+    updateTutorProfileDetails: (input) => run(() => updateTutorProfileDetails(store, input)),
+    createOffering: (input) => run(() => createOffering(store, input)),
+    updateOffering: (offeringId, input) => run(() => updateOffering(store, offeringId, input)),
+    deleteOffering: (offeringId) => run(() => {
+      deleteOffering(store, offeringId)
+    }),
+    createCertificate: (input) => run(() => createCertificate(store, clock.now(), input)),
+    updateCertificate: (certificateId, input) =>
+      run(() => updateCertificate(store, clock.now(), certificateId, input)),
+    deleteCertificate: (certificateId) => run(() => {
+      deleteCertificate(store, certificateId)
+    }),
+    createAvailabilityWindow: (input) => run(() => createAvailabilityWindow(store, input)),
+    updateAvailabilityWindow: (windowId, input) =>
+      run(() => updateAvailabilityWindow(store, windowId, input)),
+    deleteAvailabilityWindow: (windowId) => run(() => {
+      deleteAvailabilityWindow(store, windowId)
+    }),
   }
   return dataSource
 }
