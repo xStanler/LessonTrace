@@ -118,7 +118,10 @@ export function describeRequestsContract(setUp: ContractSetUp) {
           read: false,
         },
       ])
-      expect(await dataSource.listLessonRequests()).toEqual([created])
+      // The tutor sees the same request, with the tutor's own answers.
+      expect(await dataSource.listLessonRequests()).toEqual([
+        { ...created, actions: expect.objectContaining({ approve: true, withdraw: false }) as unknown },
+      ])
 
       await dataSource.logInAs('student-kacper')
       expect(await dataSource.listLessonRequests()).toEqual([])

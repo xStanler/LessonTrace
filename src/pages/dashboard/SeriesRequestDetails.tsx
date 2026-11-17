@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { CalendarSync } from 'lucide-react'
 import { formatLessonTime, formatSeriesRange, formatSeriesWeekly } from '@/app/format'
 import type { LessonRequestView } from '@/domain/requests'
+import type { Role } from '@/domain/tutors'
 
 /**
  * A Lesson Series request's weekly pattern and, for the tutor, the dates
@@ -12,7 +13,7 @@ export function SeriesRequestDetails({
   side,
 }: {
   request: LessonRequestView
-  side: 'student' | 'tutor'
+  side: Role
 }) {
   const clashesId = useId()
   if (request.series === undefined) return null

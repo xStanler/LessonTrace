@@ -223,6 +223,35 @@ export function describeCancellationContract(setUp: ContractSetUp) {
       clock.advanceBy(60 * 60_000)
       expect(await lessonStatus(dataSource, 'tomorrow')).toBe('completed')
     })
+
+    it('each late-cancellation request says whether the session user may answer it now: only its tutor, while it is pending', async () => {
+      const { dataSource, clock } = setUp({ seed })
+      await dataSource.logInAs('student-julia')
+      await dataSource.requestLateCancellation('tomorrow')
+      expect((await dataSource.listLateCancellationRequests()).map((each) => each.canAnswer)).toEqual([false])
+
+      await dataSource.logInAs('tutor-anna')
+      expect((await dataSource.listLateCancellationRequests()).map((each) => each.canAnswer)).toEqual([true])
+      clock.set(TOMORROW)
+      expect((await dataSource.listLateCancellationRequests()).map((each) => each.canAnswer)).toEqual([false])
+    })
+
+    it('when a pending late-cancellation request lapses, the student and the tutor are notified, as of the lesson start', async () => {
+      const { dataSource, clock } = setUp({ seed })
+      await dataSource.logInAs('student-julia')
+      const sent = await dataSource.requestLateCancellation('tomorrow')
+
+      clock.set('2026-03-03T18:00:00.000Z')
+
+      const lapsed = async () =>
+        (await dataSource.listNotifications())
+          .filter((each) => each.type === 'late-cancellation-lapsed')
+          .map((each) => [each.lateCancellationRequestId, each.lessonId, each.createdAt])
+      expect(await lapsed()).toEqual([[sent.id, 'tomorrow', TOMORROW]])
+      expect(await lapsed()).toHaveLength(1)
+      await dataSource.logInAs('tutor-anna')
+      expect(await lapsed()).toEqual([[sent.id, 'tomorrow', TOMORROW]])
+    })
   })
 
   describe('Cancellation: Lesson Series', () => {
@@ -342,6 +371,46 @@ export function describeCancellationContract(setUp: ContractSetUp) {
       })).rejects.toMatchObject({ code: 'lesson-series-not-active' })
     })
 
+    it('the student cancelling the series inside the 2 days: lessons within 2 days get a late-cancellation request and stay scheduled, later ones are removed', async () => {
+      const { dataSource, clock } = setUp({ seed: seriesSeed })
+      const booking = await bookSeriesUntilCancelled(dataSource)
+      // Sunday 8 March, 10:00 Warsaw: the 9 March lesson is 31 hours away.
+      clock.set('2026-03-08T09:00:00.000Z')
+      await dataSource.logInAs('student-julia')
+
+      const cancelled = await dataSource.cancelLessonSeries(booking.id)
+
+      expect(cancelled).toMatchObject({ status: 'cancelled', cancelledBy: 'student' })
+      expect((await dataSource.listLessons()).map((each) => [each.start, each.status])).toEqual([
+        [NEXT_WEEK, 'scheduled'],
+      ])
+      const requests = await dataSource.listLateCancellationRequests()
+      expect(requests).toMatchObject([{ status: 'pending', lesson: { start: NEXT_WEEK } }])
+      await dataSource.logInAs('tutor-anna')
+      expect((await dataSource.listNotifications()).map((each) => each.type)).toEqual(
+        expect.arrayContaining(['lesson-series-cancelled', 'late-cancellation-requested']),
+      )
+      await dataSource.approveLateCancellationRequest(requests[0]?.id ?? '')
+      expect((await dataSource.getTutorProfile('tutor-anna')).lateCancellationCount).toBe(0)
+    })
+
+    it('the tutor cancelling the series inside the 2 days: lessons within 2 days are Late Cancellations on their profile, later ones are removed', async () => {
+      const { dataSource, clock } = setUp({ seed: seriesSeed })
+      const booking = await bookSeriesUntilCancelled(dataSource)
+      clock.set('2026-03-08T09:00:00.000Z')
+
+      await dataSource.cancelLessonSeries(booking.id)
+
+      expect((await dataSource.listLessons()).map((each) => [each.start, each.status, each.cancelledBy])).toEqual([
+        [NEXT_WEEK, 'late-cancelled', 'tutor'],
+      ])
+      expect((await dataSource.getTutorProfile('tutor-anna')).lateCancellationCount).toBe(1)
+      await dataSource.logInAs('student-julia')
+      expect((await dataSource.listNotifications()).map((each) => each.type)).toEqual(
+        expect.arrayContaining(['lesson-series-cancelled', 'lesson-late-cancelled']),
+      )
+    })
+
     it('a series is cancelled once, and only by its tutor or student', async () => {
       const { dataSource } = setUp({ seed: seriesSeed })
       const booking = await bookSeriesUntilCancelled(dataSource)
@@ -389,8 +458,8 @@ export function describeCancellationContract(setUp: ContractSetUp) {
   describe('No-show', () => {
     it('from 15 minutes after the start, the tutor marks a No-show: the student sees it and is notified, the public profile doesn’t', async () => {
       const { dataSource } = setUp({ seed, now: '2026-03-03T16:15:00.000Z' })
-      const profileBefore = await dataSource.getTutorProfile('tutor-anna')
       await dataSource.logInAs('tutor-anna')
+      const profileBefore = await dataSource.getTutorProfile('tutor-anna')
 
       const marked = await dataSource.markNoShow('tomorrow')
 
@@ -415,6 +484,30 @@ export function describeCancellationContract(setUp: ContractSetUp) {
       clock.set('2026-03-03T18:00:00.000Z')
       expect(await lessonStatus(dataSource, 'tomorrow')).toBe('completed')
       await expect(dataSource.markNoShow('tomorrow')).resolves.toMatchObject({ status: 'no-show' })
+    })
+
+    it('a No-show can be marked until 24 hours after the lesson’s end, not later', async () => {
+      // The lesson on 3 March ends at 17:00Z.
+      const { dataSource, clock } = setUp({ seed, now: '2026-03-04T17:00:00.000Z' })
+      await dataSource.logInAs('tutor-anna')
+      expect((await dataSource.listLessons()).find((each) => each.id === 'tomorrow')?.canMarkNoShow).toBe(true)
+
+      clock.advanceBy(60_000)
+
+      expect((await dataSource.listLessons()).find((each) => each.id === 'tomorrow')?.canMarkNoShow).toBe(false)
+      await expect(dataSource.markNoShow('tomorrow')).rejects.toMatchObject({ code: 'no-show-window-closed' })
+      expect(await lessonStatus(dataSource, 'tomorrow')).toBe('completed')
+    })
+
+    it('a No-show can’t be marked once the student has submitted the lesson’s Quiz', async () => {
+      const { dataSource } = setUp({
+        seed: { ...seed, quizResults: [{ lessonId: 'tomorrow', submittedAt: '2026-03-03T18:00:00.000Z', answers: {} }] },
+        now: '2026-03-03T19:00:00.000Z',
+      })
+      await dataSource.logInAs('tutor-anna')
+
+      expect((await dataSource.listLessons()).find((each) => each.id === 'tomorrow')?.canMarkNoShow).toBe(false)
+      await expect(dataSource.markNoShow('tomorrow')).rejects.toMatchObject({ code: 'no-show-after-quiz' })
     })
 
     it('only the lesson’s tutor marks a No-show, and only on a lesson that wasn’t cancelled or marked already', async () => {

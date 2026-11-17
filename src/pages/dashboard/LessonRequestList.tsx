@@ -2,27 +2,21 @@ import { Link } from 'react-router'
 import { formatDateTime, formatLessonTime, formatPrice, formatSeriesWeekly } from '@/app/format'
 import { tutorProfileUrl } from '@/app/paths'
 import { RecordingWarning } from '@/components/RecordingWarning'
+import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import type { LessonRequestStatus, LessonRequestView } from '@/domain/requests'
-import { cn } from '@/lib/utils'
 import { SeriesRequestDetails } from './SeriesRequestDetails'
 import { StudentRequestAnswer } from './StudentRequestAnswer'
 import { TutorRequestAnswer } from './TutorRequestAnswer'
+import type { Role } from '@/domain/tutors'
 
-const statusLabels: Record<LessonRequestStatus, string> = {
-  pending: 'Oczekuje na odpowiedź',
-  approved: 'Zaakceptowana',
-  declined: 'Odrzucona',
-  countered: 'Propozycja innego terminu',
-  'counter-declined': 'Propozycja terminu odrzucona',
-  withdrawn: 'Wycofana',
-  expired: 'Wygasła',
-}
-
-const statusStyles: Partial<Record<LessonRequestStatus, string>> = {
-  approved: 'bg-primary/10 text-primary',
-  declined: 'bg-destructive/10 text-destructive',
-  countered:
-    'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+const statusLooks: Record<LessonRequestStatus, StatusLook> = {
+  pending: { label: 'Oczekuje na odpowiedź' },
+  approved: { label: 'Zaakceptowana', tone: 'positive' },
+  declined: { label: 'Odrzucona', tone: 'negative' },
+  countered: { label: 'Propozycja innego terminu', tone: 'attention' },
+  'counter-declined': { label: 'Propozycja terminu odrzucona' },
+  withdrawn: { label: 'Wycofana' },
+  expired: { label: 'Wygasła' },
 }
 
 /** Whether the request still waits for an answer from either side. */
@@ -46,7 +40,7 @@ export function LessonRequestList({
   onAnswered,
 }: {
   requests: LessonRequestView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   empty: string
   /** Called after either side answered or withdrew a request. */
   onAnswered?: () => void
@@ -69,14 +63,19 @@ function RequestItem({
   onAnswered,
 }: {
   request: LessonRequestView
-  side: 'student' | 'tutor'
+  side: Role
   onAnswered?: () => void
 }) {
-  const tutorAnswers =
-    side === 'tutor' && (request.status === 'pending' || request.status === 'counter-declined')
+  const { actions } = request
+  const tutorAnswers = actions.approve || actions.decline || actions.counterPropose
+  const studentAnswers =
+    actions.withdraw || actions.acceptCounterProposal || actions.declineCounterProposal
 
   return (
-    <li className="rounded-lg border bg-background p-3 text-foreground">
+    <li
+      aria-label={`${side === 'student' ? request.tutorName : request.studentName}, ${request.subject.name}, ${formatLessonTime(request.start, request.length)}`}
+      className="rounded-lg border bg-background p-3 text-foreground"
+    >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         {side === 'student' ? (
           <Link
@@ -88,14 +87,7 @@ function RequestItem({
         ) : (
           <p className="font-medium">{request.studentName}</p>
         )}
-        <span
-          className={cn(
-            'rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground',
-            statusStyles[request.status],
-          )}
-        >
-          {statusLabels[request.status]}
-        </span>
+        <StatusPill look={statusLooks[request.status]} />
       </div>
       <p className="mt-1 text-sm">{`${request.subject.name} · ${request.level.name}`}</p>
       <p className="text-sm">{formatLessonTime(request.start, request.length)}</p>
@@ -118,13 +110,13 @@ function RequestItem({
         <p className="mt-2 text-xs text-muted-foreground">{expiryNote(request, side)}</p>
       )}
       {tutorAnswers && <TutorRequestAnswer request={request} onAnswered={onAnswered} />}
-      {side === 'student' && <StudentRequestAnswer request={request} onAnswered={onAnswered} />}
+      {studentAnswers && <StudentRequestAnswer request={request} onAnswered={onAnswered} />}
     </li>
   )
 }
 
 /** Who has to answer an open request, and by when. */
-function expiryNote(request: LessonRequestView, side: 'student' | 'tutor'): string {
+function expiryNote(request: LessonRequestView, side: Role): string {
   const by = formatDateTime(request.expiresAt)
   if (request.status === 'countered') {
     return side === 'student'
@@ -151,19 +143,21 @@ function CounterProposalDetails({ request }: { request: LessonRequestView }) {
 }
 
 /** The student's message and every message attached since, oldest first. */
-function Messages({ request, side }: { request: LessonRequestView; side: 'student' | 'tutor' }) {
-  const authorLabel = (from: 'student' | 'tutor') =>
+function Messages({ request, side }: { request: LessonRequestView; side: Role }) {
+  const authorLabel = (from: Role) =>
     from === side ? 'Ty' : from === 'tutor' ? request.tutorName : request.studentName
   const messages = [
-    ...(request.message === null ? [] : [{ from: 'student' as const, text: request.message }]),
+    ...(request.message === null
+      ? []
+      : [{ from: 'student' as const, text: request.message, sentAt: request.createdAt }]),
     ...request.messages,
   ]
   if (messages.length === 0) return null
 
   return (
     <div className="mt-2 grid gap-2">
-      {messages.map((message, index) => (
-        <figure key={index} className="border-l-2 pl-3 text-sm">
+      {messages.map((message) => (
+        <figure key={`${message.from}-${message.sentAt}`} className="border-l-2 pl-3 text-sm">
           <figcaption className="text-xs text-muted-foreground">
             {authorLabel(message.from)}:
           </figcaption>

@@ -11,7 +11,7 @@ import type {
   RescheduleStartsQuery,
   RescheduleTarget,
 } from '@/domain/reschedule'
-import type { LessonLength, User } from '@/domain/tutors'
+import type { LessonLength, Role, User } from '@/domain/tutors'
 import { requireSessionUser } from './actor'
 import { occupiesTime } from './calendar'
 import { lessonStatusAt, lessonViewOf } from './lessons'
@@ -30,7 +30,7 @@ import type { MockState, MockStore } from './store'
  * starts or the proposed time comes, whichever is first.
  */
 
-type Side = 'tutor' | 'student'
+type Side = Role
 
 /** Which side of a tutor–student pair the user is on, or null for neither. */
 function sideOf(user: User, parties: { tutorId: string; studentId: string }): Side | null {
@@ -121,23 +121,65 @@ function sameTarget(a: RescheduleTarget, b: RescheduleTarget): boolean {
  */
 function statusAt(state: MockState, now: string, proposal: RescheduleProposal): RescheduleProposalStatus {
   if (proposal.status !== 'pending') return proposal.status
-  if (now >= proposal.lapsesAt) return 'lapsed'
+  return now >= proposal.lapsesAt || isTargetGone(state, proposal) ? 'lapsed' : 'pending'
+}
+
+/** Whether the proposal's lesson no longer takes place, or its series was cancelled. */
+function isTargetGone(state: MockState, proposal: RescheduleProposal): boolean {
   const { target } = proposal
   if (target.kind === 'lesson') {
     const lesson = state.lessons.find((each) => each.id === target.lessonId)
-    if (lesson === undefined || !occupiesTime(lesson)) return 'lapsed'
-  } else {
-    // A cancelled series' skipped dates can no longer be filled.
-    const booking = state.bookings.find((each) => each.id === target.bookingId)
-    if (booking === undefined || (booking.kind === 'series' && booking.cancelledAt !== undefined)) {
-      return 'lapsed'
-    }
+    return lesson === undefined || !occupiesTime(lesson)
   }
-  return 'pending'
+  // A cancelled series' skipped dates can no longer be filled.
+  const booking = state.bookings.find((each) => each.id === target.bookingId)
+  return booking === undefined || (booking.kind === 'series' && booking.cancelledAt !== undefined)
+}
+
+/**
+ * Lapses every pending proposal whose time has come by `now`, notifying both
+ * sides as of the lapse. One whose lesson was cancelled meanwhile lapses on
+ * read without a notification of its own: the cancellation was notified.
+ * Returns `state` itself when nothing lapses.
+ */
+export function lapseRescheduleProposals(state: MockState, now: string): MockState {
+  const lapsing = state.rescheduleProposals.filter(
+    (each) => each.status === 'pending' && each.lapsesAt <= now && !isTargetGone(state, each),
+  )
+  if (lapsing.length === 0) return state
+  const lapsingIds = new Set(lapsing.map((each) => each.id))
+  const lapsed: MockState = {
+    ...state,
+    rescheduleProposals: state.rescheduleProposals.map((each) =>
+      lapsingIds.has(each.id) ? { ...each, status: 'lapsed' as const } : each,
+    ),
+  }
+  return lapsing.reduce(
+    (current, proposal) =>
+      [proposal.studentId, proposal.tutorId].reduce(
+        (withOne, recipientId) =>
+          withNotification(withOne, {
+            recipientId,
+            type: 'reschedule-lapsed',
+            createdAt: proposal.lapsesAt,
+            rescheduleProposalId: proposal.id,
+          }),
+        current,
+      ),
+    lapsed,
+  )
 }
 
 function viewOf(state: MockState, now: string, proposal: RescheduleProposal): RescheduleProposalView {
-  return { ...proposal, status: statusAt(state, now, proposal), ...namesOf(state, proposal) }
+  const status = statusAt(state, now, proposal)
+  const user = state.users.find((each) => each.id === state.sessionUserId)
+  const side = user === undefined ? null : sideOf(user, proposal)
+  return {
+    ...proposal,
+    status,
+    ...namesOf(state, proposal),
+    canAnswer: status === 'pending' && side !== null && side !== proposal.proposedBy,
+  }
 }
 
 /** Why `start` can't be proposed for the target, or null when it can. */

@@ -1,6 +1,6 @@
 import type { Level, Subject } from './catalogue'
 import type { Booking, LessonView } from './lessons'
-import type { LessonLength, Weekday } from './tutors'
+import type { LessonLength, Role, Weekday } from './tutors'
 
 /**
  * Where a Lesson Request is in its lifecycle (spec): `pending` →
@@ -21,7 +21,7 @@ export type LessonRequestStatus =
  * note when declining. There is no general chat.
  */
 export interface LessonRequestMessage {
-  from: 'student' | 'tutor'
+  from: Role
   text: string
   /** ISO timestamp. */
   sentAt: string
@@ -140,6 +140,23 @@ export interface LessonRequestView extends LessonRequest {
    * the end date, or the booking horizon for a series until cancelled.
    */
   clashingStarts?: string[]
+  /** What the session user may do with it now. */
+  actions: LessonRequestActions
+}
+
+/**
+ * What the session user may do with a Lesson Request now: its tutor
+ * approves or declines it while pending or counter-declined, and sends a
+ * Counter-proposal while pending; its student withdraws it while pending,
+ * and accepts or declines an open Counter-proposal.
+ */
+export interface LessonRequestActions {
+  approve: boolean
+  decline: boolean
+  counterPropose: boolean
+  withdraw: boolean
+  acceptCounterProposal: boolean
+  declineCounterProposal: boolean
 }
 
 /** What approving a Lesson Request created. */

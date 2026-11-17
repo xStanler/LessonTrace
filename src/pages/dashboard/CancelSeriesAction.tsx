@@ -5,10 +5,13 @@ import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import type { LessonSeriesView } from '@/domain/lessons'
+import { formatDays } from '@/app/format'
+import { FREE_CANCELLATION_DAYS } from '@/domain/policy'
 
 /**
- * Cancelling a whole active Lesson Series, after confirming: its future
- * lessons are removed and no more are created.
+ * Cancelling a whole active Lesson Series, after confirming: it gains no
+ * more lessons, and its lessons to come are removed or, inside the Late
+ * Cancellation window, follow the single-lesson rules.
  */
 export function CancelSeriesAction({
   series,
@@ -42,7 +45,7 @@ export function CancelSeriesAction({
   return (
     <div className="mt-3 grid gap-2 rounded-md border p-3">
       <p className="text-sm">
-        {`Wszystkie przyszłe lekcje tego cyklu (${String(series.upcomingLessons.length)}) znikną z grafiku. Minione lekcje zostaną.`}
+        {`Lekcje tego cyklu za więcej niż ${formatDays(FREE_CANCELLATION_DAYS)} znikną z grafiku, a minione zostaną. Lekcje za mniej niż ${formatDays(FREE_CANCELLATION_DAYS)} podlegają zasadom późnego odwołania: korepetytor odwołuje je jako późne odwołania, a uczeń wysyła korepetytorowi prośby o ich odwołanie.`}
       </p>
       <FormError code={error} />
       <div className="flex flex-wrap gap-2">

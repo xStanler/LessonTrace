@@ -92,7 +92,9 @@ export function describeRequestLifecycleContract(setUp: ContractSetUp) {
         messages: [{ from: 'tutor', text: 'Może we wtorek?', sentAt: '2026-03-02T10:00:00.000Z' }],
       })
       await dataSource.logInAs('student-julia')
-      expect(await dataSource.listLessonRequests()).toEqual([countered])
+      expect(await dataSource.listLessonRequests()).toEqual([
+        { ...countered, actions: expect.objectContaining({ acceptCounterProposal: true, counterPropose: false }) as unknown },
+      ])
     })
 
     it('a Counter-proposal resets the expiry so the student has 48 h', async () => {

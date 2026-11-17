@@ -8,6 +8,7 @@ import {
   type CounterProposalInput,
   type CreateLessonRequestInput,
   type LessonRequest,
+  type LessonRequestActions,
   type LessonRequestApproval,
   type LessonRequestView,
   type RequestableStartsQuery,
@@ -15,6 +16,7 @@ import {
 } from '@/domain/requests'
 import { requireRole, requireSessionUser } from './actor'
 import { bookingWeek } from './bookingWindow'
+import { sessionSideOf } from './cancellationPolicy'
 import {
   bookLessonSeries,
   clashingStartsOf,
@@ -33,6 +35,7 @@ import {
   slotProblem,
 } from './slotValidity'
 import type { MockState, MockStore } from './store'
+import type { Role } from '@/domain/tutors'
 
 const HOUR = 60
 
@@ -60,11 +63,27 @@ function viewOf(state: MockState, now: string, request: LessonRequest): LessonRe
     ...request,
     ...namesOf(state, request),
     recorded: bothConsent(state, request),
+    actions: actionsFor(state, request),
   }
   if (request.series !== undefined && awaitsTutor(request)) {
     view.clashingStarts = clashingStartsOf(state, now, request)
   }
   return view
+}
+
+/** What the session user may do with `request` now. */
+function actionsFor(state: MockState, request: LessonRequest): LessonRequestActions {
+  const side = sessionSideOf(state, request)
+  const tutorAnswers = side === 'tutor' && awaitsTutor(request)
+  const studentAnswers = side === 'student' && request.status === 'countered'
+  return {
+    approve: tutorAnswers,
+    decline: tutorAnswers,
+    counterPropose: side === 'tutor' && request.status === 'pending',
+    withdraw: side === 'student' && request.status === 'pending',
+    acceptCounterProposal: studentAnswers,
+    declineCounterProposal: studentAnswers,
+  }
 }
 
 /**
@@ -409,7 +428,7 @@ export function declineLessonRequest(
 /** `text` trimmed, attached to `request` as a message from `from` unless blank. */
 function withMessage(
   request: LessonRequest,
-  from: 'student' | 'tutor',
+  from: Role,
   text: string | undefined,
   sentAt: string,
 ): LessonRequest {

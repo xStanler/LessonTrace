@@ -23,6 +23,8 @@ export type DomainErrorCode =
   | 'late-cancellation-request-not-pending'
   | 'lesson-series-not-active'
   | 'no-show-too-early'
+  | 'no-show-window-closed'
+  | 'no-show-after-quiz'
   // Reschedule Proposals
   | 'outside-reschedule-window'
   | 'reschedule-proposal-already-pending'

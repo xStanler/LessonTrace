@@ -3,13 +3,13 @@ import { Link, useParams } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
 import { lessonNotesUrl, quizResultUrl } from '@/app/paths'
 import { useDomainAction } from '@/app/useDomainAction'
-import { useQuiz } from '@/app/useLessonNotes'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import type { QuizAnswers, QuizQuestion, QuizResult, QuizView } from '@/domain/lessonNotes'
 import type { User } from '@/domain/tutors'
-import { Card, LessonPage, LessonSummary, Refusal } from './lessonNotes/LessonPage'
+import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { QuizResultDetails } from './lessonNotes/QuizResultDetails'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /** A lesson's Quiz: the student answers it and sees it graded at once. */
 export function QuizPage() {
@@ -22,7 +22,7 @@ export function QuizPage() {
 }
 
 function QuizContent({ lessonId, user }: { lessonId: string; user: User }) {
-  const loaded = useQuiz(lessonId, user.id)
+  const loaded = useDataSourceQuery((ds) => ds.getQuiz(lessonId), [lessonId, user.id])
   if (loaded.status === 'loading') return <p className="mt-6">Wczytujemy…</p>
   if (loaded.status === 'refused') {
     return (
@@ -43,7 +43,7 @@ function QuizBody({ view, user }: { view: QuizView; user: User }) {
 
   return (
     <>
-      <LessonSummary lesson={view.lesson} user={user} />
+      <LessonHeader lesson={view.lesson} user={user} />
       <Link
         to={lessonNotesUrl(view.lesson.id)}
         className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline"

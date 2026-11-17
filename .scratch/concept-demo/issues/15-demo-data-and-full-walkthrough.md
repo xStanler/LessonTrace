@@ -32,3 +32,9 @@ Spec: `.scratch/concept-demo/spec.md`. Vocabulary: `GLOSSARY.md`. Architecture: 
     - The responsive and light/dark pass was a class review, not done by eye in a browser. It found no fixed widths that overflow at phone width, and every fixed palette colour has a `dark:` variant.
     - There is no seeded late-cancellation request: no tutor's Availability guarantees a lesson within 2 days of an arbitrary now.
     - The past lessons of the seeded series have no static Lesson Notes, so their notes page says "notes not available".
+- 2026-11-17: **Review fixes** (branch `fix/concept-demo-review`), decided defaults:
+  - **Cancelling a whole Lesson Series** (item 1): lessons more than 2 days ahead are removed. Inside the 2 days the single-lesson rules apply. A tutor's cancellation turns them into Late Cancellations, which count on their profile. A student's cancellation leaves them scheduled and sends the tutor a late-cancellation request for each one.
+  - **No-show window** (item 3): from 15 min after the start until 24 h after the lesson ends, and not once the student has submitted that lesson's Quiz. New codes are `no-show-window-closed` and `no-show-after-quiz`.
+  - **Review eligibility** (item 4): a Lesson Series that has reached its end date, with at least one completed lesson, now also counts as a completed Booking.
+  - **Seeded late-cancellation request** (item 6): Aleksandra asks Anna to cancel a lesson set for tomorrow at 19:00 Warsaw time. The lesson is placed straight on the calendar, not inside Availability, so it is always less than 2 days away. This closes the known gap above. Mock state version is 13.
+  - Lapsed late-cancellation requests and Reschedule Proposals are now stored as lapsed when their time comes, and both sides are notified (`late-cancellation-lapsed`, `reschedule-lapsed`).

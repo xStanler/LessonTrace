@@ -7,6 +7,7 @@ import {
   cancelLesson,
   cancelLessonSeries,
   declineLateCancellationRequest,
+  lapseLateCancellationRequests,
   listLateCancellationRequests,
   markNoShow,
   requestLateCancellation,
@@ -36,6 +37,7 @@ import {
   acceptRescheduleProposal,
   declineRescheduleProposal,
   getRescheduleStarts,
+  lapseRescheduleProposals,
   listRescheduleProposals,
   proposeReschedule,
 } from './reschedule'
@@ -71,12 +73,19 @@ export const createMockDataSource: DataSourceFactory = ({
 
   /**
    * Brings time-based data up to the clock before any rule runs: Lesson
-   * Requests past their expiry expire, and series until cancelled gain the
-   * lessons that have come within the horizon.
+   * Requests past their expiry expire, series until cancelled gain the
+   * lessons that have come within the horizon, and pending late-cancellation
+   * requests and Reschedule Proposals whose time has come lapse.
    */
   function catchUpWithClock() {
     const state = store.read()
-    const caughtUp = topUpLessonSeries(expireLessonRequests(state, clock.now()), clock.now())
+    const now = clock.now()
+    const caughtUp = [
+      expireLessonRequests,
+      topUpLessonSeries,
+      lapseLateCancellationRequests,
+      lapseRescheduleProposals,
+    ].reduce((current, catchUp) => catchUp(current, now), state)
     if (caughtUp !== state) store.update(() => caughtUp)
   }
 
@@ -89,9 +98,8 @@ export const createMockDataSource: DataSourceFactory = ({
   }
 
   const dataSource: DataSource = {
-    getCatalogue: () => Promise.resolve(structuredClone(CATALOGUE)),
-    searchTutors: (query) =>
-      Promise.resolve(structuredClone(searchTutors(store.read(), query))),
+    getCatalogue: () => run(() => CATALOGUE),
+    searchTutors: (query) => run(() => searchTutors(store.read(), query)),
     getTutorProfile: (tutorId) => run(() => getTutorProfile(store.read(), tutorId)),
     getTutorCalendarWeek: (query) =>
       run(() => getTutorCalendarWeek(store.read(), clock.now(), query)),

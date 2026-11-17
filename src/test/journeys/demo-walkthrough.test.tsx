@@ -18,11 +18,14 @@ async function switchUserTo(user: User, current: string, next: string) {
   await logInAs(user, next)
 }
 
-/** The list item in `region` that mentions `text`. */
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** The list item in `region` whose accessible name mentions `text`. */
 async function itemWith(region: HTMLElement, text: string | RegExp) {
-  const item = (await within(region).findByText(text)).closest('li')
-  if (item === null) throw new Error(`No list item with ${String(text)}`)
-  return item
+  const name = typeof text === 'string' ? new RegExp(escapeRegExp(text)) : text
+  return within(region).findByRole('listitem', { name })
 }
 
 describe('demo walkthrough', () => {
@@ -67,6 +70,9 @@ describe('demo walkthrough', () => {
     expect(within(incoming).getByRole('button', { name: 'Zaakceptuj' })).toBeInTheDocument()
     const series = screen.getByRole('region', { name: 'Cykle lekcji' })
     expect(await within(series).findByText('Julia Zielińska')).toBeInTheDocument()
+    const lateCancellations = screen.getByRole('region', { name: 'Prośby o odwołanie lekcji' })
+    const late = await itemWith(lateCancellations, 'Aleksandra Mazur')
+    expect(within(late).getByRole('button', { name: 'Zgódź się na odwołanie' })).toBeInTheDocument()
 
     await switchUserTo(user, 'Anna Kowalska', 'Michał Lewandowski')
     const proposals = await screen.findByRole('region', { name: 'Propozycje zmiany terminu' })

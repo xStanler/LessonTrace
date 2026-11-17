@@ -2,9 +2,9 @@ import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { BookOpenCheck, Search, Video } from 'lucide-react'
 import { findTutorUrl } from '@/app/paths'
-import { useCatalogue } from '@/app/useCatalogue'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 const steps = [
   {
@@ -25,7 +25,7 @@ const steps = [
 ]
 
 export function LandingPage() {
-  const catalogue = useCatalogue()
+  const catalogue = loadedOrNull(useDataSourceQuery((ds) => ds.getCatalogue(), []))
   const navigate = useNavigate()
   const [subjectId, setSubjectId] = useState('')
   const [levelId, setLevelId] = useState('')

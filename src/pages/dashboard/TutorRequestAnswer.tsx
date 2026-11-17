@@ -64,7 +64,7 @@ export function TutorRequestAnswer({
               ? 'Zaakceptuj bez kolidujących terminów'
               : 'Zaakceptuj'}
           </Button>
-          {request.status === 'pending' && (
+          {request.actions.counterPropose && (
             <Button
               size="sm"
               variant="outline"

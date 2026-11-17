@@ -2,16 +2,11 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatDateTime } from '@/app/format'
 import { paths } from '@/app/paths'
-import { useLateCancellationRequests } from '@/app/useLateCancellationRequests'
-import { useLessonRequests } from '@/app/useLessonRequests'
-import { useLessons } from '@/app/useLessons'
-import { useLessonSeries } from '@/app/useLessonSeries'
-import { useRescheduleProposals } from '@/app/useRescheduleProposals'
 import { DashboardSection } from '@/components/DashboardSection'
 import type { LateCancellationRequestView } from '@/domain/cancellation'
 import type { LessonSeriesView, LessonView } from '@/domain/lessons'
 import type { RescheduleProposalView } from '@/domain/reschedule'
-import type { User } from '@/domain/tutors'
+import type { Role, User } from '@/domain/tutors'
 import { CancelSeriesAction } from './CancelSeriesAction'
 import { LateCancellationRequestList } from './LateCancellationRequestList'
 import { LessonCancellationActions } from './LessonCancellationActions'
@@ -22,6 +17,7 @@ import { LessonSeriesList } from './LessonSeriesList'
 import { OwnReviewList } from './OwnReviewList'
 import { RescheduleAction } from './RescheduleAction'
 import { RescheduleProposalList } from './RescheduleProposalList'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 function upcoming(lessons: LessonView[] | null): LessonView[] | null {
   return lessons?.filter((each) => each.status === 'scheduled') ?? null
@@ -39,7 +35,7 @@ function past(lessons: LessonView[] | null): LessonView[] | null {
 /** The Reschedule Proposal action shown with each upcoming lesson. */
 function rescheduleLesson(
   proposals: RescheduleProposalView[] | null,
-  side: 'student' | 'tutor',
+  side: Role,
   onProposed: () => void,
 ) {
   return (lesson: LessonView) => (
@@ -57,7 +53,7 @@ function rescheduleLesson(
 /** Cancelling a lesson, asking for a Late Cancellation, or marking a No-show. */
 function callOffLesson(
   requests: LateCancellationRequestView[] | null,
-  side: 'student' | 'tutor',
+  side: Role,
   onChanged: () => void,
 ) {
   return (lesson: LessonView) => (
@@ -73,7 +69,7 @@ function callOffLesson(
 /** The Reschedule Proposal action that fills a date skipped from a series. */
 function fillSkippedDate(
   proposals: RescheduleProposalView[] | null,
-  side: 'student' | 'tutor',
+  side: Role,
   onProposed: () => void,
 ) {
   return (series: LessonSeriesView, skippedStart: string) => (
@@ -96,11 +92,13 @@ function fillSkippedDate(
  */
 export function TutorBookingSections({ user }: { user: User }) {
   const [version, setVersion] = useState(0)
-  const requests = useLessonRequests(user.id, version)
-  const lessons = useLessons(user.id, version)
-  const series = useLessonSeries(user.id, version)
-  const proposals = useRescheduleProposals(user.id, version)
-  const lateCancellations = useLateCancellationRequests(user.id, version)
+  const requests = loadedOrNull(useDataSourceQuery((ds) => ds.listLessonRequests(), [user.id], version))
+  const lessons = loadedOrNull(useDataSourceQuery((ds) => ds.listLessons(), [user.id], version))
+  const series = loadedOrNull(useDataSourceQuery((ds) => ds.listLessonSeries(), [user.id], version))
+  const proposals = loadedOrNull(useDataSourceQuery((ds) => ds.listRescheduleProposals(), [user.id], version))
+  const lateCancellations = loadedOrNull(
+    useDataSourceQuery((ds) => ds.listLateCancellationRequests(), [user.id], version),
+  )
   const refresh = () => {
     setVersion((each) => each + 1)
   }
@@ -183,11 +181,13 @@ export function TutorBookingSections({ user }: { user: User }) {
  */
 export function StudentBookingSections({ user }: { user: User }) {
   const [version, setVersion] = useState(0)
-  const requests = useLessonRequests(user.id, version)
-  const lessons = useLessons(user.id, version)
-  const series = useLessonSeries(user.id, version)
-  const proposals = useRescheduleProposals(user.id, version)
-  const lateCancellations = useLateCancellationRequests(user.id, version)
+  const requests = loadedOrNull(useDataSourceQuery((ds) => ds.listLessonRequests(), [user.id], version))
+  const lessons = loadedOrNull(useDataSourceQuery((ds) => ds.listLessons(), [user.id], version))
+  const series = loadedOrNull(useDataSourceQuery((ds) => ds.listLessonSeries(), [user.id], version))
+  const proposals = loadedOrNull(useDataSourceQuery((ds) => ds.listRescheduleProposals(), [user.id], version))
+  const lateCancellations = loadedOrNull(
+    useDataSourceQuery((ds) => ds.listLateCancellationRequests(), [user.id], version),
+  )
   const refresh = () => {
     setVersion((each) => each + 1)
   }

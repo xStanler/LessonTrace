@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router'
 import { SearchX, Star } from 'lucide-react'
-import { formatRatingSummary } from '@/app/format'
+import { formatHourlyRate, formatRatingSummary, HOURLY_RATE_UNIT } from '@/app/format'
 import {
   findTutorSearchParams,
   parseFindTutorParams,
@@ -8,12 +8,11 @@ import {
   tutorProfileUrl,
   type FindTutorFilters,
 } from '@/app/paths'
-import { useCatalogue } from '@/app/useCatalogue'
-import { useTutorSearch } from '@/app/useTutorSearch'
 import { buttonVariants } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import type { TutorSearchResult, TutorSort } from '@/domain/tutors'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 const sortOptions: { value: TutorSort; label: string }[] = [
   { value: 'price-asc', label: 'Cena: od najniższej' },
@@ -21,8 +20,8 @@ const sortOptions: { value: TutorSort; label: string }[] = [
   { value: 'rating-desc', label: 'Najlepiej oceniani' },
 ]
 
-function formatPrice(result: TutorSearchResult) {
-  const price = `${result.hourlyRate.toLocaleString('pl-PL')} zł/h`
+function formatCardPrice(result: TutorSearchResult) {
+  const price = formatHourlyRate(result.hourlyRate)
   return result.hourlyRateIsFrom ? `od ${price}` : price
 }
 
@@ -33,8 +32,8 @@ function rateFromInput(value: string): number | undefined {
 export function FindTutorPage() {
   const [params, setParams] = useSearchParams()
   const filters = parseFindTutorParams(params)
-  const catalogue = useCatalogue()
-  const results = useTutorSearch(filters)
+  const catalogue = loadedOrNull(useDataSourceQuery((ds) => ds.getCatalogue(), []))
+  const results = loadedOrNull(useDataSourceQuery((ds) => ds.searchTutors(filters), [filters]))
 
   function change(next: Partial<FindTutorFilters>) {
     setParams(findTutorSearchParams({ ...filters, ...next }), { replace: true })
@@ -88,7 +87,7 @@ export function FindTutorPage() {
           </NativeSelect>
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
-          Cena od (zł/h)
+          {`Cena od (${HOURLY_RATE_UNIT})`}
           <Input
             type="number"
             inputMode="numeric"
@@ -103,7 +102,7 @@ export function FindTutorPage() {
           />
         </label>
         <label className="grid gap-1.5 text-sm font-medium">
-          Cena do (zł/h)
+          {`Cena do (${HOURLY_RATE_UNIT})`}
           <Input
             type="number"
             inputMode="numeric"
@@ -176,7 +175,7 @@ function TutorCard({ result }: { result: TutorSearchResult }) {
           <h2 id={headingId} className="truncate text-lg font-semibold">
             {result.name}
           </h2>
-          <p className="font-medium text-primary">{formatPrice(result)}</p>
+          <p className="font-medium text-primary">{formatCardPrice(result)}</p>
           <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
             {result.rating !== null && (
               <Star

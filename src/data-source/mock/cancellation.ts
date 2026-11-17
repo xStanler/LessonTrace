@@ -9,8 +9,8 @@ import {
   hasPendingLateCancellation,
   isCancellable,
   isFreeToCancel,
-  isNoShowWindowOpen,
   lateCancellationStatusAt,
+  noShowProblem,
   sessionSideOf,
   type Side,
 } from './cancellationPolicy'
@@ -78,8 +78,11 @@ export function cancelLesson(store: MockStore, now: string, lessonId: string): L
 
 /**
  * Cancels one of the session user's active Lesson Series, as its tutor or
- * student: its lessons that haven't started yet are removed and it gains no
- * more. Lessons already held stay. Notifies the other side.
+ * student, and it gains no more lessons. Its lessons more than 2 days ahead
+ * are removed; those inside the 2 days follow the single-lesson rules: the
+ * tutor's become Late Cancellations, while the student's stay scheduled
+ * with a late-cancellation request for the tutor to answer. Lessons already
+ * held stay. Notifies the other side.
  */
 export function cancelLessonSeries(store: MockStore, now: string, bookingId: string): LessonSeriesView {
   const state = store.read()
@@ -95,21 +98,45 @@ export function cancelLessonSeries(store: MockStore, now: string, bookingId: str
     throw new DomainError('lesson-series-not-active', `Lesson Series ${bookingId} has ended or was cancelled`)
   }
   const cancelled: LessonSeriesBooking = { ...booking, cancelledAt: now, cancelledBy: side }
-  const isRemoved = (lesson: Lesson) =>
-    lesson.bookingId === booking.id && isCancellable(lesson, now)
+  const toCome = state.lessons.filter(
+    (each) => each.bookingId === booking.id && isCancellable(each, now),
+  )
+  const removedIds = new Set(
+    toCome.filter((each) => isFreeToCancel(each, now)).map((each) => each.id),
+  )
+  const late = toCome.filter((each) => !removedIds.has(each.id))
+
   const updated = store.update((current) =>
-    withNotification(
-      {
-        ...current,
-        bookings: current.bookings.map((each) => (each.id === booking.id ? cancelled : each)),
-        lessons: current.lessons.filter((each) => !isRemoved(each)),
+    late.reduce(
+      (next, lesson) => {
+        if (side === 'tutor') {
+          return withNotification(
+            withLesson(next, { ...lesson, status: 'late-cancelled', cancelledBy: 'tutor' }),
+            {
+              recipientId: lesson.studentId,
+              type: 'lesson-late-cancelled',
+              createdAt: now,
+              lessonId: lesson.id,
+            },
+          )
+        }
+        return hasPendingLateCancellation(next, now, lesson)
+          ? next
+          : withNewLateCancellationRequest(next, now, lesson, null).state
       },
-      {
-        recipientId: side === 'tutor' ? booking.studentId : booking.tutorId,
-        type: 'lesson-series-cancelled',
-        createdAt: now,
-        bookingId: booking.id,
-      },
+      withNotification(
+        {
+          ...current,
+          bookings: current.bookings.map((each) => (each.id === booking.id ? cancelled : each)),
+          lessons: current.lessons.filter((each) => !removedIds.has(each.id)),
+        },
+        {
+          recipientId: side === 'tutor' ? booking.studentId : booking.tutorId,
+          type: 'lesson-series-cancelled',
+          createdAt: now,
+          bookingId: booking.id,
+        },
+      ),
     ),
   )
   const view = lessonSeriesViewOf(updated, now, cancelled)
@@ -129,8 +156,9 @@ export function markNoShow(store: MockStore, now: string, lessonId: string): Les
   if (lesson.status !== 'scheduled') {
     throw new DomainError('lesson-not-scheduled', `Lesson ${lessonId} is ${lesson.status}`)
   }
-  if (!isNoShowWindowOpen(lesson, now)) {
-    throw new DomainError('no-show-too-early', `Lesson ${lessonId} started less than 15 minutes ago`)
+  const problem = noShowProblem(store.read(), lesson, now)
+  if (problem !== null) {
+    throw new DomainError(problem, `Can't mark lesson ${lessonId} a No-show now`)
   }
   const marked: Lesson = { ...lesson, status: 'no-show' }
   const updated = store.update((current) =>
@@ -155,10 +183,12 @@ function lateCancellationViewOf(
 ): LateCancellationRequestView | null {
   const lesson = state.lessons.find((each) => each.id === request.lessonId)
   if (lesson === undefined) return null
+  const status = lateCancellationStatusAt(state, now, request)
   return {
     ...request,
-    status: lateCancellationStatusAt(state, now, request),
+    status,
     lesson: lessonViewOf(state, now, lesson),
+    canAnswer: status === 'pending' && sessionSideOf(state, request) === 'tutor',
   }
 }
 
@@ -197,10 +227,25 @@ export function requestLateCancellation(
   if (hasPendingLateCancellation(state, now, lesson)) {
     throw new DomainError('late-cancellation-already-requested', `Lesson ${lessonId} already has one`)
   }
+  const added = withNewLateCancellationRequest(state, now, lesson, message ?? null)
+  const updated = store.update(() => added.state)
+  return existingViewOf(updated, now, added.request)
+}
+
+/**
+ * `state` with a new pending late-cancellation request from `lesson`'s
+ * student, with an optional message, and the tutor notified.
+ */
+function withNewLateCancellationRequest(
+  state: MockState,
+  now: string,
+  lesson: Lesson,
+  message: string | null,
+): { state: MockState; request: LateCancellationRequest } {
   const text = message?.trim() ?? ''
   const request: LateCancellationRequest = {
     id: nextId('late-cancellation-request', state.lateCancellationRequests),
-    lessonId,
+    lessonId: lesson.id,
     studentId: lesson.studentId,
     tutorId: lesson.tutorId,
     message: text === '' ? null : text,
@@ -208,19 +253,50 @@ export function requestLateCancellation(
     status: 'pending',
     createdAt: now,
   }
-  const updated = store.update((current) =>
-    withNotification(
-      { ...current, lateCancellationRequests: [...current.lateCancellationRequests, request] },
+  return {
+    request,
+    state: withNotification(
+      { ...state, lateCancellationRequests: [...state.lateCancellationRequests, request] },
       {
         recipientId: lesson.tutorId,
         type: 'late-cancellation-requested',
         createdAt: now,
-        lessonId,
+        lessonId: lesson.id,
         lateCancellationRequestId: request.id,
       },
     ),
+  }
+}
+
+/**
+ * Lapses every pending late-cancellation request whose lesson has started by
+ * `now`, notifying the student and the tutor as of the lesson start. A
+ * request whose lesson was cancelled meanwhile lapses on read without a
+ * notification of its own: the cancellation was notified. Returns `state`
+ * itself when nothing lapses.
+ */
+export function lapseLateCancellationRequests(state: MockState, now: string): MockState {
+  const lapsing = state.lateCancellationRequests.flatMap((request) => {
+    if (request.status !== 'pending') return []
+    const lesson = state.lessons.find((each) => each.id === request.lessonId)
+    return lesson?.status === 'scheduled' && lesson.start <= now ? [{ request, lesson }] : []
+  })
+  if (lapsing.length === 0) return state
+  return lapsing.reduce(
+    (current, { request, lesson }) =>
+      [request.studentId, request.tutorId].reduce(
+        (withOne, recipientId) =>
+          withNotification(withOne, {
+            recipientId,
+            type: 'late-cancellation-lapsed',
+            createdAt: lesson.start,
+            lessonId: lesson.id,
+            lateCancellationRequestId: request.id,
+          }),
+        withLateCancellationRequest(current, { ...request, status: 'lapsed' }),
+      ),
+    state,
   )
-  return existingViewOf(updated, now, request)
 }
 
 /** Late-cancellation requests the session user sent or received, newest first. */

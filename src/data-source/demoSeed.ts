@@ -231,6 +231,7 @@ export function createDemoSeed(nowIso: string): Seed {
     bookings: inProgress.bookings,
     lessonRequests: inProgress.lessonRequests,
     rescheduleProposals: inProgress.rescheduleProposals,
+    lateCancellationRequests: inProgress.lateCancellationRequests,
     lessonNotes: afterLessons.lessonNotes,
     quizzes: afterLessons.quizzes,
     quizResults: afterLessons.quizResults,

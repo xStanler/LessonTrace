@@ -1,10 +1,10 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, UserX } from 'lucide-react'
-import { formatDate, formatRatingSummary } from '@/app/format'
+import { formatDate, formatDays, formatHourlyRate, formatRatingSummary } from '@/app/format'
+import { FREE_CANCELLATION_DAYS } from '@/domain/policy'
 import { paths } from '@/app/paths'
 import { useSession } from '@/app/session'
-import { useTutorProfile } from '@/app/useTutorProfile'
 import { Stars } from '@/components/Stars'
 import { buttonVariants } from '@/components/ui/button'
 import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
@@ -12,11 +12,18 @@ import { AvailabilityCalendar } from './tutorProfile/AvailabilityCalendar'
 import { CertificateItem } from './tutorProfile/CertificateItem'
 import { LessonRequestForm } from './tutorProfile/LessonRequestForm'
 import { ReviewForm } from './tutorProfile/ReviewForm'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 export function TutorProfilePage() {
   const { tutorId = '' } = useParams()
   const [revision, setRevision] = useState(0)
-  const profile = useTutorProfile(tutorId, revision)
+  const { user } = useSession()
+  // The profile says what the session user may do, so it is read per user.
+  const profile = useDataSourceQuery(
+    (ds) => ds.getTutorProfile(tutorId),
+    [tutorId, user?.id],
+    revision,
+  )
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
@@ -73,7 +80,7 @@ function Profile({
           <div className="mt-1 text-sm text-muted-foreground">
             <p>{`Późne odwołania: ${String(profile.lateCancellationCount)}`}</p>
             <p className="text-xs">
-              Lekcje odwołane przez korepetytora mniej niż 2 dni przed terminem.
+              {`Lekcje odwołane przez korepetytora mniej niż ${formatDays(FREE_CANCELLATION_DAYS)} przed terminem.`}
             </p>
           </div>
         </div>
@@ -107,7 +114,11 @@ function Profile({
             ) : (
               <ul className="grid gap-3">
                 {profile.reviews.map((review) => (
-                  <li key={review.id} className="rounded-lg border bg-card p-4 text-card-foreground">
+                  <li
+                    key={review.id}
+                    aria-label={`Opinia: ${review.authorName}`}
+                    className="rounded-lg border bg-card p-4 text-card-foreground"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-medium">{review.authorName}</p>
                       <Stars stars={review.stars} />
@@ -167,7 +178,7 @@ function OfferingItem({ offering }: { offering: TutorProfileOffering }) {
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-semibold">{offering.subject.name}</p>
         <p className="shrink-0 font-medium text-primary">
-          {`${offering.hourlyRate.toLocaleString('pl-PL')} zł/h`}
+          {formatHourlyRate(offering.hourlyRate)}
         </p>
       </div>
       <p className="mt-1 text-sm text-muted-foreground">

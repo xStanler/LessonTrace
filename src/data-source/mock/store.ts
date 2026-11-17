@@ -20,9 +20,10 @@ import type { User } from '@/domain/tutors'
 
 /**
  * Bumped when the shape changes, and when the demo seed gains data an older
- * saved state would hide (12: bookings in progress for the demo Students).
+ * saved state would hide (12: bookings in progress for the demo Students;
+ * 13: a seeded late-cancellation request, and stored lapses).
  */
-const STATE_VERSION = 12
+const STATE_VERSION = 13
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {

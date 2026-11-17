@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { lessonNotesUrl, quizResultUrl, quizUrl } from '@/app/paths'
 import type { LessonView } from '@/domain/lessons'
+import type { Role } from '@/domain/tutors'
 
 const linkClass = 'text-primary underline-offset-4 hover:underline'
 
@@ -9,7 +10,7 @@ const linkClass = 'text-primary underline-offset-4 hover:underline'
  * recorded, its Quiz (for the student) or Quiz Result (for the tutor). The
  * Lesson Notes page explains when a lesson has none.
  */
-export function LessonNotesLinks({ lesson, side }: { lesson: LessonView; side: 'student' | 'tutor' }) {
+export function LessonNotesLinks({ lesson, side }: { lesson: LessonView; side: Role }) {
   if (lesson.status !== 'completed') return null
   return (
     <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">

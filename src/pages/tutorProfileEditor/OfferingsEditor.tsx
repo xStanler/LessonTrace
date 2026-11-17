@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { useDataSource } from '@/app/dataSourceContext'
-import { useCatalogue } from '@/app/useCatalogue'
+import { formatHourlyRate, HOURLY_RATE_UNIT } from '@/app/format'
 import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
@@ -18,6 +18,7 @@ import {
   parseNumber,
 } from './editorKit'
 import { EditorSection } from './EditorSection'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /** The tutor's Offerings: Subject, Levels, hourly rate and allowed lengths. */
 export function OfferingsEditor({
@@ -28,7 +29,7 @@ export function OfferingsEditor({
   onChanged: () => void
 }) {
   const dataSource = useDataSource()
-  const catalogue = useCatalogue()
+  const catalogue = loadedOrNull(useDataSourceQuery((ds) => ds.getCatalogue(), []))
   const action = useDomainAction()
   /** 'new', an Offering id being edited, or null. */
   const [editing, setEditing] = useState<string | null>(null)
@@ -95,7 +96,7 @@ export function OfferingsEditor({
                     {levelNames(offering.levelIds).join(', ')}
                   </p>
                   <p className="mt-1 text-sm">
-                    {offering.hourlyRate} zł/h · lekcje {offering.lengths.join(', ')} min
+                    {formatHourlyRate(offering.hourlyRate)} · lekcje {offering.lengths.join(', ')} min
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -203,7 +204,7 @@ function OfferingForm({
         </div>
         <div className="grid gap-2">
           <label htmlFor={`${id}-rate`} className={fieldLabelClassName}>
-            Stawka (zł/h)
+            {`Stawka (${HOURLY_RATE_UNIT})`}
           </label>
           <Input
             id={`${id}-rate`}

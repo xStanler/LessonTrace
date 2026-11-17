@@ -9,17 +9,45 @@ export function formatRating(rating: number): string {
   })
 }
 
-/** "1 opinia", "2 opinie", "5 opinii", "22 opinie"… */
-export function formatReviewCount(count: number): string {
+/**
+ * `count` with the Polish word form it takes: `one` for 1, `few` for 2–4
+ * (but not 12–14), `many` otherwise, e.g. "1 opinia", "2 opinie", "5 opinii".
+ */
+function formatCount(count: number, [one, few, many]: [string, string, string]): string {
   const lastDigit = count % 10
   const lastTwo = count % 100
   const word =
     count === 1
-      ? 'opinia'
+      ? one
       : lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)
-        ? 'opinie'
-        : 'opinii'
+        ? few
+        : many
   return `${String(count)} ${word}`
+}
+
+/** "1 opinia", "2 opinie", "5 opinii", "22 opinie"… */
+export function formatReviewCount(count: number): string {
+  return formatCount(count, ['opinia', 'opinie', 'opinii'])
+}
+
+/** "1 dzień", "2 dni" */
+export function formatDays(count: number): string {
+  return formatCount(count, ['dzień', 'dni', 'dni'])
+}
+
+/** "1 tydzień", "2 tygodnie", "8 tygodni" */
+export function formatWeeks(count: number): string {
+  return formatCount(count, ['tydzień', 'tygodnie', 'tygodni'])
+}
+
+/** "1 godzina", "24 godziny" */
+export function formatHours(count: number): string {
+  return formatCount(count, ['godzina', 'godziny', 'godzin'])
+}
+
+/** "1 minuta", "15 minut" */
+export function formatMinutes(count: number): string {
+  return formatCount(count, ['minuta', 'minuty', 'minut'])
 }
 
 /** "Ocena 4,5 (2 opinie)", or "Brak opinii". */
@@ -149,4 +177,23 @@ export function formatPrice(pln: number): string {
     minimumFractionDigits: Number.isInteger(pln) ? 0 : 2,
     maximumFractionDigits: 2,
   })} zł`
+}
+
+/** "120 zł/h", "67,5 zł/h" */
+export function formatHourlyRate(pln: number): string {
+  return `${pln.toLocaleString('pl-PL')} zł/h`
+}
+
+/** "zł/h", the unit of an hourly rate, e.g. for a field label. */
+export const HOURLY_RATE_UNIT = 'zł/h'
+
+const notificationTimeFormat = new Intl.DateTimeFormat('pl-PL', {
+  timeZone: TIME_ZONE,
+  dateStyle: 'medium',
+  timeStyle: 'short',
+})
+
+/** "2 mar 2026, 10:00", the short date and time of a Notification. */
+export function formatShortDateTime(iso: string): string {
+  return notificationTimeFormat.format(new Date(iso))
 }

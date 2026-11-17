@@ -1,21 +1,28 @@
 import { Bell } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { TIME_ZONE } from '@/config'
 import type { User } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
+import { formatShortDateTime } from './format'
 import { HeaderPopover } from './HeaderPopover'
 import { notificationMessages } from './notificationMessages'
-import { useNotifications } from './useNotifications'
-
-const timeFormat = new Intl.DateTimeFormat('pl-PL', {
-  timeZone: TIME_ZONE,
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
+import { useState } from 'react'
+import { useDataSource } from './dataSourceContext'
+import { loadedOrNull, useDataSourceQuery } from './useDataSourceQuery'
 
 /** The header bell: the unread count, and the list of notifications. */
 export function NotificationBell({ user }: { user: User }) {
-  const { notifications, reload, markRead } = useNotifications(user.id)
+  const dataSource = useDataSource()
+  const [revision, setRevision] = useState(0)
+  const notifications = loadedOrNull(
+    useDataSourceQuery((ds) => ds.listNotifications(), [user.id], revision),
+  )
+  const reload = () => {
+    setRevision((each) => each + 1)
+  }
+  async function markRead(notificationId: string) {
+    await dataSource.markNotificationRead(notificationId)
+    reload()
+  }
   const unread = notifications?.filter((each) => !each.read).length ?? 0
 
   return (
@@ -57,7 +64,7 @@ export function NotificationBell({ user }: { user: User }) {
                 </p>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <time dateTime={each.createdAt} className="text-xs text-muted-foreground">
-                    {timeFormat.format(new Date(each.createdAt))}
+                    {formatShortDateTime(each.createdAt)}
                   </time>
                   {!each.read && (
                     <Button

@@ -1,16 +1,16 @@
 import { Link } from 'react-router'
 import { formatDate } from '@/app/format'
 import { tutorProfileUrl } from '@/app/paths'
-import { useOwnReviews } from '@/app/useOwnReviews'
 import { Stars } from '@/components/Stars'
 import type { User } from '@/domain/tutors'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /**
  * The student's own Reviews, read-only. Each links to the Tutor Profile,
  * where the Review is written and edited.
  */
 export function OwnReviewList({ user }: { user: User }) {
-  const reviews = useOwnReviews(user.id)
+  const reviews = loadedOrNull(useDataSourceQuery((ds) => ds.listOwnReviews(), [user.id]))
   if (reviews === null) return <p>Wczytujemy…</p>
   if (reviews.length === 0) {
     return (
@@ -23,7 +23,7 @@ export function OwnReviewList({ user }: { user: User }) {
   return (
     <ul className="mt-1 grid gap-3">
       {reviews.map((review) => (
-        <li key={review.id} className="rounded-lg border bg-background p-3 text-foreground">
+        <li key={review.id} aria-label={`Opinia o: ${review.tutorName}`} className="rounded-lg border bg-background p-3 text-foreground">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               to={tutorProfileUrl(review.tutorId)}

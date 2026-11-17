@@ -1,12 +1,21 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { formatLessonTime, formatPrice, formatSeriesPattern, formatSeriesRange } from '@/app/format'
+import {
+  formatLessonTime,
+  formatPrice,
+  formatSeriesPattern,
+  formatSeriesRange,
+  formatWeeks,
+} from '@/app/format'
+import { BOOKING_HORIZON_WEEKS } from '@/domain/policy'
 import { tutorProfileUrl } from '@/app/paths'
+import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import type { LessonSeriesStatus, LessonSeriesView } from '@/domain/lessons'
+import type { Role } from '@/domain/tutors'
 
-const statusLabels: Partial<Record<LessonSeriesStatus, string>> = {
-  ended: 'Cykl dobiegł końca',
-  cancelled: 'Cykl zakończony',
+const statusLooks: Partial<Record<LessonSeriesStatus, StatusLook>> = {
+  ended: { label: 'Cykl dobiegł końca' },
+  cancelled: { label: 'Cykl zakończony' },
 }
 
 /**
@@ -21,7 +30,7 @@ export function LessonSeriesList({
   actions,
 }: {
   series: LessonSeriesView[] | null
-  side: 'student' | 'tutor'
+  side: Role
   empty: string
   /** What can be done about each skipped date, e.g. proposing a time to fill it. */
   skippedDateAction?: (series: LessonSeriesView, skippedStart: string) => ReactNode
@@ -36,9 +45,13 @@ export function LessonSeriesList({
       {series.map((each) => {
         const next = each.upcomingLessons.at(0)
         const active = each.status === 'active'
-        const statusLabel = statusLabels[each.status]
+        const statusLook = statusLooks[each.status]
         return (
-          <li key={each.id} className="rounded-lg border bg-background p-3 text-foreground">
+          <li
+            key={each.id}
+            aria-label={`${side === 'student' ? each.tutorName : each.studentName}, ${each.subject.name}, ${formatSeriesPattern(each.series.firstDate, each.series.time, each.length)}`}
+            className="rounded-lg border bg-background p-3 text-foreground"
+          >
             {side === 'student' ? (
               <Link
                 to={tutorProfileUrl(each.tutorId)}
@@ -49,10 +62,8 @@ export function LessonSeriesList({
             ) : (
               <p className="font-medium">{each.studentName}</p>
             )}
-            {statusLabel !== undefined && (
-              <span className="mt-1 inline-block rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
-                {statusLabel}
-              </span>
+            {statusLook !== undefined && (
+              <StatusPill look={statusLook} className="mt-1 inline-block" />
             )}
             <p className="mt-1 text-sm">{`${each.subject.name} · ${each.level.name}`}</p>
             <p className="text-sm">
@@ -72,7 +83,7 @@ export function LessonSeriesList({
             </p>
             {active && each.series.endDate === null && (
               <p className="text-xs text-muted-foreground">
-                Kolejne lekcje pojawiają się w grafiku na bieżąco, do 8 tygodni naprzód.
+                {`Kolejne lekcje pojawiają się w grafiku na bieżąco, do ${formatWeeks(BOOKING_HORIZON_WEEKS)} naprzód.`}
               </p>
             )}
             {each.series.skippedStarts.length > 0 && (
