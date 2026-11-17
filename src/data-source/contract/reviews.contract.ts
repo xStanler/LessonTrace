@@ -177,6 +177,28 @@ export function describeReviewsContract(setUp: ContractSetUp) {
       expect((await dataSource.getReviewEligibility('tutor-anna')).eligible).toBe(true)
     })
 
+    it('a series that reached its end date with fewer than 5 completed lessons makes the student eligible', async () => {
+      const { dataSource, clock } = setUp({ seed: seedWith(parts) })
+      await dataSource.logInAs('student-julia')
+      const sent = await dataSource.createLessonRequest({
+        tutorId: 'tutor-anna',
+        offeringId: 'tutor-anna-offering-1',
+        levelId: 'liceum',
+        length: 60,
+        start: NEXT_WEEK,
+        series: { endDate: '2026-03-16' },
+      })
+      await dataSource.logInAs('tutor-anna')
+      await dataSource.approveLessonRequest(sent.id)
+      await dataSource.logInAs('student-julia')
+
+      // The first lesson is done, the second (16 March) hasn't ended yet.
+      clock.set('2026-03-16T16:59:00.000Z')
+      expect((await dataSource.getReviewEligibility('tutor-anna')).eligible).toBe(false)
+      clock.set('2026-03-16T17:00:00.000Z')
+      expect((await dataSource.getReviewEligibility('tutor-anna')).eligible).toBe(true)
+    })
+
     it('a series cancelled before any of its lessons was completed doesn’t', async () => {
       const { dataSource, clock } = setUp({ seed: seedWith(parts) })
       const booking = await bookSeries(dataSource)

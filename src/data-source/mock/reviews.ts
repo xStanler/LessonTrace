@@ -2,6 +2,7 @@ import { DomainError } from '@/domain/errors'
 import type { Booking, Lesson, LessonSeriesBooking } from '@/domain/lessons'
 import type { OwnReview, Review, ReviewEligibility, ReviewInput } from '@/domain/profiles'
 import { requireRole } from './actor'
+import { lessonSeriesViewOf } from './lessonSeries'
 import { lessonStatusAt } from './lessons'
 import { nextId } from './sequentialId'
 import type { MockState, MockStore } from './store'
@@ -33,8 +34,8 @@ export function ratingOf(state: MockState, tutorId: string): number | null {
 /**
  * Whether the student has a completed Booking with the tutor at `now`: a
  * completed single lesson (a seeded lesson without a Booking counts as one),
- * or a Lesson Series with 5 completed lessons, or cancelled after at least
- * one.
+ * or a Lesson Series with 5 completed lessons, or cancelled or past its end
+ * date after at least one.
  */
 function hasCompletedBooking(
   state: MockState,
@@ -57,7 +58,10 @@ function hasCompletedBooking(
     completedPerSeries.set(booking, (completedPerSeries.get(booking) ?? 0) + 1)
   }
   return [...completedPerSeries].some(
-    ([series, count]) => count >= SERIES_LESSONS_TO_REVIEW || series.cancelledAt !== undefined,
+    ([series, count]) =>
+      count >= SERIES_LESSONS_TO_REVIEW ||
+      series.cancelledAt !== undefined ||
+      lessonSeriesViewOf(state, now, series)?.status === 'ended',
   )
 }
 
@@ -97,7 +101,7 @@ export function saveReview(
     throw new DomainError('not-eligible-to-review', `No completed Booking with ${tutorId}`)
   }
   if (!Number.isInteger(input.stars) || input.stars < 1 || input.stars > 5) {
-    throw new DomainError('invalid-review-stars', `Not 1â€“5 stars: ${String(input.stars)}`)
+    throw new DomainError('invalid-review-stars', `Not 1–5 stars: ${String(input.stars)}`)
   }
   const text = input.text?.trim() ?? ''
   const fields = { stars: input.stars, text: text === '' ? null : text, updatedAt: now }

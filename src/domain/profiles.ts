@@ -77,7 +77,8 @@ export interface ReviewInput {
 export interface ReviewEligibility {
   /**
    * True once they have a completed Booking with the tutor: a completed
-   * single lesson, or a Lesson Series with 5 completed lessons or cancelled
+   * single lesson, or a Lesson Series with 5 completed lessons, or cancelled
+   * or past its end date,
    * after at least one. Stays true once they have a Review, so they can edit it.
    */
   eligible: boolean
