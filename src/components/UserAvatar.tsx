@@ -2,7 +2,13 @@ import type { User } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
 
 /** A user's photo as a circle, or their initial when they have none. */
-export function UserAvatar({ user, className }: { user: User; className?: string }) {
+export function UserAvatar({
+  user,
+  className,
+}: {
+  user: Pick<User, 'name' | 'photoUrl'>
+  className?: string
+}) {
   return user.photoUrl ? (
     <img
       src={user.photoUrl}

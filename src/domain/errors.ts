@@ -11,6 +11,20 @@ export type DomainErrorCode =
   | 'invalid-lesson-request'
   | 'lesson-request-not-pending'
   | 'not-eligible-to-review'
+  // Accounts
+  | 'name-required'
+  // Tutor profile management
+  | 'file-too-large'
+  | 'not-in-catalogue'
+  | 'offering-needs-level'
+  | 'offering-needs-length'
+  | 'invalid-lesson-length'
+  | 'hourly-rate-not-positive'
+  | 'certificate-needs-name'
+  | 'certificate-needs-issuer'
+  | 'invalid-certificate-year'
+  | 'invalid-availability-window'
+  | 'availability-windows-overlap'
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode
