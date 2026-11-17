@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { ArrowLeft, UserX } from 'lucide-react'
 import { formatDate, formatRatingSummary } from '@/app/format'
 import { paths } from '@/app/paths'
+import { useSession } from '@/app/session'
 import { useTutorProfile } from '@/app/useTutorProfile'
 import { Stars } from '@/components/Stars'
 import { buttonVariants } from '@/components/ui/button'
@@ -10,10 +11,12 @@ import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
 import { AvailabilityCalendar } from './tutorProfile/AvailabilityCalendar'
 import { CertificateItem } from './tutorProfile/CertificateItem'
 import { LessonRequestForm } from './tutorProfile/LessonRequestForm'
+import { ReviewForm } from './tutorProfile/ReviewForm'
 
 export function TutorProfilePage() {
   const { tutorId = '' } = useParams()
-  const profile = useTutorProfile(tutorId)
+  const [revision, setRevision] = useState(0)
+  const profile = useTutorProfile(tutorId, revision)
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
@@ -29,13 +32,26 @@ export function TutorProfilePage() {
       ) : profile.status === 'refused' ? (
         <NotFound />
       ) : (
-        <Profile key={tutorId} profile={profile.value} />
+        <Profile
+          key={tutorId}
+          profile={profile.value}
+          onReviewSaved={() => {
+            setRevision((current) => current + 1)
+          }}
+        />
       )}
     </div>
   )
 }
 
-function Profile({ profile }: { profile: TutorProfile }) {
+function Profile({
+  profile,
+  onReviewSaved,
+}: {
+  profile: TutorProfile
+  onReviewSaved: () => void
+}) {
+  const { user } = useSession()
   return (
     <article className="mt-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -76,6 +92,12 @@ function Profile({ profile }: { profile: TutorProfile }) {
           <Section title="Zarezerwuj lekcję">
             <LessonRequestForm profile={profile} />
           </Section>
+
+          {user?.roles.includes('student') === true && (
+            <Section title="Twoja opinia">
+              <ReviewForm tutorId={profile.tutorId} student={user} onSaved={onReviewSaved} />
+            </Section>
+          )}
 
           <Section title="Opinie">
             {profile.reviews.length === 0 ? (

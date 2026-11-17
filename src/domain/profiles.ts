@@ -60,3 +60,22 @@ export interface TutorProfile {
   /** Lessons the tutor cancelled less than 2 days before the start. */
   lateCancellationCount: number
 }
+
+/** What a student writes in their Review: 1–5 whole stars and optional text. */
+export interface ReviewInput {
+  stars: number
+  /** Blank text is stored as null. */
+  text?: string | null
+}
+
+/** Whether the session student may review a tutor, and their Review so far. */
+export interface ReviewEligibility {
+  /**
+   * True once they have a completed Booking with the tutor: a completed
+   * single lesson, or a Lesson Series with 5 completed lessons or cancelled
+   * after at least one. Stays true once they have a Review, so they can edit it.
+   */
+  eligible: boolean
+  /** Their Review of this tutor, or null before they write one. */
+  review: Review | null
+}

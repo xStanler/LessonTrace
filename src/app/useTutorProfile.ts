@@ -24,8 +24,11 @@ export function settle<T>(promise: Promise<T>, done: (result: Loaded<T>) => void
   )
 }
 
-/** The public Tutor Profile. */
-export function useTutorProfile(tutorId: string): Loaded<TutorProfile> {
+/**
+ * The public Tutor Profile. Bumping `revision` reads it again, keeping the
+ * profile shown meanwhile (e.g. after the student saved a Review).
+ */
+export function useTutorProfile(tutorId: string, revision = 0): Loaded<TutorProfile> {
   const dataSource = useDataSource()
   const [state, setState] = useState<{ key: string; result: Loaded<TutorProfile> } | null>(null)
 
@@ -37,7 +40,7 @@ export function useTutorProfile(tutorId: string): Loaded<TutorProfile> {
     return () => {
       current = false
     }
-  }, [dataSource, tutorId])
+  }, [dataSource, tutorId, revision])
 
   return state?.key === tutorId ? state.result : loading
 }

@@ -16,6 +16,7 @@ import { describeRequestAnswersContract } from './requestAnswers.contract'
 import { describeRequestLifecycleContract } from './requestLifecycle.contract'
 import { describeRequestsContract } from './requests.contract'
 import { describeRescheduleContract } from './reschedule.contract'
+import { describeReviewsContract } from './reviews.contract'
 import { describeSearchContract } from './search.contract'
 import { describeSessionContract } from './session.contract'
 import { describeTutorProfileManagementContract } from './tutorProfileManagement.contract'
@@ -50,5 +51,6 @@ export function describeDataSourceContract(
     describeRescheduleContract(setUp)
     describeLessonNotesContract(setUp)
     describeRecordingContract(setUp)
+    describeReviewsContract(setUp)
   })
 }
