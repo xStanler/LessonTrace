@@ -1,34 +1,50 @@
 import type { Persistence } from '@/data-source/persistence'
+import { emptySeed, type Seed, type SeedTutorProfile } from '@/data-source/seed'
+import type { User } from '@/domain/tutors'
+
+const STATE_VERSION = 2
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
-  version: 1
+  version: typeof STATE_VERSION
+  users: User[]
+  tutorProfiles: SeedTutorProfile[]
 }
 
-function initialState(): MockState {
-  return { version: 1 }
+function stateFromSeed(seed: Seed): MockState {
+  const copy = structuredClone(seed)
+  return {
+    version: STATE_VERSION,
+    users: copy.users,
+    tutorProfiles: copy.tutorProfiles,
+  }
 }
 
 function isMockState(value: unknown): value is MockState {
   return (
     typeof value === 'object' &&
     value !== null &&
-    (value as { version?: unknown }).version === 1
+    (value as { version?: unknown }).version === STATE_VERSION
   )
 }
 
 /**
- * The in-memory store behind the mock. It loads from persistence once and
- * writes every change straight back, so the demo survives a page reload.
+ * The in-memory store behind the mock. It loads from persistence once (or
+ * from the seed when nothing valid is saved) and writes every change straight
+ * back, so the demo survives a page reload.
  */
 export interface MockStore {
   read(): MockState
   update(change: (state: MockState) => MockState): MockState
 }
 
-export function createMockStore(persistence: Persistence): MockStore {
+export function createMockStore(
+  persistence: Persistence,
+  seed: Seed = emptySeed,
+): MockStore {
   const loaded = persistence.load()
-  let state = isMockState(loaded) ? loaded : initialState()
+  let state = isMockState(loaded) ? loaded : stateFromSeed(seed)
+  if (!isMockState(loaded)) persistence.save(state)
   return {
     read: () => state,
     update: (change) => {

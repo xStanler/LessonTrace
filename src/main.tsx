@@ -5,12 +5,14 @@ import './index.css'
 import { App } from '@/app/App'
 import { routes } from '@/app/routes'
 import { systemClock } from '@/data-source/clock'
+import { createDemoSeed } from '@/data-source/demoSeed'
 import { createMockDataSource } from '@/data-source/mock/createMockDataSource'
 import { createLocalStoragePersistence } from '@/data-source/persistence'
 
 const dataSource = createMockDataSource({
   persistence: createLocalStoragePersistence('lessontrace-demo'),
   clock: systemClock,
+  seed: createDemoSeed(systemClock.now()),
 })
 const router = createBrowserRouter(routes)
 
