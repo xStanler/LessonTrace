@@ -26,15 +26,10 @@ export function slotProblem(
   const profile = state.tutorProfiles.find((each) => each.tutorId === tutorId)
   if (profile === undefined) return 'not-found'
 
-  if (start < addMinutes(now, MINIMUM_NOTICE_MINUTES) || start > bookingHorizonEnd(now)) {
-    return 'outside-booking-window'
-  }
+  const problem = timeProblem(now, start)
+  if (problem !== null) return problem
 
   const date = localDateOf(start)
-  const time = localTimeOf(start)
-  const onGrid = Number(time.slice(3)) % 15 === 0 && localToInstant(date, time) === start
-  if (!onGrid) return 'slot-unavailable'
-
   const end = addMinutes(start, length)
   const weekday = weekdayOf(date)
   const insideWindow = profile.availability.some(
@@ -46,6 +41,39 @@ export function slotProblem(
   if (!insideWindow) return 'slot-unavailable'
 
   return overlapsScheduledLesson(state, tutorId, start, length) ? 'slot-unavailable' : null
+}
+
+/**
+ * Why a tutor can't propose a lesson of `length` minutes at `start` in a
+ * Counter-proposal, or null when they can. Like `slotProblem`, but the slot
+ * need not fall inside the tutor's Availability.
+ */
+export function counterProposalSlotProblem(
+  state: MockState,
+  now: string,
+  tutorId: string,
+  start: string,
+  length: LessonLength,
+): DomainErrorCode | null {
+  return (
+    timeProblem(now, start) ??
+    (overlapsScheduledLesson(state, tutorId, start, length) ? 'slot-unavailable' : null)
+  )
+}
+
+/**
+ * Why `start` can't be requested at `now` regardless of the tutor: it must
+ * be at least 3 days and at most 8 weeks ahead, on the 15-minute grid in
+ * Warsaw time.
+ */
+function timeProblem(now: string, start: string): DomainErrorCode | null {
+  if (start < addMinutes(now, MINIMUM_NOTICE_MINUTES) || start > bookingHorizonEnd(now)) {
+    return 'outside-booking-window'
+  }
+  const date = localDateOf(start)
+  const time = localTimeOf(start)
+  const onGrid = Number(time.slice(3)) % 15 === 0 && localToInstant(date, time) === start
+  return onGrid ? null : 'slot-unavailable'
 }
 
 /** Whether two lessons, each a start (ISO) and a length in minutes, overlap. */

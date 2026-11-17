@@ -35,7 +35,10 @@ export interface LessonRequest {
   offeringId: string
   levelId: string
   length: LessonLength
-  /** ISO timestamp of the (first) lesson's start. */
+  /**
+   * ISO timestamp of the (first) lesson's start: the student's choice, or
+   * once they accept a Counter-proposal, its start.
+   */
   start: string
   /** PLN: the Offering's hourly rate × length / 60. */
   price: number
@@ -46,13 +49,45 @@ export interface LessonRequest {
   status: LessonRequestStatus
   /** ISO timestamps. */
   createdAt: string
-  /** The earlier of creation + 48 h and the lesson start − 2 days. */
+  /**
+   * When the request expires unless answered: the earlier of creation +
+   * 48 h and the lesson start − 2 days. A Counter-proposal resets it to 48 h
+   * from sending (capped at 2 days before the proposed lesson), and declining
+   * one to 48 h from declining (capped at 2 days before the original lesson).
+   */
   expiresAt: string
   /**
    * For a Lesson Series request: the weekly pattern, which starts with the
    * lesson at `start`. Left out for a one-time lesson.
    */
   series?: LessonSeriesPattern
+  /** The tutor's Counter-proposal, once one was sent. */
+  counterProposal?: CounterProposal
+}
+
+/**
+ * A tutor's reply to a Lesson Request suggesting a different slot, which the
+ * student accepts or declines. Its optional message is attached to the
+ * request's `messages`.
+ */
+export interface CounterProposal {
+  /** ISO timestamp of the proposed (first) lesson's start. */
+  start: string
+  /** For a Lesson Series request: the weekly pattern from the proposed start. */
+  series?: LessonSeriesPattern
+  /** ISO timestamp. */
+  sentAt: string
+}
+
+/** What a tutor sends as a Counter-proposal. */
+export interface CounterProposalInput {
+  /**
+   * ISO timestamp on the 15-minute grid, at least 3 days and at most 8
+   * weeks ahead, clear of the tutor's scheduled lessons. It need not fall
+   * inside Availability.
+   */
+  start: string
+  message?: string
 }
 
 /** The weekly pattern a Lesson Series request asks for. */

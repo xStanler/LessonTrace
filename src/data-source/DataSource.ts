@@ -13,6 +13,7 @@ import type { ProfileCompleteness } from '@/domain/profileCompleteness'
 import type { TutorProfile } from '@/domain/profiles'
 import type { Certificate } from '@/domain/profiles'
 import type {
+  CounterProposalInput,
   CreateLessonRequestInput,
   LessonRequestApproval,
   LessonRequestView,
@@ -194,7 +195,15 @@ export interface DataSource {
   listLessonRequests(): Promise<LessonRequestView[]>
 
   /**
-   * Approves a pending Lesson Request the session tutor received: it becomes
+   * The session student withdraws a pending Lesson Request they sent: it
+   * becomes `withdrawn` and the tutor is notified. Rejects with
+   * 'lesson-request-not-pending' once the tutor has answered.
+   */
+  withdrawLessonRequest(requestId: string): Promise<LessonRequestView>
+
+  /**
+   * Approves a pending (or counter-declined) Lesson Request the session
+   * tutor received, at its original time: it becomes
    * `approved` and its Booking is created: a single `scheduled` Lesson
    * (priced like the request), or a Lesson Series with a lesson on each of
    * its dates except those that clash with the tutor's lessons, which are
@@ -205,10 +214,42 @@ export interface DataSource {
   approveLessonRequest(requestId: string): Promise<LessonRequestApproval>
 
   /**
-   * Declines a pending Lesson Request the session tutor received, attaching
+   * Declines a pending (or counter-declined) Lesson Request the session
+   * tutor received, attaching
    * their optional message, and notifies the student.
    */
   declineLessonRequest(requestId: string, message?: string): Promise<LessonRequestView>
+
+  /**
+   * Answers a pending Lesson Request the session tutor received with a
+   * Counter-proposal: another start for the same lesson (or series), with an
+   * optional message attached. The request becomes `countered` and its
+   * expiry is reset so the student has 48 h, capped at 2 days before the
+   * proposed lesson. The slot follows the request's grid, notice, horizon
+   * and overlap rules but need not fall inside Availability. Notifies the
+   * student. Rejects with 'slot-unavailable', 'outside-booking-window' or
+   * 'invalid-series-end-date'.
+   */
+  sendCounterProposal(requestId: string, input: CounterProposalInput): Promise<LessonRequestView>
+
+  /**
+   * The session student accepts the Counter-proposal on their request: it
+   * is approved and booked at the proposed time (a series follows the
+   * proposed weekday and time), competing requests are declined
+   * automatically as for approveLessonRequest, and the tutor is notified.
+   * Rejects with 'lesson-request-not-countered' when no Counter-proposal is
+   * open, or 'slot-unavailable' when the time has been taken since.
+   */
+  acceptCounterProposal(requestId: string): Promise<LessonRequestApproval>
+
+  /**
+   * The session student declines the Counter-proposal on their request: it
+   * becomes `counter-declined`, and the tutor, who is notified, approves or
+   * declines the original time with approveLessonRequest or
+   * declineLessonRequest, within 48 h (capped at 2 days before the lesson).
+   * Rejects with 'lesson-request-not-countered'.
+   */
+  declineCounterProposal(requestId: string): Promise<LessonRequestView>
 
   // Lessons
 

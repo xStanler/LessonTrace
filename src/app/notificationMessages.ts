@@ -12,4 +12,13 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Korepetytor odrzucił Twoją prośbę o lekcję. Szczegóły znajdziesz w panelu ucznia.',
   'lesson-request-auto-declined':
     'Wybrany przez Ciebie termin zajął już inny uczeń, więc Twoja prośba o lekcję została odrzucona. Wybierz inny termin.',
+  'lesson-request-withdrawn': 'Uczeń wycofał prośbę o lekcję.',
+  'lesson-request-expired':
+    'Prośba o lekcję wygasła, bo nikt na nią nie odpowiedział na czas. Szczegóły znajdziesz w panelu.',
+  'counter-proposal-received':
+    'Korepetytor zaproponował inny termin lekcji. Przyjmij go lub odrzuć w panelu ucznia.',
+  'counter-proposal-accepted':
+    'Uczeń przyjął Twoją propozycję terminu. Lekcja jest w Twoim grafiku.',
+  'counter-proposal-declined':
+    'Uczeń odrzucił Twoją propozycję terminu. Zaakceptuj albo odrzuć pierwotny termin w panelu korepetytora.',
 }

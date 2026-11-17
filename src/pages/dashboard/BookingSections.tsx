@@ -35,8 +35,15 @@ export function TutorBookingSections({ user }: { user: User }) {
   const requests = useLessonRequests(user.id, version)
   const lessons = useLessons(user.id, version)
   const series = useLessonSeries(user.id, version)
+  // Open requests: those to answer and Counter-proposals awaiting the student.
   const pending =
-    requests?.filter((each) => each.tutorId === user.id && each.status === 'pending') ?? null
+    requests?.filter(
+      (each) =>
+        each.tutorId === user.id &&
+        (each.status === 'pending' ||
+          each.status === 'countered' ||
+          each.status === 'counter-declined'),
+    ) ?? null
 
   return (
     <>
@@ -77,9 +84,10 @@ export function TutorBookingSections({ user }: { user: User }) {
  * Requests the student sent with their status, and past lessons.
  */
 export function StudentBookingSections({ user }: { user: User }) {
-  const requests = useLessonRequests(user.id)
-  const lessons = useLessons(user.id)
-  const series = useLessonSeries(user.id)
+  const [version, setVersion] = useState(0)
+  const requests = useLessonRequests(user.id, version)
+  const lessons = useLessons(user.id, version)
+  const series = useLessonSeries(user.id, version)
   const sent = requests?.filter((each) => each.studentId === user.id) ?? null
 
   return (
@@ -102,6 +110,9 @@ export function StudentBookingSections({ user }: { user: User }) {
           requests={sent}
           side="student"
           empty="Nie masz jeszcze żadnych próśb o lekcje."
+          onAnswered={() => {
+            setVersion((each) => each + 1)
+          }}
         />
       </DashboardSection>
       <DashboardSection title="Twoje cykle lekcji">

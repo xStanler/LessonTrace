@@ -14,6 +14,8 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
     'Podaj poprawną datę zakończenia cyklu, nie wcześniejszą niż pierwsza lekcja.',
   'lesson-request-not-pending':
     'Ta prośba o lekcję ma już odpowiedź. Odśwież stronę, aby zobaczyć jej status.',
+  'lesson-request-not-countered':
+    'Ta propozycja terminu nie czeka już na odpowiedź. Odśwież stronę, aby zobaczyć status prośby.',
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
   'lesson-not-scheduled':
     'Ta lekcja się już odbyła albo została odwołana, więc jej pokój jest zamknięty.',

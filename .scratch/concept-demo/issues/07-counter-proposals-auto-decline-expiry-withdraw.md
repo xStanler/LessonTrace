@@ -4,14 +4,26 @@
 
 **Blocked by:** 06
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Lifecycle `pending` → `countered` → `approved` | `counter-declined` → `approved` | `declined` (contract tests)
-- [ ] A Counter-proposal resets the expiry so the student has 48 h, capped at 2 days before the proposed lesson (contract test)
-- [ ] Approving auto-declines competing overlapping requests with a notification to each student (contract test)
-- [ ] Requests become `expired` once past expiry, using the fake clock (contract test)
-- [ ] Withdraw sets `withdrawn`; only the requesting student can withdraw (contract test)
-- [ ] Notifications for every transition
-- [ ] Counter-proposal → student accepts → lesson booked (app test)
+- [x] Lifecycle `pending` → `countered` → `approved` | `counter-declined` → `approved` | `declined` (contract tests)
+- [x] A Counter-proposal resets the expiry so the student has 48 h, capped at 2 days before the proposed lesson (contract test)
+- [x] Approving auto-declines competing overlapping requests with a notification to each student (contract test)
+- [x] Requests become `expired` once past expiry, using the fake clock (contract test)
+- [x] Withdraw sets `withdrawn`; only the requesting student can withdraw (contract test)
+- [x] Notifications for every transition
+- [x] Counter-proposal → student accepts → lesson booked (app test)
 
 Spec: `.scratch/concept-demo/spec.md`. Vocabulary: `GLOSSARY.md`. Architecture: `docs/adr/0001-frontend-only-demo-behind-datasource-seam.md`.
+
+## Comments
+
+**Implemented.** New operations `sendCounterProposal`, `acceptCounterProposal`, `declineCounterProposal` and `withdrawLessonRequest`. `approveLessonRequest` and `declineLessonRequest` also answer a `counter-declined` request at its original time. Expiry runs in the mock's clock catch-up before every operation (`expireLessonRequests`) and notifies both sides, dated at the expiry. New notification types: `counter-proposal-received`, `counter-proposal-accepted`, `counter-proposal-declined`, `lesson-request-withdrawn` and `lesson-request-expired`. New error code `lesson-request-not-countered`. Mock state version is 9. Contract tests are in `contract/requestLifecycle.contract.ts`, the app journeys in `test/journeys/counter-proposal.test.tsx`. On the dashboards, the tutor gets "Zaproponuj inny termin" (a date and time form), and the student gets "Przyjmij termin" / "Odrzuć termin" and "Wycofaj prośbę".
+
+Defaults chosen where the spec is silent:
+- A Counter-proposal slot must be on the 15-minute grid, inside the booking window (3 days to 8 weeks) and clear of the tutor's lessons. Availability doesn't apply. For a series request it moves the whole weekly pattern and keeps the end date (`invalid-series-end-date` if the proposal starts after it).
+- After the student declines a Counter-proposal, the tutor gets a fresh 48 h (capped at 2 days before the original lesson) before the request expires.
+- Auto-decline covers every open request: pending and counter-declined ones at their own time, countered ones at their proposed time. Accepting a Counter-proposal auto-declines like an approval.
+- Withdraw is allowed only while `pending`.
+
+Known gap: the demo seed has no requests yet (ticket 15).
