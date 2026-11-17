@@ -18,7 +18,11 @@ import type { LessonRequest } from '@/domain/requests'
 import type { RescheduleProposal } from '@/domain/reschedule'
 import type { User } from '@/domain/tutors'
 
-const STATE_VERSION = 11
+/**
+ * Bumped when the shape changes, and when the demo seed gains data an older
+ * saved state would hide (12: bookings in progress for the demo Students).
+ */
+const STATE_VERSION = 12
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {

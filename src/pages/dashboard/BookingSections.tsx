@@ -19,6 +19,7 @@ import { LessonList } from './LessonList'
 import { LessonNotesLinks } from './LessonNotesLinks'
 import { LessonRequestList } from './LessonRequestList'
 import { LessonSeriesList } from './LessonSeriesList'
+import { OwnReviewList } from './OwnReviewList'
 import { RescheduleAction } from './RescheduleAction'
 import { RescheduleProposalList } from './RescheduleProposalList'
 
@@ -177,7 +178,8 @@ export function TutorBookingSections({ user }: { user: User }) {
 
 /**
  * The Student Dashboard's booking sections: upcoming lessons, the Lesson
- * Requests the student sent with their status, and past lessons.
+ * Requests the student sent with their status, Lesson Series, past lessons
+ * and the student's own Reviews.
  */
 export function StudentBookingSections({ user }: { user: User }) {
   const [version, setVersion] = useState(0)
@@ -248,6 +250,9 @@ export function StudentBookingSections({ user }: { user: User }) {
           empty="Tu pojawią się Twoje minione lekcje z notatkami i quizami."
           actions={(lesson) => <LessonNotesLinks lesson={lesson} side="student" />}
         />
+      </DashboardSection>
+      <DashboardSection title="Twoje opinie">
+        <OwnReviewList user={user} />
       </DashboardSection>
     </>
   )

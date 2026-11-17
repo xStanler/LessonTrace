@@ -24,6 +24,11 @@ export interface Review {
   updatedAt: string
 }
 
+/** One of the session student's own Reviews, with the reviewed tutor's name. */
+export interface OwnReview extends Review {
+  tutorName: string
+}
+
 /** An Offering as shown on the Tutor Profile, with catalogue names resolved. */
 export interface TutorProfileOffering {
   id: string

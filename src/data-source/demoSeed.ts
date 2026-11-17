@@ -1,4 +1,5 @@
 import type { AvailabilityWindow, LessonLength, Offering, User, Weekday } from '@/domain/tutors'
+import { demoBookings } from './demoBookings'
 import { demoLessonNotes } from './demoLessonNotes'
 import { DEMO_STUDENTS, demoWelcomeNotifications } from './demoStudents'
 import { demoSeedProfiles } from './demoSeedProfiles'
@@ -207,25 +208,33 @@ function demoTutor(tutor: DemoTutor): { user: User; profile: SeedTutorProfile } 
 /**
  * The demo data the app starts with (spec "Seed data"). Dates are built
  * relative to `nowIso` (the clock's now) so the demo always looks current;
- * "reset demo data" calls it again. The "log in as…" picker offers every
- * tutor and the demo Students, not the background authors of Reviews.
+ * "reset demo data" calls it again. The demo Students start with past
+ * lessons (Lesson Notes, Quizzes), Reviews and bookings in progress (a
+ * Lesson Series, upcoming lessons, pending requests, a Counter-proposal and
+ * Reschedule Proposals), so every flow is visible at once. The "log in as…"
+ * picker offers every tutor and the demo Students, not the background
+ * authors of Reviews.
  */
 export function createDemoSeed(nowIso: string): Seed {
   const tutors = DEMO_TUTORS.map(demoTutor)
   const tutorProfiles = tutors.map((each) => each.profile)
   const extras = demoSeedProfiles(nowIso, tutorProfiles)
   const afterLessons = demoLessonNotes(nowIso, tutorProfiles)
+  const inProgress = demoBookings(nowIso, tutorProfiles)
   const personas = [...tutors.map((each) => each.user), ...DEMO_STUDENTS]
   return {
     users: [...personas, ...extras.users],
     tutorProfiles,
     certificates: extras.certificates,
     reviews: extras.reviews,
-    lessons: [...extras.lessons, ...afterLessons.lessons],
+    lessons: [...extras.lessons, ...afterLessons.lessons, ...inProgress.lessons],
+    bookings: inProgress.bookings,
+    lessonRequests: inProgress.lessonRequests,
+    rescheduleProposals: inProgress.rescheduleProposals,
     lessonNotes: afterLessons.lessonNotes,
     quizzes: afterLessons.quizzes,
     quizResults: afterLessons.quizResults,
-    notifications: demoWelcomeNotifications(personas, nowIso),
+    notifications: [...demoWelcomeNotifications(personas, nowIso), ...inProgress.notifications],
     demoUserIds: personas.map((each) => each.id),
   }
 }

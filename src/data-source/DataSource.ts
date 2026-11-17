@@ -19,6 +19,7 @@ import type {
 } from '@/domain/reschedule'
 import type {
   Certificate,
+  OwnReview,
   Review,
   ReviewEligibility,
   ReviewInput,
@@ -457,4 +458,10 @@ export interface DataSource {
    * from 1 to 5. Students only. Tutors can't reply.
    */
   saveReview(tutorId: string, input: ReviewInput): Promise<Review>
+
+  /**
+   * The session student's own Reviews, with each tutor's name, latest edit
+   * first. Students only.
+   */
+  listOwnReviews(): Promise<OwnReview[]>
 }
