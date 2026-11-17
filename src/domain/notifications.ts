@@ -14,6 +14,9 @@ export type NotificationType =
   | 'counter-proposal-received'
   | 'counter-proposal-accepted'
   | 'counter-proposal-declined'
+  | 'reschedule-proposed'
+  | 'reschedule-accepted'
+  | 'reschedule-declined'
 
 /** An in-app notification for one user, created by the DataSource. */
 export interface Notification {
@@ -22,6 +25,8 @@ export interface Notification {
   type: NotificationType
   /** The Lesson Request it is about, if any. */
   lessonRequestId?: string
+  /** The Reschedule Proposal it is about, if any. */
+  rescheduleProposalId?: string
   /** ISO timestamp. */
   createdAt: string
   read: boolean

@@ -21,4 +21,10 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Uczeń przyjął Twoją propozycję terminu. Lekcja jest w Twoim grafiku.',
   'counter-proposal-declined':
     'Uczeń odrzucił Twoją propozycję terminu. Zaakceptuj albo odrzuć pierwotny termin w panelu korepetytora.',
+  'reschedule-proposed':
+    'Otrzymałeś propozycję zmiany terminu lekcji. Odpowiedz na nią w swoim panelu.',
+  'reschedule-accepted':
+    'Twoja propozycja zmiany terminu została przyjęta. Lekcja ma nowy termin w grafiku.',
+  'reschedule-declined':
+    'Twoja propozycja zmiany terminu została odrzucona. Lekcja zostaje w dotychczasowym terminie.',
 }

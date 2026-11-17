@@ -19,6 +19,12 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'not-eligible-to-review': 'Opinię możesz wystawić po zakończonej lekcji z tym korepetytorem.',
   'lesson-not-scheduled':
     'Ta lekcja się już odbyła albo została odwołana, więc jej pokój jest zamknięty.',
+  'outside-reschedule-window':
+    'Nowy termin musi przypadać w przyszłości, najpóźniej 8 tygodni od dziś.',
+  'reschedule-proposal-already-pending':
+    'Propozycja zmiany terminu tej lekcji czeka już na odpowiedź.',
+  'reschedule-proposal-not-pending':
+    'Ta propozycja zmiany terminu ma już odpowiedź albo wygasła. Odśwież stronę, aby zobaczyć jej status.',
   'name-required':'Podaj imię i nazwisko.',
   'file-too-large': 'Plik jest za duży. Wybierz mniejszy (do ok. 700 KB).',
   'not-in-catalogue': 'Wybierz przedmiot i poziomy z listy.',
