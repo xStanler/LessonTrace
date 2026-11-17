@@ -18,8 +18,6 @@ import {
 import { logInUrl, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { useDataSource } from '@/app/dataSourceContext'
-import { useRequestableStarts } from '@/app/useLessonRequests'
-import { useWouldLessonsBeRecorded } from '@/app/useLessonRoom'
 import { RecordingWarning } from '@/components/RecordingWarning'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -32,6 +30,7 @@ import type { LessonLength } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
 import { oneTimeLesson, seriesInputOf, type SeriesChoice } from './seriesChoice'
 import { SeriesOptions } from './SeriesOptions'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /**
  * The booking flow on a Tutor Profile: choose an Offering, Level, length and
@@ -46,7 +45,7 @@ export function LessonRequestForm({ profile }: { profile: TutorProfile }) {
   if (profile.offerings.length === 0) {
     return <Note>Ten korepetytor nie ma jeszcze oferty.</Note>
   }
-  if (user !== null && !user.roles.includes('student')) {
+  if (profile.lessonRequestAccess === 'students-only') {
     return <Note>Prośby o lekcje mogą wysyłać tylko uczniowie.</Note>
   }
   if (sent !== null) {
@@ -59,7 +58,13 @@ export function LessonRequestForm({ profile }: { profile: TutorProfile }) {
       />
     )
   }
-  return <BookingForm profile={profile} isVisitor={user === null} onSent={setSent} />
+  return (
+    <BookingForm
+      profile={profile}
+      isVisitor={profile.lessonRequestAccess === 'log-in-first'}
+      onSent={setSent}
+    />
+  )
 }
 
 function BookingForm({
@@ -266,7 +271,9 @@ function BookingForm({
 
 /** The Recording Consent warning, when lessons with this tutor won't be recorded. */
 function RecordingOutlook({ tutorId }: { tutorId: string }) {
-  const recorded = useWouldLessonsBeRecorded(tutorId)
+  const recorded = loadedOrNull(
+    useDataSourceQuery((ds) => ds.wouldLessonsBeRecorded(tutorId), [tutorId]),
+  )
   return recorded === false ? <RecordingWarning /> : null
 }
 
@@ -283,7 +290,10 @@ function StartPicker({
   onPick: (start: string) => void
 }) {
   const [weekStart, setWeekStart] = useState<string | undefined>(undefined)
-  const week = useRequestableStarts(tutorId, length, weekStart)
+  const week = useDataSourceQuery(
+    (ds) => ds.getRequestableStarts({ tutorId, length, weekStart }),
+    [tutorId, length, weekStart],
+  )
   const loaded = week.status === 'loaded' ? week.value : null
   const firstDay = loaded?.days[0]
   const lastDay = loaded?.days[6]

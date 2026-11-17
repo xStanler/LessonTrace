@@ -1,7 +1,6 @@
 import { useId, useState } from 'react'
 import { useDataSource } from '@/app/dataSourceContext'
 import { formatHourlyRate, HOURLY_RATE_UNIT } from '@/app/format'
-import { useCatalogue } from '@/app/useCatalogue'
 import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
@@ -19,6 +18,7 @@ import {
   parseNumber,
 } from './editorKit'
 import { EditorSection } from './EditorSection'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /** The tutor's Offerings: Subject, Levels, hourly rate and allowed lengths. */
 export function OfferingsEditor({
@@ -29,7 +29,7 @@ export function OfferingsEditor({
   onChanged: () => void
 }) {
   const dataSource = useDataSource()
-  const catalogue = useCatalogue()
+  const catalogue = loadedOrNull(useDataSourceQuery((ds) => ds.getCatalogue(), []))
   const action = useDomainAction()
   /** 'new', an Offering id being edited, or null. */
   const [editing, setEditing] = useState<string | null>(null)

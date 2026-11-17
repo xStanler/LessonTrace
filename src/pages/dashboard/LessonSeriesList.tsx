@@ -9,12 +9,13 @@ import {
 } from '@/app/format'
 import { BOOKING_HORIZON_WEEKS } from '@/domain/policy'
 import { tutorProfileUrl } from '@/app/paths'
+import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import type { LessonSeriesStatus, LessonSeriesView } from '@/domain/lessons'
 import type { Role } from '@/domain/tutors'
 
-const statusLabels: Partial<Record<LessonSeriesStatus, string>> = {
-  ended: 'Cykl dobiegł końca',
-  cancelled: 'Cykl zakończony',
+const statusLooks: Partial<Record<LessonSeriesStatus, StatusLook>> = {
+  ended: { label: 'Cykl dobiegł końca' },
+  cancelled: { label: 'Cykl zakończony' },
 }
 
 /**
@@ -44,7 +45,7 @@ export function LessonSeriesList({
       {series.map((each) => {
         const next = each.upcomingLessons.at(0)
         const active = each.status === 'active'
-        const statusLabel = statusLabels[each.status]
+        const statusLook = statusLooks[each.status]
         return (
           <li key={each.id} className="rounded-lg border bg-background p-3 text-foreground">
             {side === 'student' ? (
@@ -57,10 +58,8 @@ export function LessonSeriesList({
             ) : (
               <p className="font-medium">{each.studentName}</p>
             )}
-            {statusLabel !== undefined && (
-              <span className="mt-1 inline-block rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
-                {statusLabel}
-              </span>
+            {statusLook !== undefined && (
+              <StatusPill look={statusLook} className="mt-1 inline-block" />
             )}
             <p className="mt-1 text-sm">{`${each.subject.name} · ${each.level.name}`}</p>
             <p className="text-sm">

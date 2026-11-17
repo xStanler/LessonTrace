@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import type { LessonRequestView } from '@/domain/requests'
 
 /**
- * What the student can do with their own Lesson Request: withdraw it while
- * it is pending, or accept or decline the tutor's Counter-proposal.
+ * What the student can do with their own Lesson Request, as the DataSource
+ * allows: withdraw it, or accept or decline the tutor's Counter-proposal.
  */
 export function StudentRequestAnswer({
   request,
@@ -17,7 +17,7 @@ export function StudentRequestAnswer({
 }) {
   const dataSource = useDataSource()
   const { error, pending, run } = useDomainAction()
-  if (request.status !== 'pending' && request.status !== 'countered') return null
+  const { actions } = request
 
   async function answer(send: () => Promise<unknown>) {
     if (await run(send)) onAnswered?.()
@@ -25,8 +25,8 @@ export function StudentRequestAnswer({
 
   return (
     <div className="mt-3">
-      {request.status === 'countered' ? (
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
+        {actions.acceptCounterProposal && (
           <Button
             size="sm"
             disabled={pending}
@@ -36,6 +36,8 @@ export function StudentRequestAnswer({
           >
             Przyjmij termin
           </Button>
+        )}
+        {actions.declineCounterProposal && (
           <Button
             size="sm"
             variant="outline"
@@ -46,19 +48,20 @@ export function StudentRequestAnswer({
           >
             Odrzuć termin
           </Button>
-        </div>
-      ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={pending}
-          onClick={() => {
-            void answer(() => dataSource.withdrawLessonRequest(request.id))
-          }}
-        >
-          Wycofaj prośbę
-        </Button>
-      )}
+        )}
+        {actions.withdraw && (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => {
+              void answer(() => dataSource.withdrawLessonRequest(request.id))
+            }}
+          >
+            Wycofaj prośbę
+          </Button>
+        )}
+      </div>
       {error !== null && (
         <p role="alert" className="mt-2 text-sm text-destructive">
           {domainErrorMessages[error]}

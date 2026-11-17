@@ -5,11 +5,24 @@ import { cn } from '@/lib/utils'
 import { formatShortDateTime } from './format'
 import { HeaderPopover } from './HeaderPopover'
 import { notificationMessages } from './notificationMessages'
-import { useNotifications } from './useNotifications'
+import { useState } from 'react'
+import { useDataSource } from './dataSourceContext'
+import { loadedOrNull, useDataSourceQuery } from './useDataSourceQuery'
 
 /** The header bell: the unread count, and the list of notifications. */
 export function NotificationBell({ user }: { user: User }) {
-  const { notifications, reload, markRead } = useNotifications(user.id)
+  const dataSource = useDataSource()
+  const [revision, setRevision] = useState(0)
+  const notifications = loadedOrNull(
+    useDataSourceQuery((ds) => ds.listNotifications(), [user.id], revision),
+  )
+  const reload = () => {
+    setRevision((each) => each + 1)
+  }
+  async function markRead(notificationId: string) {
+    await dataSource.markNotificationRead(notificationId)
+    reload()
+  }
   const unread = notifications?.filter((each) => !each.read).length ?? 0
 
   return (

@@ -1,15 +1,16 @@
+import { useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router'
 import { paths, tutorProfileUrl } from '@/app/paths'
 import { RequireRole } from '@/app/RequireRole'
 import { useSession } from '@/app/session'
-import { useOwnTutorProfile } from '@/app/useOwnTutorProfile'
 import type { User } from '@/domain/tutors'
 import { AvailabilityEditor } from './tutorProfileEditor/AvailabilityEditor'
 import { CertificatesEditor } from './tutorProfileEditor/CertificatesEditor'
 import { OfferingsEditor } from './tutorProfileEditor/OfferingsEditor'
 import { PhotoAndBioEditor } from './tutorProfileEditor/PhotoAndBioEditor'
 import { ProfileChecklist } from './tutorProfileEditor/ProfileChecklist'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 const linkClassName =
   'inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline'
@@ -29,7 +30,23 @@ export function TutorProfileEditorPage() {
 
 function TutorProfileEditor({ tutor }: { tutor: User }) {
   const { refreshUser } = useSession()
-  const { state, reload } = useOwnTutorProfile(tutor.id)
+  const [revision, setRevision] = useState(0)
+  const state = loadedOrNull(
+    useDataSourceQuery(
+      async (ds) => {
+        const [profile, completeness] = await Promise.all([
+          ds.getOwnTutorProfile(),
+          ds.getProfileCompleteness(),
+        ])
+        return { profile, completeness }
+      },
+      [tutor.id],
+      revision,
+    ),
+  )
+  const reload = () => {
+    setRevision((each) => each + 1)
+  }
 
   function changed() {
     reload()

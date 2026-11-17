@@ -4,16 +4,17 @@ import { Link } from 'react-router'
 import { formatLessonTime, formatPrice } from '@/app/format'
 import { lessonRoomUrl, tutorProfileUrl } from '@/app/paths'
 import { RecordingWarning } from '@/components/RecordingWarning'
+import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import { buttonVariants } from '@/components/ui/button'
 import type { LessonStatus, LessonView } from '@/domain/lessons'
 import type { Role } from '@/domain/tutors'
 
-const statusLabels: Record<LessonStatus, string> = {
-  scheduled: 'Zaplanowana',
-  completed: 'Zakończona',
-  cancelled: 'Odwołana',
-  'late-cancelled': 'Odwołana w ostatniej chwili',
-  'no-show': 'Nieobecność ucznia',
+const statusLooks: Record<LessonStatus, StatusLook> = {
+  scheduled: { label: 'Zaplanowana' },
+  completed: { label: 'Zakończona' },
+  cancelled: { label: 'Odwołana' },
+  'late-cancelled': { label: 'Odwołana w ostatniej chwili' },
+  'no-show': { label: 'Nieobecność ucznia' },
 }
 
 /** An upcoming lesson's Recording Consent warning and its "Join lesson" link. */
@@ -64,9 +65,7 @@ export function LessonList({
               <p className="font-medium">{lesson.studentName}</p>
             )}
             {lesson.status !== 'scheduled' && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
-                {statusLabels[lesson.status]}
-              </span>
+              <StatusPill look={statusLooks[lesson.status]} />
             )}
           </div>
           <p className="mt-1 text-sm">{`${lesson.subject.name} · ${lesson.level.name}`}</p>

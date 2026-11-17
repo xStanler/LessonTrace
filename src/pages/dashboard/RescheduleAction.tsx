@@ -3,7 +3,6 @@ import { CalendarClock } from 'lucide-react'
 import { useDataSource } from '@/app/dataSourceContext'
 import { formatLessonTime, formatTime, formatWeeks, localDateValue } from '@/app/format'
 import { useDomainAction } from '@/app/useDomainAction'
-import { useRescheduleStarts } from '@/app/useRescheduleProposals'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import type { RescheduleProposalView, RescheduleTarget } from '@/domain/reschedule'
 import type { Role } from '@/domain/tutors'
 import { BOOKING_HORIZON_WEEKS } from '@/domain/policy'
+import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 function sameTarget(a: RescheduleTarget, b: RescheduleTarget): boolean {
   return a.kind === 'lesson'
@@ -110,7 +110,13 @@ function RescheduleForm({
   const [date, setDate] = useState(() => localDateValue(originalStart))
   const [start, setStart] = useState('')
   const [message, setMessage] = useState('')
-  const starts = useRescheduleStarts(target, date)
+  const loadedStarts = useDataSourceQuery(
+    (ds) => ds.getRescheduleStarts({ target, date }),
+    [target, date],
+  )
+  // A date that can't be used has no starts.
+  const starts =
+    loadedStarts.status === 'loading' ? null : loadedOrNull(loadedStarts) ?? []
   const { error, pending, run } = useDomainAction()
   const chosen = starts?.includes(start) ? start : ''
 

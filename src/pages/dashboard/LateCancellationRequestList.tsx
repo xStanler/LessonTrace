@@ -3,25 +3,20 @@ import { formatLessonTime } from '@/app/format'
 import { useDataSource } from '@/app/dataSourceContext'
 import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
+import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type {
   LateCancellationRequestStatus,
   LateCancellationRequestView,
 } from '@/domain/cancellation'
-import { cn } from '@/lib/utils'
 import type { Role } from '@/domain/tutors'
 
-const statusLabels: Record<LateCancellationRequestStatus, string> = {
-  pending: 'Oczekuje na odpowiedź',
-  approved: 'Zaakceptowana',
-  declined: 'Odrzucona',
-  lapsed: 'Wygasła, bo lekcja się rozpoczęła',
-}
-
-const statusStyles: Partial<Record<LateCancellationRequestStatus, string>> = {
-  approved: 'bg-primary/10 text-primary',
-  declined: 'bg-destructive/10 text-destructive',
+const statusLooks: Record<LateCancellationRequestStatus, StatusLook> = {
+  pending: { label: 'Oczekuje na odpowiedź' },
+  approved: { label: 'Zaakceptowana', tone: 'positive' },
+  declined: { label: 'Odrzucona', tone: 'negative' },
+  lapsed: { label: 'Wygasła, bo lekcja się rozpoczęła' },
 }
 
 /**
@@ -50,19 +45,12 @@ export function LateCancellationRequestList({
             <p className="font-medium">
               {side === 'student' ? request.lesson.tutorName : request.lesson.studentName}
             </p>
-            <span
-              className={cn(
-                'rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground',
-                statusStyles[request.status],
-              )}
-            >
-              {statusLabels[request.status]}
-            </span>
+            <StatusPill look={statusLooks[request.status]} />
           </div>
           <p className="mt-1 text-sm">{`${request.lesson.subject.name} · ${request.lesson.level.name}`}</p>
           <p className="text-sm">{formatLessonTime(request.lesson.start, request.lesson.length)}</p>
           <Messages request={request} side={side} />
-          {side === 'tutor' && request.status === 'pending' && (
+          {request.canAnswer && (
             <TutorAnswer request={request} onAnswered={onAnswered} />
           )}
         </li>

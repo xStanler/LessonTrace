@@ -1,10 +1,10 @@
 import { Link, useParams } from 'react-router'
 import { quizResultUrl, quizUrl } from '@/app/paths'
-import { useLessonNotes } from '@/app/useLessonNotes'
 import { buttonVariants } from '@/components/ui/button'
 import type { LessonNotesView, NoLessonNotesReason, QuizStatus } from '@/domain/lessonNotes'
 import type { User } from '@/domain/tutors'
 import { Card, LessonPage, LessonSummary, Refusal } from './lessonNotes/LessonPage'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 const noNotesExplanations: Record<NoLessonNotesReason, string> = {
   'not-recorded':
@@ -26,7 +26,7 @@ export function LessonNotesPage() {
 }
 
 function LessonNotesContent({ lessonId, user }: { lessonId: string; user: User }) {
-  const loaded = useLessonNotes(lessonId, user.id)
+  const loaded = useDataSourceQuery((ds) => ds.getLessonNotes(lessonId), [lessonId, user.id])
   if (loaded.status === 'loading') return <p className="mt-6">Wczytujemy…</p>
   if (loaded.status === 'refused') {
     return (

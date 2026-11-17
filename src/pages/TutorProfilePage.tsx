@@ -5,7 +5,6 @@ import { formatDate, formatDays, formatHourlyRate, formatRatingSummary } from '@
 import { FREE_CANCELLATION_DAYS } from '@/domain/policy'
 import { paths } from '@/app/paths'
 import { useSession } from '@/app/session'
-import { useTutorProfile } from '@/app/useTutorProfile'
 import { Stars } from '@/components/Stars'
 import { buttonVariants } from '@/components/ui/button'
 import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
@@ -13,11 +12,18 @@ import { AvailabilityCalendar } from './tutorProfile/AvailabilityCalendar'
 import { CertificateItem } from './tutorProfile/CertificateItem'
 import { LessonRequestForm } from './tutorProfile/LessonRequestForm'
 import { ReviewForm } from './tutorProfile/ReviewForm'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 export function TutorProfilePage() {
   const { tutorId = '' } = useParams()
   const [revision, setRevision] = useState(0)
-  const profile = useTutorProfile(tutorId, revision)
+  const { user } = useSession()
+  // The profile says what the session user may do, so it is read per user.
+  const profile = useDataSourceQuery(
+    (ds) => ds.getTutorProfile(tutorId),
+    [tutorId, user?.id],
+    revision,
+  )
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:py-10">

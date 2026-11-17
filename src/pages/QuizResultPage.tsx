@@ -1,9 +1,9 @@
 import { Link, useParams } from 'react-router'
 import { lessonNotesUrl } from '@/app/paths'
-import { useLessonNotes, useQuizResult } from '@/app/useLessonNotes'
 import type { User } from '@/domain/tutors'
 import { Card, LessonPage, LessonSummary, Refusal } from './lessonNotes/LessonPage'
 import { QuizResultDetails } from './lessonNotes/QuizResultDetails'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /**
  * A lesson's Quiz Result as the tutor sees it: each question, the student's
@@ -21,8 +21,8 @@ export function QuizResultPage() {
 const notFound = 'Do tej lekcji nie ma quizu. Quizy powstają tylko z nagranych lekcji.'
 
 function QuizResultContent({ lessonId, user }: { lessonId: string; user: User }) {
-  const notes = useLessonNotes(lessonId, user.id)
-  const result = useQuizResult(lessonId, user.id)
+  const notes = useDataSourceQuery((ds) => ds.getLessonNotes(lessonId), [lessonId, user.id])
+  const result = useDataSourceQuery((ds) => ds.getQuizResult(lessonId), [lessonId, user.id])
   if (notes.status === 'loading' || result.status === 'loading') {
     return <p className="mt-6">Wczytujemy…</p>
   }

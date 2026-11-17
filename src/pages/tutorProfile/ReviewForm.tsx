@@ -3,13 +3,13 @@ import { CheckCircle2, Star } from 'lucide-react'
 import { domainErrorMessages } from '@/app/domainErrorMessages'
 import { useDataSource } from '@/app/dataSourceContext'
 import { useDomainAction } from '@/app/useDomainAction'
-import { useReviewEligibility } from '@/app/useReviews'
 import { FormError } from '@/components/FormError'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { Review } from '@/domain/profiles'
 import type { User } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /**
  * The session student's Review of a tutor: written once they have a
@@ -25,7 +25,10 @@ export function ReviewForm({
   student: User
   onSaved: () => void
 }) {
-  const eligibility = useReviewEligibility(tutorId, student.id)
+  const eligibility = useDataSourceQuery(
+    (ds) => ds.getReviewEligibility(tutorId),
+    [tutorId, student.id],
+  )
 
   if (eligibility.status === 'loading') {
     return <p className="text-sm text-muted-foreground">Sprawdzamy, czy możesz wystawić opinię…</p>

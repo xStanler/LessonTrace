@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { formatDateRange, formatDay, formatTimeRange } from '@/app/format'
-import { useTutorCalendarWeek } from '@/app/useTutorProfile'
 import { Button } from '@/components/ui/button'
 import type { CalendarDay } from '@/domain/calendar'
 import { cn } from '@/lib/utils'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /**
  * The tutor's weekly calendar: free time inside Availability and booked
@@ -12,7 +12,10 @@ import { cn } from '@/lib/utils'
  */
 export function AvailabilityCalendar({ tutorId }: { tutorId: string }) {
   const [weekStart, setWeekStart] = useState<string | undefined>(undefined)
-  const week = useTutorCalendarWeek(tutorId, weekStart)
+  const week = useDataSourceQuery(
+    (ds) => ds.getTutorCalendarWeek({ tutorId, weekStart }),
+    [tutorId, weekStart],
+  )
   const loaded = week.status === 'loaded' ? week.value : null
   const firstDay = loaded?.days[0]
   const lastDay = loaded?.days[6]

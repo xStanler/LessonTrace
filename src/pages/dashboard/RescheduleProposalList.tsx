@@ -3,22 +3,17 @@ import { useDataSource } from '@/app/dataSourceContext'
 import { formatDateTime, formatLessonTime } from '@/app/format'
 import { useDomainAction } from '@/app/useDomainAction'
 import { FormError } from '@/components/FormError'
+import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { RescheduleProposalStatus, RescheduleProposalView } from '@/domain/reschedule'
-import { cn } from '@/lib/utils'
 import type { Role } from '@/domain/tutors'
 
-const statusLabels: Record<RescheduleProposalStatus, string> = {
-  pending: 'Czeka na odpowiedź',
-  accepted: 'Przyjęta',
-  declined: 'Odrzucona',
-  lapsed: 'Wygasła',
-}
-
-const statusStyles: Partial<Record<RescheduleProposalStatus, string>> = {
-  accepted: 'bg-primary/10 text-primary',
-  declined: 'bg-destructive/10 text-destructive',
+const statusLooks: Record<RescheduleProposalStatus, StatusLook> = {
+  pending: { label: 'Czeka na odpowiedź' },
+  accepted: { label: 'Przyjęta', tone: 'positive' },
+  declined: { label: 'Odrzucona', tone: 'negative' },
+  lapsed: { label: 'Wygasła' },
 }
 
 /**
@@ -71,14 +66,7 @@ function ProposalItem({
     <li className="rounded-lg border bg-background p-3 text-foreground">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="font-medium">{otherName}</p>
-        <span
-          className={cn(
-            'rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground',
-            statusStyles[proposal.status],
-          )}
-        >
-          {statusLabels[proposal.status]}
-        </span>
+        <StatusPill look={statusLooks[proposal.status]} />
       </div>
       <p className="mt-1 text-sm">{`${proposal.subject.name} · ${proposal.level.name}`}</p>
       <p className="text-sm text-muted-foreground">
@@ -109,7 +97,7 @@ function ProposalItem({
           {`Bez odpowiedzi propozycja wygaśnie ${formatDateTime(proposal.lapsesAt)}, a lekcja zostanie w obecnym terminie.`}
         </p>
       )}
-      {proposal.status === 'pending' && !sentByMe && (
+      {proposal.canAnswer && (
         <Answer proposal={proposal} onAnswered={onAnswered} />
       )}
     </li>

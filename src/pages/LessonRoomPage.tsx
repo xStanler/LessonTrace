@@ -4,10 +4,10 @@ import { domainErrorMessages } from '@/app/domainErrorMessages'
 import { formatLessonTime } from '@/app/format'
 import { dashboardPathFor, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
-import { useLessonRoom } from '@/app/useLessonRoom'
 import { RecordingWarning } from '@/components/RecordingWarning'
 import { buttonVariants } from '@/components/ui/button'
 import type { User } from '@/domain/tutors'
+import { useDataSourceQuery } from '@/app/useDataSourceQuery'
 
 /**
  * The placeholder lesson room behind "Join lesson": where the live lesson
@@ -36,7 +36,7 @@ export function LessonRoomPage() {
 }
 
 function Room({ lessonId, user }: { lessonId: string; user: User }) {
-  const room = useLessonRoom(lessonId, user.id)
+  const room = useDataSourceQuery((ds) => ds.enterLessonRoom(lessonId), [lessonId, user.id])
   const back = (
     <Link to={dashboardPathFor(user)} className={`${buttonVariants({ variant: 'outline' })} mt-4`}>
       Wróć do panelu
