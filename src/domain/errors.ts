@@ -13,6 +13,10 @@ export type DomainErrorCode =
   | 'lesson-request-not-pending'
   | 'not-eligible-to-review'
   | 'lesson-not-scheduled'
+  // Reschedule Proposals
+  | 'outside-reschedule-window'
+  | 'reschedule-proposal-already-pending'
+  | 'reschedule-proposal-not-pending'
   // Accounts
   | 'name-required'
   // Tutor profile management

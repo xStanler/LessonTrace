@@ -12,4 +12,10 @@ export const notificationMessages: Record<NotificationType, string> = {
     'Korepetytor odrzucił Twoją prośbę o lekcję. Szczegóły znajdziesz w panelu ucznia.',
   'lesson-request-auto-declined':
     'Wybrany przez Ciebie termin zajął już inny uczeń, więc Twoja prośba o lekcję została odrzucona. Wybierz inny termin.',
+  'reschedule-proposed':
+    'Otrzymałeś propozycję zmiany terminu lekcji. Odpowiedz na nią w swoim panelu.',
+  'reschedule-accepted':
+    'Twoja propozycja zmiany terminu została przyjęta. Lekcja ma nowy termin w grafiku.',
+  'reschedule-declined':
+    'Twoja propozycja zmiany terminu została odrzucona. Lekcja zostaje w dotychczasowym terminie.',
 }
