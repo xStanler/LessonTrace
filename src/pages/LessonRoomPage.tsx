@@ -8,6 +8,7 @@ import { RecordingWarning } from '@/components/RecordingWarning'
 import { buttonVariants } from '@/components/ui/button'
 import type { User } from '@/domain/tutors'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * The placeholder lesson room behind "Join lesson": where the live lesson
@@ -20,7 +21,7 @@ export function LessonRoomPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Pokój lekcji</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pokój lekcji</h1>
       {user === null ? (
         <div className="mt-6 rounded-xl border bg-card p-6 text-card-foreground">
           <p>Zaloguj się, aby dołączyć do lekcji.</p>
@@ -43,7 +44,7 @@ function Room({ lessonId, user }: { lessonId: string; user: User }) {
     </Link>
   )
 
-  if (room.status === 'loading') return <p className="mt-6">Wczytujemy…</p>
+  if (room.status === 'loading') return <PageSkeleton />
   if (room.status === 'refused') {
     return (
       <div className="mt-6 rounded-xl border bg-card p-6 text-card-foreground">

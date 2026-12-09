@@ -8,6 +8,9 @@ import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import { buttonVariants } from '@/components/ui/button'
 import type { LessonStatus, LessonView } from '@/domain/lessons'
 import type { Role } from '@/domain/tutors'
+import { ListSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { fadeIn } from '@/app/motion'
 
 const statusLooks: Record<LessonStatus, StatusLook> = {
   scheduled: { label: 'Zaplanowana' },
@@ -17,14 +20,21 @@ const statusLooks: Record<LessonStatus, StatusLook> = {
   'no-show': { label: 'Nieobecność ucznia' },
 }
 
-/** An upcoming lesson's Recording Consent warning and its "Join lesson" link. */
-function BeforeTheLesson({ lesson }: { lesson: LessonView }) {
+/**
+ * An upcoming lesson's Recording Consent warning and its "Join lesson" link,
+ * filled only for the next lesson so the accent marks one action per list.
+ */
+function BeforeTheLesson({ lesson, next }: { lesson: LessonView; next: boolean }) {
   return (
     <>
       {!lesson.recorded && <RecordingWarning className="mt-2" />}
       <Link
         to={lessonRoomUrl(lesson.id)}
-        className={buttonVariants({ size: 'sm', className: 'mt-3' })}
+        className={buttonVariants({
+          variant: next ? 'default' : 'outline',
+          size: 'sm',
+          className: 'mt-3',
+        })}
       >
         <Video aria-hidden />
         Dołącz do lekcji
@@ -46,11 +56,12 @@ export function LessonList({
   /** Extra links or buttons shown under each lesson. */
   actions?: (lesson: LessonView) => ReactNode
 }) {
-  if (lessons === null) return <p>Wczytujemy…</p>
+  if (lessons === null) return <ListSkeleton />
   if (lessons.length === 0) return <p>{empty}</p>
+  const nextId = lessons.find((lesson) => lesson.status === 'scheduled')?.id
 
   return (
-    <ul className="mt-1 grid gap-3">
+    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {lessons.map((lesson) => (
         <li
           key={lesson.id}
@@ -78,9 +89,11 @@ export function LessonList({
             {`${String(lesson.length)} min · ${formatPrice(lesson.price)}`}
           </p>
           {actions?.(lesson)}
-          {lesson.status === 'scheduled' && <BeforeTheLesson lesson={lesson} />}
+          {lesson.status === 'scheduled' && (
+            <BeforeTheLesson lesson={lesson} next={lesson.id === nextId} />
+          )}
         </li>
       ))}
-    </ul>
+    </motion.ul>
   )
 }

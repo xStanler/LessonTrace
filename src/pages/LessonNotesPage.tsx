@@ -5,6 +5,7 @@ import type { LessonNotesView, NoLessonNotesReason, QuizStatus } from '@/domain/
 import type { User } from '@/domain/tutors'
 import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { PageSkeleton } from '@/components/Skeleton'
 
 const noNotesExplanations: Record<NoLessonNotesReason, string> = {
   'not-recorded':
@@ -27,7 +28,7 @@ export function LessonNotesPage() {
 
 function LessonNotesContent({ lessonId, user }: { lessonId: string; user: User }) {
   const loaded = useDataSourceQuery((ds) => ds.getLessonNotes(lessonId), [lessonId, user.id])
-  if (loaded.status === 'loading') return <p className="mt-6">Wczytujemy…</p>
+  if (loaded.status === 'loading') return <PageSkeleton />
   if (loaded.status === 'refused') {
     return (
       <Refusal code={loaded.code} user={user} notFound="Nie znaleźliśmy tej lekcji wśród Twoich lekcji." />

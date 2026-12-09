@@ -8,6 +8,9 @@ import { SeriesRequestDetails } from './SeriesRequestDetails'
 import { StudentRequestAnswer } from './StudentRequestAnswer'
 import { TutorRequestAnswer } from './TutorRequestAnswer'
 import type { Role } from '@/domain/tutors'
+import { ListSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { fadeIn } from '@/app/motion'
 
 const statusLooks: Record<LessonRequestStatus, StatusLook> = {
   pending: { label: 'Oczekuje na odpowiedź' },
@@ -45,15 +48,15 @@ export function LessonRequestList({
   /** Called after either side answered or withdrew a request. */
   onAnswered?: () => void
 }) {
-  if (requests === null) return <p>Wczytujemy…</p>
+  if (requests === null) return <ListSkeleton />
   if (requests.length === 0) return <p>{empty}</p>
 
   return (
-    <ul className="mt-1 grid gap-3">
+    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {requests.map((request) => (
         <RequestItem key={request.id} request={request} side={side} onAnswered={onAnswered} />
       ))}
-    </ul>
+    </motion.ul>
   )
 }
 

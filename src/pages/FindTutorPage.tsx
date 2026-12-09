@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { SearchX, Star } from 'lucide-react'
 import { formatHourlyRate, formatRatingSummary, HOURLY_RATE_UNIT } from '@/app/format'
@@ -13,6 +14,9 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import type { TutorSearchResult, TutorSort } from '@/domain/tutors'
 import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { TutorCardsSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { enter, rise } from '@/app/motion'
 
 const sortOptions: { value: TutorSort; label: string }[] = [
   { value: 'price-asc', label: 'Cena: od najniższej' },
@@ -33,7 +37,12 @@ export function FindTutorPage() {
   const [params, setParams] = useSearchParams()
   const filters = parseFindTutorParams(params)
   const catalogue = loadedOrNull(useDataSourceQuery((ds) => ds.getCatalogue(), []))
-  const results = loadedOrNull(useDataSourceQuery((ds) => ds.searchTutors(filters), [filters]))
+  const latest = loadedOrNull(useDataSourceQuery((ds) => ds.searchTutors(filters), [filters]))
+  // While a changed search loads, the previous results stay on screen (dimmed),
+  // so cards slide to their new places instead of flashing a skeleton.
+  const [results, setResults] = useState(latest)
+  if (latest !== null && latest !== results) setResults(latest)
+  const searching = latest === null && results !== null
 
   function change(next: Partial<FindTutorFilters>) {
     setParams(findTutorSearchParams({ ...filters, ...next }), { replace: true })
@@ -41,7 +50,7 @@ export function FindTutorPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
         Znajdź korepetytora
       </h1>
 
@@ -133,9 +142,13 @@ export function FindTutorPage() {
         </label>
       </form>
 
-      <section aria-live="polite" className="mt-6">
+      <section
+        aria-live="polite"
+        aria-busy={searching}
+        className={`mt-6 transition-opacity duration-200 ${searching ? 'opacity-60' : ''}`}
+      >
         {results === null ? (
-          <p className="text-sm text-muted-foreground">Szukamy korepetytorów…</p>
+          <TutorCardsSkeleton />
         ) : results.length === 0 ? (
           <EmptyState />
         ) : (
@@ -147,8 +160,8 @@ export function FindTutorPage() {
               aria-label="Wyniki wyszukiwania"
               className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
-              {results.map((result) => (
-                <TutorCard key={result.tutorId} result={result} />
+              {results.map((result, index) => (
+                <TutorCard key={result.tutorId} result={result} index={index} />
               ))}
             </ul>
           </>
@@ -158,10 +171,18 @@ export function FindTutorPage() {
   )
 }
 
-function TutorCard({ result }: { result: TutorSearchResult }) {
+/**
+ * One search result. Cards fade in with a small stagger, and slide to their
+ * new place (motion.dev layout animation) when filters or sorting reorder them.
+ */
+function TutorCard({ result, index }: { result: TutorSearchResult; index: number }) {
   const headingId = `tutor-card-${result.tutorId}`
   return (
-    <li
+    <motion.li
+      layout="position"
+      initial={{ opacity: 0, y: rise }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ ...enter, delay: Math.min(index, 8) * 0.03 }}
       aria-labelledby={headingId}
       className="flex flex-col rounded-xl border bg-card p-4 text-card-foreground shadow-sm"
     >
@@ -175,7 +196,7 @@ function TutorCard({ result }: { result: TutorSearchResult }) {
           <h2 id={headingId} className="truncate text-lg font-semibold">
             {result.name}
           </h2>
-          <p className="font-medium text-primary">{formatCardPrice(result)}</p>
+          <p className="font-medium tabular-nums">{formatCardPrice(result)}</p>
           <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
             {result.rating !== null && (
               <Star
@@ -203,7 +224,7 @@ function TutorCard({ result }: { result: TutorSearchResult }) {
       >
         Zobacz profil<span className="sr-only">: {result.name}</span>
       </Link>
-    </li>
+    </motion.li>
   )
 }
 

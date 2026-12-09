@@ -12,6 +12,9 @@ import { tutorProfileUrl } from '@/app/paths'
 import { StatusPill, type StatusLook } from '@/components/StatusPill'
 import type { LessonSeriesStatus, LessonSeriesView } from '@/domain/lessons'
 import type { Role } from '@/domain/tutors'
+import { ListSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { fadeIn } from '@/app/motion'
 
 const statusLooks: Partial<Record<LessonSeriesStatus, StatusLook>> = {
   ended: { label: 'Cykl dobiegł końca' },
@@ -37,11 +40,11 @@ export function LessonSeriesList({
   /** Extra buttons shown under each series, e.g. cancelling it. */
   actions?: (series: LessonSeriesView) => ReactNode
 }) {
-  if (series === null) return <p>Wczytujemy…</p>
+  if (series === null) return <ListSkeleton />
   if (series.length === 0) return <p>{empty}</p>
 
   return (
-    <ul className="mt-1 grid gap-3">
+    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {series.map((each) => {
         const next = each.upcomingLessons.at(0)
         const active = each.status === 'active'
@@ -102,6 +105,6 @@ export function LessonSeriesList({
           </li>
         )
       })}
-    </ul>
+    </motion.ul>
   )
 }

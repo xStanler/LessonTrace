@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { RouterProvider, type createBrowserRouter } from 'react-router'
 import type { DataSource } from '@/data-source/DataSource'
 import { DataSourceContext } from './dataSourceContext'
@@ -18,12 +19,15 @@ export function App({
   theme: ThemeEnvironment
 }) {
   return (
-    <ThemeProvider environment={theme}>
-      <DataSourceContext value={dataSource}>
-        <SessionProvider>
-          <RouterProvider router={router} />
-        </SessionProvider>
-      </DataSourceContext>
-    </ThemeProvider>
+    // Every motion.dev animation follows the system's reduced-motion setting.
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider environment={theme}>
+        <DataSourceContext value={dataSource}>
+          <SessionProvider>
+            <RouterProvider router={router} />
+          </SessionProvider>
+        </DataSourceContext>
+      </ThemeProvider>
+    </MotionConfig>
   )
 }

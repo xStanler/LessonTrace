@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
 import { paths, tutorProfileUrl } from '@/app/paths'
 import { RequireRole } from '@/app/RequireRole'
-import { firstName } from '@/app/session'
 import { DashboardSection } from '@/components/DashboardSection'
 import { buttonVariants } from '@/components/ui/button'
 import { TutorBookingSections } from './dashboard/BookingSections'
@@ -23,7 +22,7 @@ export function TutorDashboardPage() {
     <RequireRole role="tutor" title="Panel korepetytora">
       {(user) => (
         <>
-          <p className="mt-2 text-muted-foreground">Cześć, {firstName(user)}!</p>
+          <p className="mt-2 text-muted-foreground">{user.name}</p>
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <ProfileStatus tutor={user} />
             <TutorBookingSections user={user} />

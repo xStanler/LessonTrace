@@ -1,4 +1,5 @@
 import { Bell } from 'lucide-react'
+import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import type { User } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
@@ -34,12 +35,17 @@ export function NotificationBell({ user }: { user: User }) {
         <>
           <Bell className="size-5" aria-hidden />
           {unread > 0 && (
-            <span
+            // Keyed by the count, so the badge pops whenever it changes.
+            <motion.span
+              key={unread}
               aria-hidden
-              className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-4 font-semibold text-primary-foreground"
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 520, damping: 30 }}
+              className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-4 font-semibold text-primary-foreground tabular-nums"
             >
               {unread}
-            </span>
+            </motion.span>
           )}
         </>
       }

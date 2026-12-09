@@ -124,6 +124,54 @@
     --sidebar-ring: oklch(0.809 0.15 162);
 }
 
+/*
+ * The signature highlighter stroke: a soft primary band behind the lower part
+ * of a phrase, for "what you learned". Used on the landing page only.
+ */
+.highlight {
+  background-image: linear-gradient(
+    transparent 58%,
+    color-mix(in oklch, var(--primary) 26%, transparent) 58%
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline: 0.08em;
+}
+
+/*
+ * Loading placeholders: a muted block with a light sweep across it. The sweep
+ * is a tone shift inside the muted neutral, and stops for reduced motion.
+ */
+.skeleton {
+  background-color: var(--muted);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklch, var(--foreground) 6%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: skeleton-sweep 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes skeleton-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

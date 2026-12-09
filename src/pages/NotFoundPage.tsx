@@ -6,7 +6,7 @@ import { buttonVariants } from '@/components/ui/button'
 export function NotFoundPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Nie ma takiej strony</h1>
+      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Nie ma takiej strony</h1>
       <div className="mt-6 rounded-xl border bg-card p-6 text-card-foreground">
         <p className="text-muted-foreground">
           Ten adres nie prowadzi do żadnej strony LessonTrace. Mógł się zmienić albo zawierać literówkę.

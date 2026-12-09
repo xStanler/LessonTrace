@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { formatDateRange, formatDay, formatTimeRange } from '@/app/format'
+import { formatDateRange, formatDay, formatShortDay, formatTimeRange } from '@/app/format'
+import { Skeleton, WeekSkeleton } from '@/components/Skeleton'
 import { Button } from '@/components/ui/button'
 import type { CalendarDay } from '@/domain/calendar'
 import { cn } from '@/lib/utils'
@@ -35,7 +36,14 @@ export function AvailabilityCalendar({ tutorId }: { tutorId: string }) {
           <ChevronLeft aria-hidden />
         </Button>
         <p className="text-center text-sm font-medium" aria-live="polite">
-          {firstDay && lastDay ? formatDateRange(firstDay.date, lastDay.date) : 'Wczytujemy…'}
+          {firstDay && lastDay ? (
+            formatDateRange(firstDay.date, lastDay.date)
+          ) : (
+            <>
+              <span className="sr-only">Wczytujemy…</span>
+              <Skeleton className="mx-auto h-4 w-44" />
+            </>
+          )}
         </p>
         <Button
           variant="outline"
@@ -54,6 +62,8 @@ export function AvailabilityCalendar({ tutorId }: { tutorId: string }) {
         <p className="mt-4 text-sm text-muted-foreground">
           Ten tydzień jest poza okresem rezerwacji.
         </p>
+      ) : week.status === 'loading' ? (
+        <WeekSkeleton />
       ) : (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:gap-2">
           {loaded?.days.map((day) => <Day key={day.date} day={day} />)}
@@ -70,7 +80,12 @@ function Day({ day }: { day: CalendarDay }) {
   const label = formatDay(day.date)
   return (
     <div className="rounded-lg border bg-card p-3 text-card-foreground lg:p-2">
-      <p className="text-sm font-medium first-letter:uppercase">{label}</p>
+      <p className="text-sm font-medium first-letter:uppercase">
+        <span className="lg:hidden">{label}</span>
+        <span className="tabular-nums max-lg:hidden" title={label}>
+          {formatShortDay(day.date)}
+        </span>
+      </p>
       {day.slots.length === 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">Brak terminów</p>
       ) : (

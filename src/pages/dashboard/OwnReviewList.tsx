@@ -4,6 +4,9 @@ import { tutorProfileUrl } from '@/app/paths'
 import { Stars } from '@/components/Stars'
 import type { User } from '@/domain/tutors'
 import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { ListSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { fadeIn } from '@/app/motion'
 
 /**
  * The student's own Reviews, read-only. Each links to the Tutor Profile,
@@ -11,7 +14,7 @@ import { loadedOrNull, useDataSourceQuery } from '@/app/useDataSourceQuery'
  */
 export function OwnReviewList({ user }: { user: User }) {
   const reviews = loadedOrNull(useDataSourceQuery((ds) => ds.listOwnReviews(), [user.id]))
-  if (reviews === null) return <p>Wczytujemy…</p>
+  if (reviews === null) return <ListSkeleton />
   if (reviews.length === 0) {
     return (
       <p>
@@ -21,7 +24,7 @@ export function OwnReviewList({ user }: { user: User }) {
   }
 
   return (
-    <ul className="mt-1 grid gap-3">
+    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {reviews.map((review) => (
         <li key={review.id} aria-label={`Opinia o: ${review.tutorName}`} className="rounded-lg border bg-background p-3 text-foreground">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -37,6 +40,6 @@ export function OwnReviewList({ user }: { user: User }) {
           {review.text !== null && <p className="mt-2 text-sm">{review.text}</p>}
         </li>
       ))}
-    </ul>
+    </motion.ul>
   )
 }

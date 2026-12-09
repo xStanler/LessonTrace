@@ -4,6 +4,7 @@ import type { User } from '@/domain/tutors'
 import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { QuizResultDetails } from './lessonNotes/QuizResultDetails'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /**
  * A lesson's Quiz Result as the tutor sees it: each question, the student's
@@ -24,7 +25,7 @@ function QuizResultContent({ lessonId, user }: { lessonId: string; user: User })
   const notes = useDataSourceQuery((ds) => ds.getLessonNotes(lessonId), [lessonId, user.id])
   const result = useDataSourceQuery((ds) => ds.getQuizResult(lessonId), [lessonId, user.id])
   if (notes.status === 'loading' || result.status === 'loading') {
-    return <p className="mt-6">Wczytujemy…</p>
+    return <PageSkeleton />
   }
   if (notes.status === 'refused') return <Refusal code={notes.code} user={user} notFound={notFound} />
   if (result.status === 'refused') return <Refusal code={result.code} user={user} notFound={notFound} />

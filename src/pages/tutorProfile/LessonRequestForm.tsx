@@ -1,29 +1,24 @@
 import { useId, useState, type ReactNode, type SyntheticEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { CheckCircle2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { CheckCircle2 } from 'lucide-react'
 import { domainErrorMessages } from '@/app/domainErrorMessages'
 import {
-  formatDateRange,
   formatDateTime,
-  formatDay,
-  formatDays,
   formatHourlyRate,
   formatLessonTime,
   formatPrice,
   formatSeriesRange,
   formatSeriesWeekly,
-  formatTime,
-  formatWeeks,
 } from '@/app/format'
 import { logInUrl, paths } from '@/app/paths'
 import { useSession } from '@/app/session'
 import { useDataSource } from '@/app/dataSourceContext'
+import { StartPicker } from './StartPicker'
 import { RecordingWarning } from '@/components/RecordingWarning'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { isDomainError } from '@/domain/errors'
-import { BOOKING_HORIZON_WEEKS, MINIMUM_NOTICE_DAYS } from '@/domain/policy'
 import type { TutorProfile, TutorProfileOffering } from '@/domain/profiles'
 import { lessonPrice, type LessonRequestView } from '@/domain/requests'
 import type { LessonLength } from '@/domain/tutors'
@@ -275,99 +270,6 @@ function RecordingOutlook({ tutorId }: { tutorId: string }) {
     useDataSourceQuery((ds) => ds.wouldLessonsBeRecorded(tutorId), [tutorId]),
   )
   return recorded === false ? <RecordingWarning /> : null
-}
-
-/** Start times for the chosen length, a week at a time. */
-function StartPicker({
-  tutorId,
-  length,
-  start,
-  onPick,
-}: {
-  tutorId: string
-  length: LessonLength
-  start: string | null
-  onPick: (start: string) => void
-}) {
-  const [weekStart, setWeekStart] = useState<string | undefined>(undefined)
-  const week = useDataSourceQuery(
-    (ds) => ds.getRequestableStarts({ tutorId, length, weekStart }),
-    [tutorId, length, weekStart],
-  )
-  const loaded = week.status === 'loaded' ? week.value : null
-  const firstDay = loaded?.days[0]
-  const lastDay = loaded?.days[6]
-  const days = loaded?.days.filter((day) => day.starts.length > 0) ?? []
-
-  return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-medium">Termin</legend>
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Poprzedni tydzień"
-          disabled={loaded?.previousWeekStart == null}
-          onClick={() => {
-            if (loaded?.previousWeekStart) setWeekStart(loaded.previousWeekStart)
-          }}
-        >
-          <ChevronLeft aria-hidden />
-        </Button>
-        <p className="text-center text-sm font-medium" aria-live="polite">
-          {firstDay && lastDay ? formatDateRange(firstDay.date, lastDay.date) : 'Wczytujemy…'}
-        </p>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon"
-          aria-label="Następny tydzień"
-          disabled={loaded?.nextWeekStart == null}
-          onClick={() => {
-            if (loaded?.nextWeekStart) setWeekStart(loaded.nextWeekStart)
-          }}
-        >
-          <ChevronRight aria-hidden />
-        </Button>
-      </div>
-
-      {loaded !== null && days.length === 0 && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          W tym tygodniu nie ma wolnych terminów. Sprawdź następny tydzień.
-        </p>
-      )}
-      <div className="mt-3 grid gap-3">
-        {days.map((day) => {
-          const label = formatDay(day.date)
-          return (
-            <div key={day.date} role="group" aria-label={label}>
-              <p className="mb-1.5 text-sm first-letter:uppercase">{label}</p>
-              <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6 lg:grid-cols-8">
-                {day.starts.map((each) => (
-                  <Button
-                    key={each}
-                    type="button"
-                    variant={each === start ? 'default' : 'outline'}
-                    aria-pressed={each === start}
-                    className="h-10 tabular-nums"
-                    onClick={() => {
-                      onPick(each)
-                    }}
-                  >
-                    {formatTime(each)}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )
-        })}
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground">
-        {`Godziny w czasie polskim. Prośbę wyślesz najwcześniej ${formatDays(MINIMUM_NOTICE_DAYS)} i najpóźniej ${formatWeeks(BOOKING_HORIZON_WEEKS)} przed lekcją. Terminy, o które proszą już inni uczniowie, wciąż możesz wybrać.`}
-      </p>
-    </fieldset>
-  )
 }
 
 function Sent({ request, onAnother }: { request: LessonRequestView; onAnother: () => void }) {

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { motion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { feedback } from './motion'
 
 /**
  * A header button that opens a small panel below it. Closes on Escape, on a
@@ -56,11 +58,18 @@ export function HeaderPopover({
         {trigger}
       </button>
       {open && (
-        <div className="absolute top-full right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg">
+        // Opens with a short fade and rise from under its trigger; closes at once.
+        <motion.div
+          initial={{ opacity: 0, y: -4, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={feedback}
+          style={{ transformOrigin: 'top right' }}
+          className="absolute top-full right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg"
+        >
           {children(() => {
             setOpen(false)
           })}
-        </div>
+        </motion.div>
       )}
     </div>
   )

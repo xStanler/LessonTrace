@@ -11,6 +11,9 @@ import type {
   LateCancellationRequestView,
 } from '@/domain/cancellation'
 import type { Role } from '@/domain/tutors'
+import { ListSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { fadeIn } from '@/app/motion'
 
 const statusLooks: Record<LateCancellationRequestStatus, StatusLook> = {
   pending: { label: 'Oczekuje na odpowiedź' },
@@ -34,11 +37,11 @@ export function LateCancellationRequestList({
   empty: string
   onAnswered?: () => void
 }) {
-  if (requests === null) return <p>Wczytujemy…</p>
+  if (requests === null) return <ListSkeleton />
   if (requests.length === 0) return <p>{empty}</p>
 
   return (
-    <ul className="mt-1 grid gap-3">
+    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {requests.map((request) => (
         <li
           key={request.id}
@@ -59,7 +62,7 @@ export function LateCancellationRequestList({
           )}
         </li>
       ))}
-    </ul>
+    </motion.ul>
   )
 }
 

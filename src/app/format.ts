@@ -91,6 +91,14 @@ export function formatDay(date: string): string {
   return dayFormat.format(middayOf(date))
 }
 
+const shortWeekdayFormat = new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, weekday: 'short' })
+const dayOfMonthFormat = new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, day: 'numeric' })
+
+/** "czw. 5", for a narrow calendar column. */
+export function formatShortDay(date: string): string {
+  return `${shortWeekdayFormat.format(middayOf(date))} ${dayOfMonthFormat.format(middayOf(date))}`
+}
+
 /** "2 marca – 8 marca 2026" */
 export function formatDateRange(firstDate: string, lastDate: string): string {
   return `${dayMonthFormat.format(middayOf(firstDate))} – ${dayMonthFormat.format(

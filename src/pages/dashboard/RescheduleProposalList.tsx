@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import type { RescheduleProposalStatus, RescheduleProposalView } from '@/domain/reschedule'
 import type { Role } from '@/domain/tutors'
+import { ListSkeleton } from '@/components/Skeleton'
+import { motion } from 'motion/react'
+import { fadeIn } from '@/app/motion'
 
 const statusLooks: Record<RescheduleProposalStatus, StatusLook> = {
   pending: { label: 'Czeka na odpowiedź' },
@@ -30,17 +33,17 @@ export function RescheduleProposalList({
   /** Called after the user accepted or declined a proposal. */
   onAnswered: () => void
 }) {
-  if (proposals === null) return <p>Wczytujemy…</p>
+  if (proposals === null) return <ListSkeleton />
   if (proposals.length === 0) {
     return <p>Nie masz propozycji zmiany terminu. Zaproponujesz ją przy zaplanowanej lekcji.</p>
   }
 
   return (
-    <ul className="mt-1 grid gap-3">
+    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {proposals.map((proposal) => (
         <ProposalItem key={proposal.id} proposal={proposal} side={side} onAnswered={onAnswered} />
       ))}
-    </ul>
+    </motion.ul>
   )
 }
 

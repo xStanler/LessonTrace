@@ -13,6 +13,7 @@ import { CertificateItem } from './tutorProfile/CertificateItem'
 import { LessonRequestForm } from './tutorProfile/LessonRequestForm'
 import { ReviewForm } from './tutorProfile/ReviewForm'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { FadeIn, TutorProfileSkeleton } from '@/components/Skeleton'
 
 export function TutorProfilePage() {
   const { tutorId = '' } = useParams()
@@ -35,17 +36,18 @@ export function TutorProfilePage() {
         Wróć do wyszukiwania
       </Link>
       {profile.status === 'loading' ? (
-        <p className="mt-8 text-sm text-muted-foreground">Wczytujemy profil…</p>
+        <TutorProfileSkeleton />
       ) : profile.status === 'refused' ? (
         <NotFound />
       ) : (
-        <Profile
-          key={tutorId}
-          profile={profile.value}
-          onReviewSaved={() => {
-            setRevision((current) => current + 1)
-          }}
-        />
+        <FadeIn key={tutorId}>
+          <Profile
+            profile={profile.value}
+            onReviewSaved={() => {
+              setRevision((current) => current + 1)
+            }}
+          />
+        </FadeIn>
       )}
     </div>
   )
@@ -70,7 +72,7 @@ function Profile({
           />
         )}
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{profile.name}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{profile.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             {profile.rating !== null && <Stars stars={profile.rating} />}
             <span className="font-medium">

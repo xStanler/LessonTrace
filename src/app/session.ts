@@ -28,8 +28,3 @@ export function useSession(): SessionState {
   if (session === null) throw new Error('useSession must be used inside the App')
   return session
 }
-
-/** A user's first name, for greetings. */
-export function firstName(user: User): string {
-  return user.name.split(/\s+/)[0] ?? user.name
-}

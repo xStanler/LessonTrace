@@ -10,6 +10,7 @@ import type { User } from '@/domain/tutors'
 import { Card, LessonPage, LessonHeader, Refusal } from './lessonNotes/LessonPage'
 import { QuizResultDetails } from './lessonNotes/QuizResultDetails'
 import { useDataSourceQuery } from '@/app/useDataSourceQuery'
+import { PageSkeleton } from '@/components/Skeleton'
 
 /** A lesson's Quiz: the student answers it and sees it graded at once. */
 export function QuizPage() {
@@ -23,7 +24,7 @@ export function QuizPage() {
 
 function QuizContent({ lessonId, user }: { lessonId: string; user: User }) {
   const loaded = useDataSourceQuery((ds) => ds.getQuiz(lessonId), [lessonId, user.id])
-  if (loaded.status === 'loading') return <p className="mt-6">Wczytujemy…</p>
+  if (loaded.status === 'loading') return <PageSkeleton />
   if (loaded.status === 'refused') {
     return (
       <Refusal
