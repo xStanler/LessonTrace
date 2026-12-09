@@ -77,18 +77,18 @@ function RequestItem({
   return (
     <li
       aria-label={`${side === 'student' ? request.tutorName : request.studentName}, ${request.subject.name}, ${formatLessonTime(request.start, request.length)}`}
-      className="rounded-lg border bg-background p-3 text-foreground"
+      className="rounded-2xl border bg-card p-5 text-card-foreground"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         {side === 'student' ? (
           <Link
             to={tutorProfileUrl(request.tutorId)}
-            className="font-medium underline-offset-4 hover:underline"
+            className="text-base font-semibold text-foreground underline-offset-4 hover:underline"
           >
             {request.tutorName}
           </Link>
         ) : (
-          <p className="font-medium">{request.studentName}</p>
+          <p className="text-base font-semibold text-foreground">{request.studentName}</p>
         )}
         <StatusPill look={statusLooks[request.status]} />
       </div>
@@ -136,7 +136,7 @@ function CounterProposalDetails({ request }: { request: LessonRequestView }) {
   const proposal = request.counterProposal
   if (request.status !== 'countered' || proposal === undefined) return null
   return (
-    <div className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+    <div className="mt-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-sm text-foreground">
       <p className="font-medium">
         {`Proponowany termin: ${formatLessonTime(proposal.start, request.length)}`}
       </p>
@@ -160,7 +160,7 @@ function Messages({ request, side }: { request: LessonRequestView; side: Role })
   return (
     <div className="mt-2 grid gap-2">
       {messages.map((message) => (
-        <figure key={`${message.from}-${message.sentAt}`} className="border-l-2 pl-3 text-sm">
+        <figure key={`${message.from}-${message.sentAt}`} className="rounded-lg bg-muted px-3 py-2 text-sm">
           <figcaption className="text-xs text-muted-foreground">
             {authorLabel(message.from)}:
           </figcaption>

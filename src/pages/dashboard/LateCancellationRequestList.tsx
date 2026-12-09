@@ -46,7 +46,7 @@ export function LateCancellationRequestList({
         <li
           key={request.id}
           aria-label={`${side === 'student' ? request.lesson.tutorName : request.lesson.studentName}, ${request.lesson.subject.name}, ${formatLessonTime(request.lesson.start, request.lesson.length)}`}
-          className="rounded-lg border bg-background p-3 text-foreground"
+          className="rounded-2xl border bg-card p-5 text-card-foreground"
         >
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <p className="font-medium">
@@ -85,7 +85,7 @@ function Messages({
   return (
     <div className="mt-2 grid gap-2">
       {messages.map((message) => (
-        <figure key={`${message.from}-${message.sentAt}`} className="border-l-2 pl-3 text-sm">
+        <figure key={`${message.from}-${message.sentAt}`} className="rounded-lg bg-muted px-3 py-2 text-sm">
           <figcaption className="text-xs text-muted-foreground">{authorLabel(message.from)}:</figcaption>
           <blockquote className="whitespace-pre-line text-muted-foreground">{message.text}</blockquote>
         </figure>

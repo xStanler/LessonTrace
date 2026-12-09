@@ -18,7 +18,7 @@ A frontend-only, Polish-language, responsive web app (per ADR 0001) that impleme
 - **Booking**: the student picks an Offering, Level, length and slot, chooses a one-time lesson or a Lesson Series, and sends a Lesson Request. The tutor approves it, declines it or sends a Counter-proposal.
 - **After booking**: Reschedule Proposals, cancellations (including Late Cancellation rules), No-show marking and Reviews.
 - **Tutor Dashboard** and **Student Dashboard** with schedules, requests, an in-app notification list, and (for the student) past Lesson Notes and Quizzes.
-- **Mock sign-up** (role choice + Recording Consent, then tutor onboarding into a profile) and a **"log in as…" picker** to switch between seeded demo users, plus a **"reset demo data"** button.
+- **Sign-up** with name, e-mail and password (plus role choice and Recording Consent, then tutor onboarding into a profile), **log-in with e-mail and password**, a password change in Settings, and one-click **demo accounts** to switch between seeded demo users, plus a **"reset demo data"** button. Accounts live in the browser (ADR 0002).
 - **Static mock** Lesson Notes, a Quiz and a Quiz Result on a few past lessons, and a **placeholder lesson room** behind a "Join lesson" button.
 
 ## User Stories
@@ -160,7 +160,7 @@ A frontend-only, Polish-language, responsive web app (per ADR 0001) that impleme
 - `DataSource` operations are **asynchronous** (Promise-based) even though the mock is synchronous, so a network-backed implementation fits the same interface.
 - Rule violations are reported as **typed domain errors** (e.g. slot unavailable, outside the booking window, not eligible to review, not allowed for this role), which the UI turns into Polish messages.
 - The mock receives a **clock** dependency; the app uses the real clock and tests use a controllable fake clock. Time-based transitions (request expiry, lessons becoming completed, the No-show window opening) are worked out from the clock whenever data is read. There are no background timers.
-- The current user ("session") is held in React context. Login is a fake "log in as…" picker plus mock sign-up that creates a local user. No global state library; React's built-in tools only.
+- The current user ("session") is held in React context. Sign-up creates a local user and account (e-mail plus a salted password hash, ADR 0002); login checks the e-mail and password, and the demo accounts on the log-in page skip the password. No global state library; React's built-in tools only.
 
 ### Stack
 
@@ -198,7 +198,7 @@ A frontend-only, Polish-language, responsive web app (per ADR 0001) that impleme
 
 - **Catalogue**: list Subjects and Levels.
 - **Search**: search tutors by Subject, Level, price range and sort (price / Rating); get a Tutor Profile (including Rating, Reviews, Certificates, Late Cancellation count); get a week of free/booked calendar slots for a tutor.
-- **Session/accounts**: list demo users, log in as a user, sign up (role, Recording Consent), update Recording Consent, reset demo data.
+- **Session/accounts**: list demo accounts, log in with e-mail and password, log in as a demo user, sign up (name, e-mail, password, role, Recording Consent), get own e-mail, change password, update Recording Consent, reset demo data.
 - **Tutor profile management**: update photo/bio, create/update/delete Offerings, Certificates and Availability windows, get profile completeness.
 - **Requests**: create a Lesson Request (one-time or series), withdraw, approve (with skipped dates for series), decline, send a Counter-proposal, accept/decline a Counter-proposal, list requests for the current user.
 - **Lessons**: list a user's lessons (upcoming/past), cancel a lesson, request a Late Cancellation, answer a late-cancellation request, cancel a series, send/answer a Reschedule Proposal, mark a No-show.
@@ -228,7 +228,7 @@ Landing; Find a tutor; Tutor Profile (with the booking flow); Log in as…; Sign
 
 ## Out of Scope
 
-- A real backend, database, authentication or hosting (replaced by the mock `DataSource`, per ADR 0001).
+- A real backend, database, server-side authentication or hosting (replaced by the mock `DataSource`, per ADR 0001; accounts are checked in the browser, per ADR 0002), and anything that sends e-mail: address verification and password reset links.
 - The live lesson itself: video, choosing a video provider, the 15-minute join rule *enforced by the room*, and extending a lesson with tutor approval when they're free.
 - The real AI pipeline: recording, transcription, generating Lesson Notes and Quizzes, AI grading of open answers.
 - Payments through the platform (payment happens off-platform; prices are informational).

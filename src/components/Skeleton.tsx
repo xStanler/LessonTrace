@@ -48,9 +48,9 @@ export function TutorCardsSkeleton() {
   return (
     <Loading label="Szukamy korepetytorów…">
       <Skeleton className="h-5 w-28" />
-      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid gap-4 md:grid-cols-2">
         {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="rounded-xl border bg-card p-4">
+          <div key={index} className="rounded-2xl border bg-card p-5">
             <div className="flex items-center gap-4">
               <Skeleton className="size-16 shrink-0 rounded-full" />
               <div className="grid flex-1 gap-2">
@@ -76,7 +76,7 @@ export function ListSkeleton({ rows = 2 }: { rows?: number }) {
   return (
     <Loading className="mt-1 grid gap-3">
       {Array.from({ length: rows }, (_, index) => (
-        <div key={index} className="grid gap-2 rounded-lg border bg-background p-3">
+        <div key={index} className="grid gap-2 rounded-2xl border bg-card p-5">
           <Skeleton className="h-4 w-1/3" />
           <Skeleton className="h-3.5 w-1/2" />
           <Skeleton className="h-3.5 w-2/5" />
@@ -121,9 +121,10 @@ export function WeekSkeleton() {
   return (
     <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:gap-2">
       {Array.from({ length: 7 }, (_, index) => (
-        <div key={index} className="grid gap-2 rounded-lg border bg-card p-3 lg:p-2">
-          <Skeleton className="h-4 w-12" />
-          <Skeleton className="h-10 w-full" />
+        <div key={index} className="grid gap-2">
+          <Skeleton className="mx-auto h-4 w-12" />
+          <Skeleton className="h-11 w-full rounded-lg" />
+          <Skeleton className="h-11 w-full rounded-lg" />
         </div>
       ))}
     </div>

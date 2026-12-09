@@ -13,7 +13,7 @@ import { PageSkeleton } from '@/components/Skeleton'
 export function QuizResultPage() {
   const { lessonId = '' } = useParams()
   return (
-    <LessonPage title="Wynik quizu">
+    <LessonPage title="Wynik quizu" narrow>
       {(user) => <QuizResultContent lessonId={lessonId} user={user} />}
     </LessonPage>
   )

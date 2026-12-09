@@ -43,7 +43,7 @@ export function CancelSeriesAction({
   }
 
   return (
-    <div className="mt-3 grid gap-2 rounded-md border p-3">
+    <div className="mt-3 grid gap-3 rounded-xl bg-muted p-4">
       <p className="text-sm">
         {`Lekcje tego cyklu za więcej niż ${formatDays(FREE_CANCELLATION_DAYS)} znikną z grafiku, a minione zostaną. Lekcje za mniej niż ${formatDays(FREE_CANCELLATION_DAYS)} podlegają zasadom późnego odwołania: korepetytor odwołuje je jako późne odwołania, a uczeń wysyła korepetytorowi prośby o ich odwołanie.`}
       </p>

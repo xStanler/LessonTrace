@@ -64,7 +64,7 @@ export function HeaderPopover({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={feedback}
           style={{ transformOrigin: 'top right' }}
-          className="absolute top-full right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg"
+          className="absolute top-full right-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border bg-popover p-2 text-popover-foreground shadow-dialog"
         >
           {children(() => {
             setOpen(false)

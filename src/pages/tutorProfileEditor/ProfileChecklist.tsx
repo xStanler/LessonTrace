@@ -32,7 +32,7 @@ export function ProfileChecklist({ completeness }: { completeness: ProfileComple
                 className={
                   missing
                     ? 'size-4 shrink-0 text-muted-foreground'
-                    : 'size-4 shrink-0 text-emerald-600 dark:text-emerald-400'
+                    : 'size-4 shrink-0 text-success'
                 }
               />
               <span className={missing ? undefined : 'text-muted-foreground'}>

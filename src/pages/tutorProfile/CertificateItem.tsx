@@ -9,11 +9,11 @@ export function CertificateItem({ certificate }: { certificate: Certificate }) {
   const fileId = useId()
 
   return (
-    <li className="rounded-lg border bg-card p-4 text-card-foreground">
+    <li className="border-b px-5 py-4 last:border-b-0">
       <div className="flex items-start gap-3">
-        <Award className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+        <Award className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="font-medium">{certificate.name}</p>
+          <p className="font-semibold">{certificate.name}</p>
           <p className="text-sm text-muted-foreground">
             {certificate.issuer} · {certificate.year}
           </p>

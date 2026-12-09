@@ -1,4 +1,6 @@
+import { ArrowRight, Highlighter } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { cn } from '@/lib/utils'
 import { quizResultUrl, quizUrl } from '@/app/paths'
 import { buttonVariants } from '@/components/ui/button'
 import type { LessonNotesView, NoLessonNotesReason, QuizStatus } from '@/domain/lessonNotes'
@@ -38,10 +40,12 @@ function LessonNotesContent({ lessonId, user }: { lessonId: string; user: User }
   return (
     <>
       <LessonHeader lesson={view.lesson} user={user} />
-      <NotesBody view={view} />
-      {view.quiz !== null && (
-        <QuizBox lessonId={lessonId} quiz={view.quiz} isStudent={user.id === view.lesson.studentId} />
-      )}
+      <div className="mt-2 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <NotesBody view={view} />
+        {view.quiz !== null && (
+          <QuizBox lessonId={lessonId} quiz={view.quiz} isStudent={user.id === view.lesson.studentId} />
+        )}
+      </div>
     </>
   )
 }
@@ -50,29 +54,55 @@ function NotesBody({ view }: { view: LessonNotesView }) {
   if (view.notes === null) {
     return (
       <Card>
-        <p className="font-semibold">Brak notatek do tej lekcji</p>
-        <p className="mt-1 text-sm text-muted-foreground">{noNotesExplanations[view.noNotesReason]}</p>
+        <p className="font-heading text-xl font-semibold">Brak notatek do tej lekcji</p>
+        <p className="mt-2 text-muted-foreground">{noNotesExplanations[view.noNotesReason]}</p>
       </Card>
     )
   }
   return (
-    <Card>
-      <p>{view.notes.summary}</p>
-      {view.notes.sections.map((section) => (
-        <section key={section.heading} className="mt-5">
-          <h2 className="font-semibold">{section.heading}</h2>
-          <ul className="mt-2 grid list-disc gap-1 pl-5 text-sm">
-            {section.points.map((point) => (
-              <li key={point}>{point}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <p className="mt-5 text-xs text-muted-foreground">
-        Notatki przygotowała sztuczna inteligencja na podstawie nagrania lekcji (wersja demonstracyjna).
+    <div className="grid min-w-0">
+      <p className="mt-6 flex gap-3 rounded-xl bg-ai-soft px-4 py-3 text-sm text-foreground">
+        <Highlighter className="mt-0.5 size-4 shrink-0 text-ai-text" aria-hidden />
+        Notatki przygotowała sztuczna inteligencja na podstawie nagrania lekcji (wersja
+        demonstracyjna). Mogą zawierać błędy: jeśli coś się nie zgadza, zapytaj korepetytora.
       </p>
-    </Card>
+      <Card>
+        <h2 className="text-xl">Podsumowanie</h2>
+        <p className="mt-3 text-[17px] leading-relaxed">{view.notes.summary}</p>
+      </Card>
+      {view.notes.sections.map((section) => (
+        <Card key={section.heading}>
+          <h2 className="text-xl">{section.heading}</h2>
+          {isFormulas(section.heading) ? (
+            <ul className="mt-4 grid gap-1.5 rounded-xl bg-ai-soft px-5 py-4 font-mono text-[15px] tabular-nums">
+              {section.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          ) : (
+            <ol className="mt-4 grid gap-3">
+              {section.points.map((point, index) => (
+                <li key={point} className="flex gap-3 leading-relaxed">
+                  <span
+                    aria-hidden
+                    className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-secondary text-xs font-semibold text-secondary-foreground tabular-nums"
+                  >
+                    {index + 1}
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ol>
+          )}
+        </Card>
+      ))}
+    </div>
   )
+}
+
+/** Sections of formulas read best set in mono, on the highlighter. */
+function isFormulas(heading: string) {
+  return /wzor|wzór/i.test(heading)
 }
 
 /** "1 pytanie", "3 pytania", "5 pytań", "22 pytania"… */
@@ -98,22 +128,34 @@ function QuizBox({
   isStudent: boolean
 }) {
   return (
-    <Card>
-      <h2 className="font-semibold">Quiz</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <aside className="grid gap-3 rounded-[24px] bg-ai p-6 text-ai-foreground lg:sticky lg:top-6 lg:mt-6">
+      <p className="flex items-center gap-2 text-sm font-semibold">
+        <Highlighter className="size-4" aria-hidden />
+        Quiz do tej lekcji
+      </p>
+      <h2 className="text-[26px] leading-tight">Sprawdź, co zostało w głowie</h2>
+      <p className="text-[15px]">
         {`${questionCount(quiz.questionCount)} jednokrotnego wyboru, sprawdzane automatycznie.`}
       </p>
       {isStudent ? (
-        <Link to={quizUrl(lessonId)} className={`${buttonVariants({ variant: 'default' })} mt-4`}>
+        <Link to={quizUrl(lessonId)} className={quizButton}>
           {quiz.taken ? 'Zobacz swój wynik' : 'Rozwiąż quiz'}
+          <ArrowRight data-icon="inline-end" aria-hidden />
         </Link>
       ) : quiz.taken ? (
-        <Link to={quizResultUrl(lessonId)} className={`${buttonVariants({ variant: 'default' })} mt-4`}>
+        <Link to={quizResultUrl(lessonId)} className={quizButton}>
           Wynik quizu
+          <ArrowRight data-icon="inline-end" aria-hidden />
         </Link>
       ) : (
-        <p className="mt-3 text-sm">Uczeń jeszcze nie rozwiązał quizu.</p>
+        <p className="text-sm font-medium">Uczeń jeszcze nie rozwiązał quizu.</p>
       )}
-    </Card>
+    </aside>
   )
 }
+
+/** A dark button on the highlighter, the way ink sits on yellow. */
+const quizButton = cn(
+  buttonVariants({ size: 'lg' }),
+  'mt-1 w-full bg-ai-foreground text-ai hover:bg-[color-mix(in_srgb,var(--ai-foreground),var(--ai)_12%)]',
+)

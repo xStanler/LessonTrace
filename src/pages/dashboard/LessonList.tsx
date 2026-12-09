@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Video } from 'lucide-react'
 import { Link } from 'react-router'
-import { formatLessonTime, formatPrice } from '@/app/format'
+import { formatDateTile, formatLessonTime, formatPrice } from '@/app/format'
 import { lessonRoomUrl, tutorProfileUrl } from '@/app/paths'
 import { RecordingWarning } from '@/components/RecordingWarning'
 import { StatusPill, type StatusLook } from '@/components/StatusPill'
@@ -33,7 +33,7 @@ function BeforeTheLesson({ lesson, next }: { lesson: LessonView; next: boolean }
         className={buttonVariants({
           variant: next ? 'default' : 'outline',
           size: 'sm',
-          className: 'mt-3',
+          className: 'mt-4',
         })}
       >
         <Video aria-hidden />
@@ -61,33 +61,41 @@ export function LessonList({
   const nextId = lessons.find((lesson) => lesson.status === 'scheduled')?.id
 
   return (
-    <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
+    <motion.ul className="grid gap-3" {...fadeIn}>
       {lessons.map((lesson) => (
         <li
           key={lesson.id}
           aria-label={`${side === 'student' ? lesson.tutorName : lesson.studentName}, ${lesson.subject.name}, ${formatLessonTime(lesson.start, lesson.length)}`}
-          className="rounded-lg border bg-background p-3 text-foreground"
+          className="rounded-2xl border bg-card p-5 text-card-foreground"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            {side === 'student' ? (
-              <Link
-                to={tutorProfileUrl(lesson.tutorId)}
-                className="font-medium underline-offset-4 hover:underline"
-              >
-                {lesson.tutorName}
-              </Link>
-            ) : (
-              <p className="font-medium">{lesson.studentName}</p>
-            )}
-            {lesson.status !== 'scheduled' && (
-              <StatusPill look={statusLooks[lesson.status]} />
-            )}
+          <div className="flex gap-4">
+            <DateTile iso={lesson.start} />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p className="text-base font-semibold text-foreground">{`${lesson.subject.name} · ${lesson.level.name}`}</p>
+                {lesson.status !== 'scheduled' && (
+                  <StatusPill look={statusLooks[lesson.status]} />
+                )}
+              </div>
+              <p className="mt-0.5 text-sm text-muted-foreground">
+                <span>{formatLessonTime(lesson.start, lesson.length)}</span>
+                {' · '}
+                {side === 'student' ? (
+                  <Link
+                    to={tutorProfileUrl(lesson.tutorId)}
+                    className="text-foreground underline-offset-4 hover:underline"
+                  >
+                    {lesson.tutorName}
+                  </Link>
+                ) : (
+                  <span className="text-foreground">{lesson.studentName}</span>
+                )}
+              </p>
+              <p className="text-sm text-muted-foreground tabular-nums">
+                {`${String(lesson.length)} min · ${formatPrice(lesson.price)}`}
+              </p>
+            </div>
           </div>
-          <p className="mt-1 text-sm">{`${lesson.subject.name} · ${lesson.level.name}`}</p>
-          <p className="text-sm">{formatLessonTime(lesson.start, lesson.length)}</p>
-          <p className="text-sm text-muted-foreground">
-            {`${String(lesson.length)} min · ${formatPrice(lesson.price)}`}
-          </p>
           {actions?.(lesson)}
           {lesson.status === 'scheduled' && (
             <BeforeTheLesson lesson={lesson} next={lesson.id === nextId} />
@@ -95,5 +103,20 @@ export function LessonList({
         </li>
       ))}
     </motion.ul>
+  )
+}
+
+/** A small calendar page: weekday, day and month, the way a planner shows a date. */
+export function DateTile({ iso }: { iso: string }) {
+  const { weekday, day, month } = formatDateTile(iso)
+  return (
+    <span
+      aria-hidden
+      className="flex w-12 shrink-0 flex-col items-center justify-center self-start rounded-xl bg-secondary py-1.5 text-secondary-foreground"
+    >
+      <span className="text-xs">{weekday}</span>
+      <span className="font-heading text-xl leading-6 font-semibold tabular-nums">{day}</span>
+      <span className="text-xs">{month}</span>
+    </span>
   )
 }

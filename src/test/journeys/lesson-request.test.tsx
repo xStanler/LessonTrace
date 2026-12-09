@@ -33,7 +33,7 @@ describe('Lesson Request: student side', () => {
     const monday = await within(booking).findByRole('group', { name: 'poniedziałek, 9 marca' })
     await user.click(within(monday).getByRole('button', { name: '17:00' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Zaloguj się jako…' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Zaloguj się' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Julia Zielińska' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Anna Kowalska' })).toBeInTheDocument()

@@ -63,7 +63,7 @@ export function LessonCancellationActions({
 
   if (step === 'confirm-cancel') {
     return (
-      <div className="mt-3 grid gap-2 rounded-md border p-3">
+      <div className="mt-3 grid gap-3 rounded-xl bg-muted p-4">
         <p className="text-sm">
           {lesson.cancellation === 'late-cancel'
             ? `Do lekcji zostało mniej niż ${formatDays(FREE_CANCELLATION_DAYS)}, więc to będzie późne odwołanie, widoczne na Twoim profilu.`
@@ -89,7 +89,7 @@ export function LessonCancellationActions({
 
   if (step === 'request') {
     return (
-      <div className="mt-3 grid gap-2 rounded-md border p-3">
+      <div className="mt-3 grid gap-3 rounded-xl bg-muted p-4">
         <p className="text-sm">
           {`Do lekcji zostało mniej niż ${formatDays(FREE_CANCELLATION_DAYS)}, więc o odwołaniu decyduje korepetytor. Do czasu jego odpowiedzi lekcja pozostaje w grafiku.`}
         </p>
@@ -123,7 +123,7 @@ export function LessonCancellationActions({
 
   if (step === 'confirm-no-show') {
     return (
-      <div className="mt-3 grid gap-2 rounded-md border p-3">
+      <div className="mt-3 grid gap-3 rounded-xl bg-muted p-4">
         <p className="text-sm">
           {`${otherSide} nie dołączył(a) do lekcji? Nieobecność zobaczycie tylko Ty i uczeń.`}
         </p>

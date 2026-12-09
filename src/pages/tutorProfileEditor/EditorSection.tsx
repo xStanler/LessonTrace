@@ -14,9 +14,9 @@ export function EditorSection({
   return (
     <section
       aria-labelledby={id}
-      className="rounded-xl border bg-card p-4 text-card-foreground sm:p-6"
+      className="rounded-[22px] border bg-card p-5 text-card-foreground sm:p-7"
     >
-      <h2 id={id} className="text-lg font-semibold">
+      <h2 id={id} className="text-xl">
         {title}
       </h2>
       {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}

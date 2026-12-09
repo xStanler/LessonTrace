@@ -4,7 +4,7 @@ export const paths = {
   landing: '/',
   findTutor: '/korepetytorzy',
   tutorProfile: '/korepetytorzy/:tutorId',
-  logInAs: '/zaloguj',
+  logIn: '/zaloguj',
   tutorDashboard: '/panel/korepetytor',
   studentDashboard: '/panel/uczen',
   signUp: '/rejestracja',
@@ -19,6 +19,28 @@ export const paths = {
   quizResult: '/lekcje/:lessonId/wynik-quizu',
   /** The placeholder lesson room behind "Join lesson". */
   lessonRoom: '/lekcje/:lessonId/pokoj',
+
+  // Static screens of the "paper and ink" design, drawn with sample data and
+  // not yet backed by the DataSource.
+  pricing: '/cennik',
+  learningHistory: '/panel/uczen/historia',
+  tutorCalendar: '/panel/korepetytor/kalendarz',
+  tutorStudents: '/panel/korepetytor/uczniowie',
+  tutorOnboarding: '/panel/korepetytor/pierwsze-kroki',
+  billing: '/ustawienia/subskrypcja',
+  parentView: '/panel/rodzic',
+  parentConsent: '/zgoda-rodzica',
+  emailVerification: '/konto/weryfikacja',
+  passwordReset: '/konto/reset-hasla',
+  emailTemplates: '/szablony-e-maili',
+  serverError: '/blad',
+} as const
+
+/** Landing page sections the public navigation links to. */
+export const landingSections = {
+  howItWorks: '/#jak-to-dziala',
+  forTutors: '/#dla-korepetytorow',
+  forParents: '/#dla-rodzicow',
 } as const
 
 /** The dashboard a user lands on after logging in. */
@@ -31,7 +53,7 @@ export const logInReturnKey = 'powrot'
 
 /** The "log in as…" picker, returning to `returnTo` (an app path) after. */
 export function logInUrl(returnTo: string) {
-  return `${paths.logInAs}?${new URLSearchParams({ [logInReturnKey]: returnTo }).toString()}`
+  return `${paths.logIn}?${new URLSearchParams({ [logInReturnKey]: returnTo }).toString()}`
 }
 
 /** The app path to return to after logging in, or null if none or not local. */

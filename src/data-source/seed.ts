@@ -71,6 +71,18 @@ export interface Seed {
    * Reviews) stay in the data but aren't offered.
    */
   demoUserIds?: string[]
+  /**
+   * Log-in details for some users. Every user left out gets an e-mail made
+   * from their name and the demo password (see demoAccounts.ts).
+   */
+  accounts?: SeedAccount[]
+}
+
+/** A user's log-in: an e-mail and a password hash, never the password itself. */
+export interface SeedAccount {
+  userId: string
+  email: string
+  passwordHash: string
 }
 
 /**

@@ -16,9 +16,12 @@ import type { User } from '@/domain/tutors'
  */
 export function LessonPage({
   title,
+  narrow,
   children,
 }: {
   title: string
+  /** A single reading column, for the Quiz and its result. */
+  narrow?: boolean
   children: (user: User) => ReactNode
 }) {
   const { user } = useSession()
@@ -26,8 +29,8 @@ export function LessonPage({
   if (user === undefined) return null
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+    <div className={`mx-auto px-4 py-8 sm:px-8 sm:py-10 ${narrow ? 'max-w-3xl' : 'max-w-304'}`}>
+      <h1 className="text-[32px] leading-tight tracking-[-0.02em] text-balance sm:text-[44px]">{title}</h1>
       {user === null ? (
         <Card>
           <p>Zaloguj się, aby zobaczyć tę stronę.</p>
@@ -35,7 +38,7 @@ export function LessonPage({
             to={logInUrl(location.pathname)}
             className={`${buttonVariants({ variant: 'default' })} mt-4`}
           >
-            Wybierz użytkownika
+            Zaloguj się
           </Link>
         </Card>
       ) : (
@@ -47,7 +50,7 @@ export function LessonPage({
 
 export function Card({ children }: { children: ReactNode }) {
   return (
-    <div className="mt-6 rounded-xl border bg-card p-5 text-card-foreground sm:p-6">{children}</div>
+    <div className="mt-6 rounded-2xl border bg-card p-6 text-card-foreground sm:p-7">{children}</div>
   )
 }
 
@@ -58,8 +61,8 @@ export function LessonHeader({ lesson, user }: { lesson: LessonView; user: User 
       ? `Korepetytor: ${lesson.tutorName}`
       : `Uczeń: ${lesson.studentName}`
   return (
-    <div className="mt-2 text-muted-foreground">
-      <p>{`${lesson.subject.name} · ${lesson.level.name}`}</p>
+    <div className="mt-3 grid gap-1 text-muted-foreground">
+      <p className="text-lg text-foreground">{`${lesson.subject.name} · ${lesson.level.name}`}</p>
       <p className="text-sm">{`${formatLessonTime(lesson.start, lesson.length)} · ${other}`}</p>
     </div>
   )

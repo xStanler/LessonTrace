@@ -1,19 +1,43 @@
-import type { SignUpInput } from '@/domain/accounts'
+import {
+  isValidEmail,
+  normalizeEmail,
+  PASSWORD_MIN_LENGTH,
+  type ChangePasswordInput,
+  type OwnAccount,
+  type SignUpInput,
+} from '@/domain/accounts'
 import { DomainError } from '@/domain/errors'
 import type { User } from '@/domain/tutors'
 import { requireSessionUser } from './actor'
 import { newId } from './newId'
+import { hashPassword, verifyPassword } from './passwords'
 import { settleStartedLessons } from './recording'
-import type { MockStore } from './store'
+import type { MockState, MockStore } from './store'
+
+function requirePasswordLength(password: string): void {
+  if (password.length < PASSWORD_MIN_LENGTH) throw new DomainError('password-too-short')
+}
 
 /**
- * Mock sign-up: creates a local user with the chosen role and Recording
- * Consent, logs them in and offers them in the "log in as…" picker. A new
- * Tutor gets an empty profile to fill in.
+ * Sign-up: creates a user with the chosen role and Recording Consent, and an
+ * account with their e-mail and a hash of their password, then logs them in.
+ * A new Tutor gets an empty profile to fill in. Checks run in form order:
+ * name, e-mail, password.
  */
-export function signUp(store: MockStore, now: string, input: SignUpInput): User {
+export async function signUp(store: MockStore, now: string, input: SignUpInput): Promise<User> {
   const name = input.name.trim().replace(/\s+/g, ' ')
   if (name === '') throw new DomainError('name-required')
+  if (!isValidEmail(input.email)) throw new DomainError('email-invalid')
+  const email = normalizeEmail(input.email)
+  if (store.read().accounts.some((each) => each.email === email)) {
+    throw new DomainError('email-taken')
+  }
+  requirePasswordLength(input.password)
+  const passwordHash = await hashPassword(input.password)
+  // Hashing waits; someone may have taken the e-mail meanwhile.
+  if (store.read().accounts.some((each) => each.email === email)) {
+    throw new DomainError('email-taken')
+  }
 
   const user: User = {
     id: newId(input.role, name),
@@ -25,6 +49,7 @@ export function signUp(store: MockStore, now: string, input: SignUpInput): User 
   store.update((state) => ({
     ...state,
     users: [...state.users, user],
+    accounts: [...state.accounts, { userId: user.id, email, passwordHash }],
     tutorProfiles:
       input.role === 'tutor'
         ? [
@@ -47,6 +72,33 @@ export function signUp(store: MockStore, now: string, input: SignUpInput): User 
     sessionUserId: user.id,
   }))
   return user
+}
+
+function requireOwnAccount(state: MockState) {
+  const user = requireSessionUser(state)
+  const account = state.accounts.find((each) => each.userId === user.id)
+  if (account === undefined) throw new DomainError('not-found', `No account for ${user.id}`)
+  return account
+}
+
+export function getOwnAccount(state: MockState): OwnAccount {
+  return { email: requireOwnAccount(state).email }
+}
+
+/** Replaces the session user's password, once they prove they know the current one. */
+export async function changePassword(store: MockStore, input: ChangePasswordInput): Promise<void> {
+  const account = requireOwnAccount(store.read())
+  if (!(await verifyPassword(input.currentPassword, account.passwordHash))) {
+    throw new DomainError('wrong-current-password')
+  }
+  requirePasswordLength(input.newPassword)
+  const passwordHash = await hashPassword(input.newPassword)
+  store.update((state) => ({
+    ...state,
+    accounts: state.accounts.map((each) =>
+      each.userId === account.userId ? { ...each, passwordHash } : each,
+    ),
+  }))
 }
 
 /**

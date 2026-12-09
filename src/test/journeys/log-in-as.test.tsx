@@ -19,7 +19,7 @@ describe('log in as…', () => {
     const { user } = renderApp({ seed })
 
     await user.click(await screen.findByRole('link', { name: 'Zaloguj się' }))
-    expect(await screen.findByRole('heading', { level: 1, name: 'Zaloguj się jako…' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Zaloguj się' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Julia Zielińska' }))
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Panel ucznia' })).toBeInTheDocument()

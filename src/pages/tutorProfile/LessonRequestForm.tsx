@@ -135,9 +135,9 @@ function BookingForm({
       onSubmit={(event) => {
         void send(event)
       }}
-      className="grid gap-5 rounded-xl border bg-card p-4 text-card-foreground sm:p-5"
+      className="grid gap-5"
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4">
         <Field label="Oferta" htmlFor={ids.offering}>
           <NativeSelect
             id={ids.offering}
@@ -172,14 +172,16 @@ function BookingForm({
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">Długość lekcji</legend>
-        <div className="flex flex-wrap gap-2">
+        <legend className="mb-2 text-sm font-semibold">Długość lekcji</legend>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-2">
           {offering.lengths.map((each) => (
             <label
               key={each}
               className={cn(
-                'flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
-                each === length ? 'border-primary bg-primary/10' : 'hover:bg-muted',
+                'flex min-h-14 cursor-pointer flex-col items-center justify-center rounded-lg border bg-card px-2 py-2 text-center text-sm transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring',
+                each === length
+                  ? 'border-2 border-primary bg-secondary text-secondary-foreground'
+                  : 'hover:bg-muted',
               )}
             >
               <input
@@ -191,9 +193,13 @@ function BookingForm({
                   setChosenLength(each)
                   setStart(null)
                 }}
-                className="accent-primary"
+                className="sr-only"
+                aria-label={`${String(each)} min · ${formatPrice(lessonPrice(offering.hourlyRate, each))}`}
               />
-              {`${String(each)} min · ${formatPrice(lessonPrice(offering.hourlyRate, each))}`}
+              <span className="font-semibold">{`${String(each)} min`}</span>
+              <span className="text-xs tabular-nums opacity-80">
+                {formatPrice(lessonPrice(offering.hourlyRate, each))}
+              </span>
             </label>
           ))}
         </div>
@@ -223,7 +229,7 @@ function BookingForm({
       ) : (
         <>
           <RecordingOutlook tutorId={profile.tutorId} />
-          <div className="rounded-lg bg-muted px-3 py-2 text-sm">
+          <div className="rounded-xl bg-muted px-4 py-3 text-sm">
             <p className="text-muted-foreground">
               {seriesChoice.weekly ? 'Pierwsza lekcja cyklu' : 'Wybrany termin'}
             </p>
@@ -255,7 +261,7 @@ function BookingForm({
               {error}
             </p>
           )}
-          <Button type="submit" className="h-10 sm:justify-self-start" disabled={start === null || sending}>
+          <Button type="submit" size="lg" className="w-full" disabled={start === null || sending}>
             {seriesChoice.weekly ? 'Wyślij prośbę o cykl lekcji' : 'Wyślij prośbę o lekcję'}
           </Button>
         </>
@@ -274,9 +280,9 @@ function RecordingOutlook({ tutorId }: { tutorId: string }) {
 
 function Sent({ request, onAnother }: { request: LessonRequestView; onAnother: () => void }) {
   return (
-    <div className="rounded-xl border bg-card p-4 text-card-foreground sm:p-5" role="status">
+    <div role="status">
       <p className="flex items-center gap-2 font-semibold">
-        <CheckCircle2 className="size-5 text-primary" aria-hidden />
+        <CheckCircle2 className="size-5 text-success" aria-hidden />
         {request.series === undefined ? 'Prośba o lekcję wysłana' : 'Prośba o cykl lekcji wysłana'}
       </p>
       <p className="mt-2 text-sm">
@@ -291,10 +297,10 @@ function Sent({ request, onAnother }: { request: LessonRequestView; onAnother: (
         {`${request.tutorName} może odpowiedzieć do ${formatDateTime(request.expiresAt)}. Potem prośba wygaśnie.`}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Link to={paths.studentDashboard} className={buttonVariants({ className: 'h-10' })}>
+        <Link to={paths.studentDashboard} className={buttonVariants()}>
           Przejdź do panelu ucznia
         </Link>
-        <Button type="button" variant="outline" className="h-10" onClick={onAnother}>
+        <Button type="button" variant="outline" onClick={onAnother}>
           Wyślij kolejną prośbę
         </Button>
       </div>
@@ -313,7 +319,7 @@ function Field({
 }) {
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium">
+      <label htmlFor={htmlFor} className="text-sm font-semibold">
         {label}
       </label>
       {children}
@@ -323,6 +329,6 @@ function Field({
 
 function Note({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">{children}</p>
+    <p className="text-sm text-muted-foreground">{children}</p>
   )
 }

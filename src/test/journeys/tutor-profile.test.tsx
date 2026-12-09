@@ -75,7 +75,11 @@ describe('Tutor Profile', () => {
 
     const offerings = screen.getByRole('region', { name: 'Oferta' })
     expect(within(offerings).getByText('Matematyka')).toBeInTheDocument()
-    expect(within(offerings).getByText('Liceum, Matura')).toBeInTheDocument()
+    const levels = within(offerings).getByRole('list', { name: 'Poziomy' })
+    expect(within(levels).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Liceum',
+      'Matura',
+    ])
     expect(within(offerings).getByText('110 zł/h')).toBeInTheDocument()
     expect(within(offerings).getByText('60 min · 90 min')).toBeInTheDocument()
 

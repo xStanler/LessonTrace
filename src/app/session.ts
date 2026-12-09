@@ -1,5 +1,5 @@
 import { createContext, use } from 'react'
-import type { SignUpInput } from '@/domain/accounts'
+import type { LogInInput, SignUpInput } from '@/domain/accounts'
 import type { User } from '@/domain/tutors'
 
 /**
@@ -9,9 +9,12 @@ import type { User } from '@/domain/tutors'
 export interface SessionState {
   /** The logged-in user, null for a visitor, or undefined while loading. */
   user: User | null | undefined
+  /** Logs in with e-mail and password. */
+  logIn: (input: LogInInput) => Promise<User>
+  /** The demo shortcut: logs in as a persona without the password. */
   logInAs: (userId: string) => Promise<User>
   logOut: () => Promise<void>
-  /** Mock sign-up; the new user is logged in. */
+  /** Creates an account; the new user is logged in. */
   signUp: (input: SignUpInput) => Promise<User>
   /** Re-reads the session user after their details changed (photo, consent). */
   refreshUser: () => Promise<void>

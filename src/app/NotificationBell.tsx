@@ -1,9 +1,10 @@
 import { Bell } from 'lucide-react'
-import { motion } from 'motion/react'
 import { Button } from '@/components/ui/button'
 import type { User } from '@/domain/tutors'
 import { cn } from '@/lib/utils'
 import { formatShortDateTime } from './format'
+import { feedback } from './motion'
+import { motion } from 'motion/react'
 import { HeaderPopover } from './HeaderPopover'
 import { notificationMessages } from './notificationMessages'
 import { useState } from 'react'
@@ -29,20 +30,20 @@ export function NotificationBell({ user }: { user: User }) {
   return (
     <HeaderPopover
       label={unread > 0 ? `Powiadomienia, nieprzeczytane: ${String(unread)}` : 'Powiadomienia'}
-      triggerClassName="size-8"
+      triggerClassName="size-10"
       onOpen={reload}
       trigger={
         <>
           <Bell className="size-5" aria-hidden />
           {unread > 0 && (
-            // Keyed by the count, so the badge pops whenever it changes.
+            // Keyed by the count, so the badge fades in again whenever it changes.
             <motion.span
               key={unread}
               aria-hidden
-              initial={{ scale: 0.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 30 }}
-              className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.65rem] leading-4 font-semibold text-primary-foreground tabular-nums"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={feedback}
+              className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[11px] leading-4 font-semibold text-primary-foreground tabular-nums ring-2 ring-card"
             >
               {unread}
             </motion.span>
@@ -52,7 +53,7 @@ export function NotificationBell({ user }: { user: User }) {
     >
       {() => (
         <section aria-labelledby="notifications-heading">
-          <h2 id="notifications-heading" className="px-2 pt-1 pb-2 text-sm font-semibold">
+          <h2 id="notifications-heading" className="px-2 pt-1 pb-2 font-sans text-sm">
             Powiadomienia
           </h2>
           {notifications?.length === 0 && (
@@ -62,7 +63,7 @@ export function NotificationBell({ user }: { user: User }) {
             {notifications?.map((each) => (
               <li
                 key={each.id}
-                className={cn('rounded-lg px-2 py-2 text-sm', !each.read && 'bg-muted')}
+                className={cn('rounded-lg px-3 py-2.5 text-sm', !each.read && 'bg-secondary text-secondary-foreground')}
               >
                 <p className={cn(each.read && 'text-muted-foreground')}>
                   {!each.read && <span className="sr-only">Nieprzeczytane: </span>}

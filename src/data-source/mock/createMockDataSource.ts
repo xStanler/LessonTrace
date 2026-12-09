@@ -1,6 +1,6 @@
 import type { DataSource } from '@/data-source/DataSource'
 import type { DataSourceFactory } from '@/data-source/DataSourceFactory'
-import { signUp, updateRecordingConsent } from './accounts'
+import { changePassword, getOwnAccount, signUp, updateRecordingConsent } from './accounts'
 import { getTutorCalendarWeek } from './calendar'
 import {
   approveLateCancellationRequest,
@@ -43,7 +43,7 @@ import {
 } from './reschedule'
 import { getReviewEligibility, listOwnReviews, saveReview } from './reviews'
 import { searchTutors } from './search'
-import { getSessionUser, listDemoUsers, logInAs, logOut } from './session'
+import { getSessionUser, listDemoAccounts, logIn, logInAs, logOut } from './session'
 import { createMockStore } from './store'
 import {
   createAvailabilityWindow,
@@ -97,6 +97,12 @@ export const createMockDataSource: DataSourceFactory = ({
     })
   }
 
+  /** The same for rules that wait on something, such as hashing a password. */
+  async function runAsync<T>(operation: () => Promise<T>): Promise<T> {
+    catchUpWithClock()
+    return structuredClone(await operation())
+  }
+
   const dataSource: DataSource = {
     getCatalogue: () => run(() => CATALOGUE),
     searchTutors: (query) => run(() => searchTutors(store.read(), query)),
@@ -104,13 +110,16 @@ export const createMockDataSource: DataSourceFactory = ({
     getTutorCalendarWeek: (query) =>
       run(() => getTutorCalendarWeek(store.read(), clock.now(), query)),
 
-    listDemoUsers: () => run(() => listDemoUsers(store.read())),
+    listDemoAccounts: () => run(() => listDemoAccounts(store.read())),
     getSessionUser: () => run(() => getSessionUser(store.read())),
+    logIn: (input) => runAsync(() => logIn(store, input)),
     logInAs: (userId) => run(() => logInAs(store, userId)),
     logOut: () => run(() => {
       logOut(store)
     }),
-    signUp: (input) => run(() => signUp(store, clock.now(), input)),
+    signUp: (input) => runAsync(() => signUp(store, clock.now(), input)),
+    getOwnAccount: () => run(() => getOwnAccount(store.read())),
+    changePassword: (input) => runAsync(() => changePassword(store, input)),
     updateRecordingConsent: (recordingConsent) =>
       run(() => updateRecordingConsent(store, clock.now(), recordingConsent)),
     resetDemoData: () => run(() => {

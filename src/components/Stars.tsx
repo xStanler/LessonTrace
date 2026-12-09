@@ -17,7 +17,7 @@ export function Stars({ stars, className }: { stars: number; className?: string 
           className={cn(
             'size-4',
             position <= filled
-              ? 'fill-amber-400 text-amber-400 dark:fill-amber-300 dark:text-amber-300'
+              ? 'fill-warning text-warning'
               : 'fill-transparent text-muted-foreground/40',
           )}
         />

@@ -12,16 +12,57 @@ export function describeSessionContract(setUp: ContractSetUp) {
   })
 
   describe('session', () => {
-    it('lists the seeded Tutors and Students as demo users, each with their roles', async () => {
+    it('lists the seeded Tutors and Students as demo accounts, each with their roles and log-in', async () => {
       const { dataSource } = setUp({ seed })
 
-      const users = await dataSource.listDemoUsers()
+      const accounts = await dataSource.listDemoAccounts()
 
-      expect(users).toEqual([
-        { id: 'tutor-anna', name: 'Anna Kowalska', photoUrl: PLACEHOLDER_PHOTO, roles: ['tutor'], recordingConsent: true },
-        { id: 'student-julia', name: 'Julia Zielińska', photoUrl: null, roles: ['student'], recordingConsent: true },
-        { id: 'student-kacper', name: 'Kacper Szymański', photoUrl: null, roles: ['student'], recordingConsent: false },
+      expect(accounts).toEqual([
+        {
+          user: { id: 'tutor-anna', name: 'Anna Kowalska', photoUrl: PLACEHOLDER_PHOTO, roles: ['tutor'], recordingConsent: true },
+          email: 'anna.kowalska@example.com',
+          password: 'lekcja-demo',
+        },
+        {
+          user: { id: 'student-julia', name: 'Julia Zielińska', photoUrl: null, roles: ['student'], recordingConsent: true },
+          email: 'julia.zielinska@example.com',
+          password: 'lekcja-demo',
+        },
+        {
+          user: { id: 'student-kacper', name: 'Kacper Szymański', photoUrl: null, roles: ['student'], recordingConsent: false },
+          email: 'kacper.szymanski@example.com',
+          password: 'lekcja-demo',
+        },
       ])
+    })
+
+    it('gives seeded users who share a name e-mails of their own', async () => {
+      const { dataSource } = setUp({
+        seed: seedWith({
+          students: [student({ id: 'student-a', name: 'Jan Nowak' }), student({ id: 'student-b', name: 'Jan Nowak' })],
+        }),
+      })
+
+      expect((await dataSource.listDemoAccounts()).map((each) => each.email)).toEqual([
+        'jan.nowak@example.com',
+        'jan.nowak2@example.com',
+      ])
+    })
+
+    it('does not show the password of someone who signed up', async () => {
+      const { dataSource } = setUp({ seed })
+      await dataSource.signUp({
+        name: 'Zofia Mazur',
+        email: 'zofia@example.com',
+        password: 'jej-wlasne-haslo',
+        role: 'student',
+        recordingConsent: true,
+      })
+
+      expect((await dataSource.listDemoAccounts()).at(-1)).toMatchObject({
+        email: 'zofia@example.com',
+        password: null,
+      })
     })
 
     it('offers only the demo personas the seed names, leaving other users out of the picker', async () => {
@@ -33,9 +74,9 @@ export function describeSessionContract(setUp: ContractSetUp) {
         }),
       })
 
-      const users = await dataSource.listDemoUsers()
+      const accounts = await dataSource.listDemoAccounts()
 
-      expect(users.map((each) => each.id)).toEqual(['tutor-anna', 'student-julia'])
+      expect(accounts.map((each) => each.user.id)).toEqual(['tutor-anna', 'student-julia'])
     })
 
     it('starts logged out, and logging in as a user makes them the session user', async () => {

@@ -65,10 +65,20 @@ export function AvailabilityCalendar({ tutorId }: { tutorId: string }) {
       ) : week.status === 'loading' ? (
         <WeekSkeleton />
       ) : (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:gap-2">
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-7 lg:gap-2">
           {loaded?.days.map((day) => <Day key={day.date} day={day} />)}
         </div>
       )}
+      <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden className="size-3.5 rounded border-[1.5px] border-primary bg-card" />
+          Wolny
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span aria-hidden className="hatched size-3.5 rounded" />
+          Zajęty
+        </span>
+      </div>
       <p className="mt-3 text-xs text-muted-foreground">
         Godziny podane są w czasie polskim. Zajęte terminy nie pokazują, kto je zarezerwował.
       </p>
@@ -79,28 +89,30 @@ export function AvailabilityCalendar({ tutorId }: { tutorId: string }) {
 function Day({ day }: { day: CalendarDay }) {
   const label = formatDay(day.date)
   return (
-    <div className="rounded-lg border bg-card p-3 text-card-foreground lg:p-2">
-      <p className="text-sm font-medium first-letter:uppercase">
+    <div className="rounded-xl bg-background p-3 lg:bg-transparent lg:p-0">
+      <p className="text-sm font-semibold first-letter:uppercase lg:text-center">
         <span className="lg:hidden">{label}</span>
         <span className="tabular-nums max-lg:hidden" title={label}>
           {formatShortDay(day.date)}
         </span>
       </p>
       {day.slots.length === 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">Brak terminów</p>
+        <p className="mt-2 flex min-h-11 items-center justify-center rounded-lg border border-dashed text-xs text-muted-foreground">
+          Brak terminów
+        </p>
       ) : (
         <ul aria-label={label} className="mt-2 grid gap-1.5">
           {day.slots.map((slot) => (
             <li
               key={slot.start}
               className={cn(
-                'flex flex-wrap items-baseline justify-between gap-x-2 rounded-md border px-2 py-1 text-xs',
+                'flex min-h-11 flex-col items-center justify-center rounded-lg px-1.5 py-1 text-center text-xs',
                 slot.status === 'free'
-                  ? 'border-primary/30 bg-primary/10 text-foreground'
-                  : 'border-transparent bg-muted text-muted-foreground',
+                  ? 'border-[1.5px] border-primary bg-card text-primary'
+                  : 'hatched text-muted-foreground',
               )}
             >
-              <span className="font-medium tabular-nums">
+              <span className="font-semibold tabular-nums">
                 {formatTimeRange(slot.start, slot.end)}
               </span>
               <span>{slot.status === 'free' ? 'Wolne' : 'Zajęte'}</span>

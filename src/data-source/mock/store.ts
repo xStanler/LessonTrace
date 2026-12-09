@@ -1,7 +1,9 @@
 import type { Clock } from '@/data-source/clock'
 import type { Persistence } from '@/data-source/persistence'
+import { DEMO_PASSWORD_HASH, demoEmailFor } from '@/data-source/demoAccounts'
 import {
   emptySeed,
+  type SeedAccount,
   type Seed,
   type SeedCertificate,
   type SeedLessonNotes,
@@ -21,9 +23,10 @@ import type { User } from '@/domain/tutors'
 /**
  * Bumped when the shape changes, and when the demo seed gains data an older
  * saved state would hide (12: bookings in progress for the demo Students;
- * 13: a seeded late-cancellation request, and stored lapses).
+ * 13: a seeded late-cancellation request, and stored lapses; 14: e-mail and
+ * password accounts).
  */
-const STATE_VERSION = 13
+const STATE_VERSION = 14
 
 /** Everything the mock DataSource remembers. Later slices add collections. */
 export interface MockState {
@@ -43,6 +46,8 @@ export interface MockState {
   quizResults: SeedQuizResult[]
   /** The "log in as…" personas, or null to offer every user. */
   demoUserIds: string[] | null
+  /** Each user's log-in: e-mail (normalized) and password hash. */
+  accounts: SeedAccount[]
   /** Who is logged in, or null. Kept with the data, so a reload keeps it. */
   sessionUserId: string | null
 }
@@ -65,8 +70,22 @@ function stateFromSeed(seed: Seed): MockState {
     quizzes: copy.quizzes ?? [],
     quizResults: copy.quizResults ?? [],
     demoUserIds: copy.demoUserIds ?? null,
+    accounts: accountsFor(copy.users, copy.accounts ?? []),
     sessionUserId: null,
   }
+}
+
+/** The seed's accounts, plus a demo account for every user it gives none. */
+function accountsFor(users: User[], given: SeedAccount[]): SeedAccount[] {
+  const taken = new Set(given.map((each) => each.email))
+  const made = users
+    .filter((user) => !given.some((each) => each.userId === user.id))
+    .map((user) => {
+      const email = demoEmailFor(user.name, taken)
+      taken.add(email)
+      return { userId: user.id, email, passwordHash: DEMO_PASSWORD_HASH }
+    })
+  return [...given, ...made]
 }
 
 function isMockState(value: unknown): value is MockState {

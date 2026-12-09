@@ -1,4 +1,10 @@
-import type { SignUpInput } from '@/domain/accounts'
+import type {
+  ChangePasswordInput,
+  DemoAccount,
+  LogInInput,
+  OwnAccount,
+  SignUpInput,
+} from '@/domain/accounts'
 import type { LateCancellationRequestView } from '@/domain/cancellation'
 import type { CalendarWeek, CalendarWeekQuery } from '@/domain/calendar'
 import type { Catalogue } from '@/domain/catalogue'
@@ -85,25 +91,44 @@ export interface DataSource {
   // Session/accounts
 
   /**
-   * The demo personas the "log in as…" picker offers (seeded Tutors and
-   * Students), in seed order.
+   * The demo personas the log-in page offers (seeded Tutors and Students,
+   * then anyone who signed up), in seed order, with their e-mail and, for
+   * seeded ones, the shared demo password.
    */
-  listDemoUsers(): Promise<User[]>
+  listDemoAccounts(): Promise<DemoAccount[]>
 
   /** The logged-in user, or null when nobody is logged in. */
   getSessionUser(): Promise<User | null>
 
-  /** Logs in as a demo user, replacing any current session. */
+  /**
+   * Logs in with e-mail (any case, outer spaces ignored) and password,
+   * replacing any current session. Rejects with 'invalid-credentials' for an
+   * unknown e-mail and a wrong password alike.
+   */
+  logIn(input: LogInInput): Promise<User>
+
+  /** The demo shortcut: logs in as a persona without the password. */
   logInAs(userId: string): Promise<User>
 
   logOut(): Promise<void>
 
   /**
-   * Mock sign-up: creates a local user with one role and their Recording
-   * Consent, logs them in and offers them in the "log in as…" picker. A new
-   * Tutor starts with an empty profile. Rejects with 'name-required'.
+   * Creates a user with one role and their Recording Consent, and an account
+   * with their e-mail and password (only a salted hash is kept), then logs
+   * them in. A new Tutor starts with an empty profile. Rejects, checking in
+   * this order, with 'name-required', 'email-invalid', 'email-taken' or
+   * 'password-too-short'.
    */
   signUp(input: SignUpInput): Promise<User>
+
+  /** The session user's e-mail. */
+  getOwnAccount(): Promise<OwnAccount>
+
+  /**
+   * Replaces the session user's password. Rejects with
+   * 'wrong-current-password' or 'password-too-short'.
+   */
+  changePassword(input: ChangePasswordInput): Promise<void>
 
   /**
    * Gives or withdraws the session user's Recording Consent, at any time.

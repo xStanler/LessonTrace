@@ -31,6 +31,11 @@ export type DomainErrorCode =
   | 'reschedule-proposal-not-pending'
   // Accounts
   | 'name-required'
+  | 'email-invalid'
+  | 'email-taken'
+  | 'password-too-short'
+  | 'invalid-credentials'
+  | 'wrong-current-password'
   // Tutor profile management
   | 'file-too-large'
   | 'not-in-catalogue'

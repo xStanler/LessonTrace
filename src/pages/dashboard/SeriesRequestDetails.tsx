@@ -28,7 +28,7 @@ export function SeriesRequestDetails({
       <p>{formatSeriesWeekly(request.start, request.length)}</p>
       <p>{formatSeriesRange(request.series.firstDate, request.series.endDate)}</p>
       {side === 'tutor' && clashes.length > 0 && (
-        <div className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+        <div className="mt-2 rounded-lg border border-warning/40 bg-warning-soft px-3 py-2 text-foreground">
           <p id={clashesId} className="font-medium">
             Terminy kolidujące z Twoimi lekcjami
           </p>

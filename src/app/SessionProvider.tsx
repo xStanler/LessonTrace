@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import type { SignUpInput } from '@/domain/accounts'
+import type { LogInInput, SignUpInput } from '@/domain/accounts'
 import type { User } from '@/domain/tutors'
 import { useDataSource } from './dataSourceContext'
 import { SessionContext } from './session'
@@ -19,6 +19,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       current = false
     }
   }, [dataSource])
+
+  async function logIn(input: LogInInput) {
+    const loggedIn = await dataSource.logIn(input)
+    setUser(loggedIn)
+    return loggedIn
+  }
 
   async function logInAs(userId: string) {
     const loggedIn = await dataSource.logInAs(userId)
@@ -49,7 +55,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   return (
     <SessionContext
-      value={{ user, logInAs, logOut, signUp, refreshUser, resetDemoData, dataGeneration }}
+      value={{ user, logIn, logInAs, logOut, signUp, refreshUser, resetDemoData, dataGeneration }}
     >
       {children}
     </SessionContext>

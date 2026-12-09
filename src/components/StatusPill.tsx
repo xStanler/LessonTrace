@@ -5,9 +5,9 @@ export type StatusTone = 'neutral' | 'positive' | 'negative' | 'attention'
 
 const toneStyles: Record<StatusTone, string> = {
   neutral: 'bg-secondary text-secondary-foreground',
-  positive: 'bg-primary/10 text-primary',
-  negative: 'bg-destructive/10 text-destructive',
-  attention: 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200',
+  positive: 'bg-success-soft text-success',
+  negative: 'bg-destructive-soft text-destructive',
+  attention: 'bg-warning-soft text-warning',
 }
 
 /** What a list shows for one status: its Polish label and tone. */
@@ -24,11 +24,13 @@ export function StatusPill({ look, className }: { look: StatusLook; className?: 
   return (
     <span
       className={cn(
-        'rounded-full px-2 py-0.5 text-xs',
+        'inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap',
         toneStyles[look.tone ?? 'neutral'],
         className,
       )}
     >
+      {/* The dot keeps the tone readable where colour alone isn't. */}
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {look.label}
     </span>
   )

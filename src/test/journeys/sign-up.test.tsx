@@ -22,6 +22,8 @@ describe('sign-up and tutor onboarding', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Załóż konto' })).toBeInTheDocument()
     expect(screen.getByText(/nie zmienia ceny lekcji/)).toBeInTheDocument()
     await user.type(screen.getByLabelText('Imię i nazwisko'), 'Marek Pietrzak')
+    await user.type(screen.getByLabelText('Adres e-mail'), 'marek@example.com')
+    await user.type(screen.getByLabelText('Hasło'), 'dobre-haslo-1')
     await user.click(screen.getByRole('radio', { name: /Korepetytor/ }))
     await user.click(screen.getByRole('checkbox', { name: /Zgadzam się na nagrywanie/ }))
     await user.click(screen.getByRole('button', { name: 'Załóż konto' }))
@@ -89,6 +91,8 @@ describe('sign-up and tutor onboarding', () => {
     const { user } = renderApp({ seed, route: '/rejestracja' })
 
     await user.type(await screen.findByLabelText('Imię i nazwisko'), 'Zofia Mazur')
+    await user.type(screen.getByLabelText('Adres e-mail'), 'zofia@example.com')
+    await user.type(screen.getByLabelText('Hasło'), 'dobre-haslo-1')
     await user.click(screen.getByRole('radio', { name: /Uczeń/ }))
     await user.click(screen.getByRole('button', { name: 'Załóż konto' }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Panel ucznia' })).toBeInTheDocument()

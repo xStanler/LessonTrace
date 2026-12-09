@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useDataSource } from '@/app/dataSourceContext'
@@ -16,7 +17,7 @@ import { PageSkeleton } from '@/components/Skeleton'
 export function QuizPage() {
   const { lessonId = '' } = useParams()
   return (
-    <LessonPage title="Quiz">
+    <LessonPage title="Quiz" narrow>
       {(user) => <QuizContent lessonId={lessonId} user={user} />}
     </LessonPage>
   )
@@ -47,8 +48,9 @@ function QuizBody({ view, user }: { view: QuizView; user: User }) {
       <LessonHeader lesson={view.lesson} user={user} />
       <Link
         to={lessonNotesUrl(view.lesson.id)}
-        className="mt-2 inline-block text-sm text-primary underline-offset-4 hover:underline"
+        className="mt-3 inline-flex items-center gap-1 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
       >
+        <ChevronLeft className="size-4" aria-hidden />
         Notatki z lekcji
       </Link>
       {result !== null ? (
@@ -97,6 +99,19 @@ function QuizForm({
       }}
       className="mt-6 grid gap-4"
     >
+      <div className="grid gap-2">
+        <p className="flex justify-between text-sm">
+          <span className="font-semibold">{`Odpowiedziano: ${String(Object.keys(answers).length)} z ${String(questions.length)}`}</span>
+        </p>
+        <div aria-hidden className="flex gap-1.5">
+          {questions.map((question) => (
+            <span
+              key={question.id}
+              className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${question.id in answers ? 'bg-ai' : 'bg-muted'}`}
+            />
+          ))}
+        </div>
+      </div>
       {questions.map((question, index) => (
         <QuestionField
           key={question.id}
@@ -109,9 +124,10 @@ function QuizForm({
         />
       ))}
       <FormError code={error} />
-      <div>
-        <Button type="submit" disabled={pending}>
+      <div className="flex justify-end">
+        <Button type="submit" size="lg" disabled={pending}>
           Wyślij odpowiedzi
+          <ChevronRight data-icon="inline-end" aria-hidden />
         </Button>
       </div>
     </form>
@@ -134,18 +150,24 @@ function QuestionField({
     <div
       role="radiogroup"
       aria-labelledby={promptId}
-      className="rounded-xl border bg-card p-5 text-card-foreground"
+      className="rounded-[22px] border bg-card p-6 text-card-foreground shadow-card sm:p-8"
     >
-      <p className="font-medium">
-        <span className="text-muted-foreground" aria-hidden="true">{`${String(number)}. `}</span>
-        <span id={promptId}>{question.prompt}</span>
+      <p className="text-sm text-muted-foreground" aria-hidden="true">{`Pytanie ${String(number)}`}</p>
+      <p id={promptId} className="mt-1 font-heading text-[22px] leading-snug font-semibold sm:text-[26px]">
+        {question.prompt}
       </p>
-      <div className="mt-3 grid gap-2">
-        {question.options.map((option) => (
+      <div className="mt-5 grid gap-2.5">
+        {question.options.map((option, index) => (
           <label
             key={option.id}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm has-checked:border-primary has-checked:bg-primary/10"
+            className="group flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border bg-card px-4 text-[15px] transition-colors hover:bg-muted has-checked:border-2 has-checked:border-primary has-checked:bg-secondary has-checked:text-secondary-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
           >
+            <span
+              aria-hidden
+              className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted text-sm font-semibold text-foreground transition-colors group-has-checked:bg-primary group-has-checked:text-primary-foreground"
+            >
+              {String.fromCharCode(65 + index)}
+            </span>
             <input
               type="radio"
               name={question.id}
@@ -154,9 +176,9 @@ function QuestionField({
               onChange={() => {
                 onChoose(option.id)
               }}
-              className="accent-primary"
+              className="sr-only"
             />
-            {option.text}
+            <span className="font-mono">{option.text}</span>
           </label>
         ))}
       </div>

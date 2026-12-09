@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react'
 
-/** A titled card on a dashboard. */
+/** A titled group on a dashboard: a heading, then its cards. */
 export function DashboardSection({
   title,
   children,
@@ -10,14 +10,11 @@ export function DashboardSection({
 }) {
   const headingId = useId()
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-xl border bg-card p-5 text-card-foreground"
-    >
-      <h2 id={headingId} className="font-semibold">
+    <section aria-labelledby={headingId} className="min-w-0">
+      <h2 id={headingId} className="text-xl">
         {title}
       </h2>
-      <div className="mt-2 text-sm text-muted-foreground">{children}</div>
+      <div className="mt-3 text-sm text-muted-foreground">{children}</div>
     </section>
   )
 }

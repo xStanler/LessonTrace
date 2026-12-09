@@ -68,10 +68,10 @@ function ProposalItem({
   return (
     <li
       aria-label={`${otherName}, ${proposal.subject.name}, ${formatLessonTime(proposal.start, proposal.length)}`}
-      className="rounded-lg border bg-background p-3 text-foreground"
+      className="rounded-2xl border bg-card p-5 text-card-foreground"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="font-medium">{otherName}</p>
+        <p className="text-base font-semibold text-foreground">{otherName}</p>
         <StatusPill look={statusLooks[proposal.status]} />
       </div>
       <p className="mt-1 text-sm">{`${proposal.subject.name} · ${proposal.level.name}`}</p>
@@ -87,7 +87,7 @@ function ProposalItem({
       {proposal.messages.length > 0 && (
         <div className="mt-2 grid gap-2">
           {proposal.messages.map((message) => (
-            <figure key={`${message.from}-${message.sentAt}`} className="border-l-2 pl-3 text-sm">
+            <figure key={`${message.from}-${message.sentAt}`} className="rounded-lg bg-muted px-3 py-2 text-sm">
               <figcaption className="text-xs text-muted-foreground">
                 {message.from === side ? 'Ty' : otherName}:
               </figcaption>

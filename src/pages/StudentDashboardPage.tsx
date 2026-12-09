@@ -5,14 +5,7 @@ import { StudentBookingSections } from './dashboard/BookingSections'
 export function StudentDashboardPage() {
   return (
     <RequireRole role="student" title="Panel ucznia">
-      {(user) => (
-        <>
-          <p className="mt-2 text-muted-foreground">{user.name}</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <StudentBookingSections user={user} />
-          </div>
-        </>
-      )}
+      {(user) => <StudentBookingSections user={user} />}
     </RequireRole>
   )
 }

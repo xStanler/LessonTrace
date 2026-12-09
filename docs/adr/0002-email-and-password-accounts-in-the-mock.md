@@ -1,0 +1,5 @@
+# E-mail and password accounts in the mock DataSource
+
+ADR 0001 replaced auth with a "log in as…" picker. To make the demo feel like the real product, sign-up now asks for an e-mail and a password, and visitors log in with them. This still runs without a backend: the mock `DataSource` keeps each account (normalized e-mail plus a salted PBKDF2-SHA-256 hash made with Web Crypto, never the password) in localStorage, and `logIn` answers an unknown e-mail and a wrong password with the same `invalid-credentials` error. Seeded users get an `@example.com` e-mail made from their name and one shared demo password, which the log-in page shows openly next to one-click demo accounts (`logInAs`), so switching sides of a booking stays fast. We kept auth inside the `DataSource` seam, rather than adding a hosted auth service now, so a real backend still only replaces the `DataSource` implementation.
+
+This is not security: anyone with the browser can read or change localStorage, and the client decides who is logged in. Flows that need e-mail delivery (verification, password reset links) stay as static pages that say the demo sends no e-mail.

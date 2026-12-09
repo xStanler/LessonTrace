@@ -129,7 +129,7 @@ function RescheduleForm({
   return (
     <form
       aria-labelledby={headingId}
-      className="mt-3 grid gap-2 rounded-lg border bg-card p-3 text-card-foreground"
+      className="mt-3 grid gap-3 rounded-xl bg-muted p-4"
       onSubmit={(event) => void send(event)}
     >
       <p id={headingId} className="font-medium">

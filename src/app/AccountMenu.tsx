@@ -7,7 +7,7 @@ import { dashboardPathFor, paths } from './paths'
 import { useSession } from './session'
 
 const itemClassName =
-  'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none'
+  'flex h-10 w-full items-center gap-2.5 rounded-md px-2.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none'
 
 /** The logged-in user's menu: their dashboard, switch user, log out. */
 export function AccountMenu({ user }: { user: User }) {
@@ -18,8 +18,8 @@ export function AccountMenu({ user }: { user: User }) {
   return (
     <HeaderPopover
       label={`Konto: ${user.name}`}
-      triggerClassName="size-8 overflow-hidden rounded-full"
-      trigger={<UserAvatar user={user} className="size-8" />}
+      triggerClassName="size-10 overflow-hidden rounded-full"
+      trigger={<UserAvatar user={user} className="size-9" />}
     >
       {(close) => (
         <>
@@ -39,7 +39,7 @@ export function AccountMenu({ user }: { user: User }) {
               <Settings className="size-4 text-muted-foreground" aria-hidden />
               Ustawienia
             </Link>
-            <Link to={paths.logInAs} onClick={close} className={itemClassName}>
+            <Link to={paths.logIn} onClick={close} className={itemClassName}>
               <Users className="size-4 text-muted-foreground" aria-hidden />
               Zmień użytkownika
             </Link>

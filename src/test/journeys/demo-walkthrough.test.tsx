@@ -170,15 +170,17 @@ describe('demo walkthrough', () => {
   it('an unknown address shows a page with a way back instead of a dead end', async () => {
     const { user } = renderApp({ seed: createDemoSeed, route: '/nie-ma-takiej-strony' })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Nie ma takiej strony' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ten ślad urywa się tutaj' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Wróć na stronę główną' }))
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/korepetytor/i)
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(/wiedza zostaje/i)
   })
 
   it('sign up as a tutor → complete the profile → appears in search among the demo tutors', async () => {
     const { user } = renderApp({ seed: createDemoSeed, route: '/rejestracja' })
 
     await user.type(await screen.findByLabelText('Imię i nazwisko'), 'Marta Wilk')
+    await user.type(screen.getByLabelText('Adres e-mail'), 'marta@example.com')
+    await user.type(screen.getByLabelText('Hasło'), 'dobre-haslo-1')
     await user.click(screen.getByRole('radio', { name: /Korepetytor/ }))
     await user.click(screen.getByRole('checkbox', { name: /Zgadzam się na nagrywanie/ }))
     await user.click(screen.getByRole('button', { name: 'Załóż konto' }))

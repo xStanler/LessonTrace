@@ -1,3 +1,4 @@
+import { PASSWORD_MIN_LENGTH } from '@/domain/accounts'
 import type { DomainErrorCode } from '@/domain/errors'
 import {
   BOOKING_HORIZON_WEEKS,
@@ -52,6 +53,11 @@ export const domainErrorMessages: Record<DomainErrorCode, string> = {
   'reschedule-proposal-not-pending':
     'Ta propozycja zmiany terminu ma już odpowiedź albo wygasła. Odśwież stronę, aby zobaczyć jej status.',
   'name-required':'Podaj imię i nazwisko.',
+  'email-invalid': 'Podaj poprawny adres e-mail, np. jan.kowalski@example.com.',
+  'email-taken': 'Konto z tym adresem e-mail już istnieje. Zaloguj się albo użyj innego adresu.',
+  'password-too-short': `Hasło musi mieć co najmniej ${String(PASSWORD_MIN_LENGTH)} znaków.`,
+  'invalid-credentials': 'Nieprawidłowy e-mail lub hasło.',
+  'wrong-current-password': 'Obecne hasło jest nieprawidłowe.',
   'file-too-large': 'Plik jest za duży. Wybierz mniejszy (do ok. 700 KB).',
   'not-in-catalogue': 'Wybierz przedmiot i poziomy z listy.',
   'offering-needs-level': 'Wybierz co najmniej jeden poziom.',

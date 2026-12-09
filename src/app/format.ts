@@ -205,3 +205,33 @@ const notificationTimeFormat = new Intl.DateTimeFormat('pl-PL', {
 export function formatShortDateTime(iso: string): string {
   return notificationTimeFormat.format(new Date(iso))
 }
+
+/** The parts of a calendar-page date tile: "wt", "16", "gru". */
+export function formatDateTile(iso: string): { weekday: string; day: string; month: string } {
+  const parts = new Intl.DateTimeFormat('pl-PL', {
+    timeZone: TIME_ZONE,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  }).formatToParts(new Date(iso))
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    (parts.find((each) => each.type === type)?.value ?? '').replace('.', '')
+  return { weekday: part('weekday'), day: part('day'), month: part('month') }
+}
+
+/** "za 1 h 13 min", "za 25 min", or the day ("czwartek, 10 grudnia") when a day or more away. */
+export function formatStartsIn(startIso: string, now: Date): string {
+  const minutes = Math.round((new Date(startIso).getTime() - now.getTime()) / 60_000)
+  if (minutes <= 0) return 'teraz'
+  if (minutes < 60) return `za ${String(minutes)} min`
+  if (minutes < 24 * 60) {
+    const rest = minutes % 60
+    return `za ${String(Math.floor(minutes / 60))} h${rest > 0 ? ` ${String(rest)} min` : ''}`
+  }
+  return dayFormat.format(new Date(startIso))
+}
+
+/** "wtorek, 8 grudnia" */
+export function formatToday(now: Date): string {
+  return new Intl.DateTimeFormat('pl-PL', { timeZone: TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long' }).format(now)
+}

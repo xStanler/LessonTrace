@@ -21,13 +21,7 @@ export function TutorDashboardPage() {
   return (
     <RequireRole role="tutor" title="Panel korepetytora">
       {(user) => (
-        <>
-          <p className="mt-2 text-muted-foreground">{user.name}</p>
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <ProfileStatus tutor={user} />
-            <TutorBookingSections user={user} />
-          </div>
-        </>
+        <TutorBookingSections user={user} aside={<ProfileStatus tutor={user} />} />
       )}
     </RequireRole>
   )
@@ -49,6 +43,7 @@ function ProfileStatus({ tutor }: { tutor: User }) {
 
   return (
     <DashboardSection title="Twój profil">
+      <div className="rounded-2xl border bg-card p-5 text-card-foreground">
       {completeness?.missing.length === 0 && (
         <>
           <p>Profil jest kompletny i widać go w wyszukiwarce.</p>
@@ -63,7 +58,7 @@ function ProfileStatus({ tutor }: { tutor: User }) {
       {completeness && completeness.missing.length > 0 && (
         <>
           <p>Uzupełnij profil, aby pojawić się w wyszukiwarce. Brakuje:</p>
-          <ul className="mt-1 list-disc pl-5">
+          <ul className="mt-2 grid list-disc gap-1 pl-5">
             {completeness.missing.map((item) => (
               <li key={item}>{profileItemLabels[item]}</li>
             ))}
@@ -78,6 +73,7 @@ function ProfileStatus({ tutor }: { tutor: User }) {
           {completeness.missing.length === 0 ? 'Edytuj profil' : 'Uzupełnij profil'}
         </Link>
       )}
+      </div>
     </DashboardSection>
   )
 }

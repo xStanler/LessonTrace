@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { buttonVariants } from '@/components/ui/button'
 import type { Role, User } from '@/domain/tutors'
 import { dashboardPathFor, paths } from './paths'
 import { useSession } from './session'
+import { formatToday } from './format'
 
 const forRole: Record<Role, string> = {
   tutor: 'Ten panel jest dostępny tylko dla korepetytorów.',
@@ -26,21 +27,29 @@ export function RequireRole({
   children: (user: User) => ReactNode
 }) {
   const { user } = useSession()
+  const [today] = useState(() => new Date())
   if (user === undefined) return null
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
+    <div className="mx-auto max-w-304 px-4 py-8 sm:px-8 sm:py-10">
+      <div className="mb-8 grid gap-1">
+        <h1 className="text-[32px] leading-tight tracking-[-0.02em] sm:text-[40px]">{title}</h1>
+        {user?.roles.includes(role) && (
+          <p className="text-muted-foreground first-letter:uppercase">
+            {`${formatToday(today)} · ${user.name}`}
+          </p>
+        )}
+      </div>
       {user?.roles.includes(role) ? (
         children(user)
       ) : (
-        <div className="mt-6 rounded-xl border bg-card p-6 text-card-foreground">
+        <div className="max-w-xl rounded-2xl border bg-card p-6 text-card-foreground">
           <p>{user === null ? 'Zaloguj się, aby zobaczyć ten panel.' : forRole[role]}</p>
           <Link
-            to={user === null ? paths.logInAs : dashboardPathFor(user)}
+            to={user === null ? paths.logIn : dashboardPathFor(user)}
             className={`${buttonVariants({ variant: 'default' })} mt-4`}
           >
-            {user === null ? 'Wybierz użytkownika' : 'Przejdź do swojego panelu'}
+            {user === null ? 'Zaloguj się' : 'Przejdź do swojego panelu'}
           </Link>
         </div>
       )}

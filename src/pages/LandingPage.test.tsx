@@ -8,11 +8,11 @@ describe('landing page', () => {
 
     expect(
       await screen.findByRole('heading', { level: 1 }),
-    ).toHaveTextContent(/korepetytor/i)
+    ).toHaveTextContent(/wiedza zostaje/i)
     for (const step of [
       'Znajdź korepetytora',
       'Ucz się na żywo',
-      'Notatki i quiz od AI',
+      'Dostań notatki i quiz',
     ]) {
       expect(screen.getByRole('heading', { name: step })).toBeInTheDocument()
     }

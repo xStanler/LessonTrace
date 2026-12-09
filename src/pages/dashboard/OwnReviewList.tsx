@@ -26,11 +26,11 @@ export function OwnReviewList({ user }: { user: User }) {
   return (
     <motion.ul className="mt-1 grid gap-3" {...fadeIn}>
       {reviews.map((review) => (
-        <li key={review.id} aria-label={`Opinia o: ${review.tutorName}`} className="rounded-lg border bg-background p-3 text-foreground">
+        <li key={review.id} aria-label={`Opinia o: ${review.tutorName}`} className="rounded-2xl border bg-card p-5 text-card-foreground">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Link
               to={tutorProfileUrl(review.tutorId)}
-              className="font-medium underline-offset-4 hover:underline"
+              className="text-base font-semibold text-foreground underline-offset-4 hover:underline"
             >
               {review.tutorName}
             </Link>

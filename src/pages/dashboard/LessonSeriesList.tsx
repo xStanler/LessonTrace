@@ -53,17 +53,17 @@ export function LessonSeriesList({
           <li
             key={each.id}
             aria-label={`${side === 'student' ? each.tutorName : each.studentName}, ${each.subject.name}, ${formatSeriesPattern(each.series.firstDate, each.series.time, each.length)}`}
-            className="rounded-lg border bg-background p-3 text-foreground"
+            className="rounded-2xl border bg-card p-5 text-card-foreground"
           >
             {side === 'student' ? (
               <Link
                 to={tutorProfileUrl(each.tutorId)}
-                className="font-medium underline-offset-4 hover:underline"
+                className="text-base font-semibold text-foreground underline-offset-4 hover:underline"
               >
                 {each.tutorName}
               </Link>
             ) : (
-              <p className="font-medium">{each.studentName}</p>
+              <p className="text-base font-semibold text-foreground">{each.studentName}</p>
             )}
             {statusLook !== undefined && (
               <StatusPill look={statusLook} className="mt-1 inline-block" />
